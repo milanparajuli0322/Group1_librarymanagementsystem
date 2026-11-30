@@ -6,7 +6,7 @@ package view;
 
 /**
  *
- * @author LOQ
+ * @author milanparajuli
  */
 public class BooksPanel extends javax.swing.JPanel {
 
@@ -26,57 +26,65 @@ public class BooksPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jButton2 = new javax.swing.JButton();
-        jButton1 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
-        jButton5 = new javax.swing.JButton();
-        jLabel3 = new javax.swing.JLabel();
-        jButton6 = new javax.swing.JButton();
-        jButton7 = new javax.swing.JButton();
-        jTextField1 = new javax.swing.JTextField();
+        bookstoppanel = new javax.swing.JPanel();
+        bookslabel = new javax.swing.JLabel();
+        booksdescriptionlabel = new javax.swing.JLabel();
+        booksreportlostbutton = new javax.swing.JButton();
+        booksdeletebutton = new javax.swing.JButton();
+        bookseditbutton = new javax.swing.JButton();
+        booksaddbutton = new javax.swing.JButton();
+        bookssearchbutton = new javax.swing.JButton();
+        bookcataloguelabel = new javax.swing.JLabel();
+        booksbottompanel = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        jScrollPane3 = new javax.swing.JScrollPane();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
-        jPanel2 = new javax.swing.JPanel();
-        jScrollPane4 = new javax.swing.JScrollPane();
-        jScrollPane5 = new javax.swing.JScrollPane();
-        jScrollPane6 = new javax.swing.JScrollPane();
+        bookstable = new javax.swing.JTable();
+        booksclearbutton = new javax.swing.JButton();
+        booksrefreshbutton = new javax.swing.JButton();
+        bookssearchfield = new javax.swing.JTextField();
 
-        setBackground(new java.awt.Color(204, 204, 204));
-        setPreferredSize(new java.awt.Dimension(780, 680));
+        setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jButton2.setText("Edit");
-        add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 80, -1, -1));
+        bookstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        bookstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jButton1.setText("+Add");
-        add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 80, -1, -1));
+        bookslabel.setFont(new java.awt.Font("Liberation Sans", 1, 24)); // NOI18N
+        bookslabel.setText("Books");
+        bookstoppanel.add(bookslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        jButton3.setText("Delete");
-        add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 80, -1, -1));
+        booksdescriptionlabel.setText("Manage the book Catalogue.");
+        bookstoppanel.add(booksdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 40, 200, -1));
 
-        jButton4.setText("Report Lost / Damaged");
-        add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 80, 170, -1));
+        add(bookstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 810, 70));
 
-        jButton5.setText("Refresh");
-        add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(760, 80, -1, -1));
+        booksreportlostbutton.setText("Report Lost/Damaged");
+        booksreportlostbutton.setFocusPainted(false);
+        add(booksreportlostbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 110, 180, 30));
 
-        jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jLabel3.setText("Book Catalogue");
-        add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 90, 180, -1));
+        booksdeletebutton.setText("Delete");
+        booksdeletebutton.setFocusPainted(false);
+        add(booksdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 110, 90, 30));
 
-        jButton6.setText("Search");
-        add(jButton6, new org.netbeans.lib.awtextra.AbsoluteConstraints(760, 120, -1, -1));
+        bookseditbutton.setText("Edit");
+        bookseditbutton.setFocusPainted(false);
+        add(bookseditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 110, 90, 30));
 
-        jButton7.setText("clear");
-        add(jButton7, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 120, -1, -1));
-        add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(23, 120, 640, 30));
+        booksaddbutton.setText("+Add");
+        booksaddbutton.setFocusPainted(false);
+        add(booksaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 110, 90, 30));
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        bookssearchbutton.setText("Search");
+        bookssearchbutton.setFocusPainted(false);
+        add(bookssearchbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 150, 90, 30));
+
+        bookcataloguelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        bookcataloguelabel.setText("Book Catalogue");
+        add(bookcataloguelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 140, 30));
+
+        booksbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        booksbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        bookstable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null},
@@ -87,50 +95,38 @@ public class BooksPanel extends javax.swing.JPanel {
                 "ID", "Title", "Author", "ISBN", "Category", "Qty", "Status"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(bookstable);
 
-        add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 180, 770, 530));
-        add(jScrollPane2, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, -1, -1));
+        booksbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 770, 440));
 
-        jScrollPane3.setBackground(new java.awt.Color(204, 204, 204));
-        add(jScrollPane3, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 810, 570));
+        add(booksbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 810, 480));
 
-        jLabel2.setText("Manage the book catalogue");
-        add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, -1, -1));
+        booksclearbutton.setText("Clear");
+        booksclearbutton.setFocusPainted(false);
+        add(booksclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 150, 90, 30));
 
-        jLabel1.setBackground(new java.awt.Color(102, 102, 102));
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        jLabel1.setText("Books");
-        add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, -1, 30));
-        add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, -10, 10, -1));
-        add(jScrollPane4, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, -10, -1, -1));
-        add(jScrollPane5, new org.netbeans.lib.awtextra.AbsoluteConstraints(-20, -30, -1, -1));
-
-        jScrollPane6.setBackground(new java.awt.Color(255, 255, 255));
-        jScrollPane6.setForeground(new java.awt.Color(204, 204, 204));
-        add(jScrollPane6, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 800, 60));
+        booksrefreshbutton.setText("Refresh");
+        booksrefreshbutton.setFocusPainted(false);
+        add(booksrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 110, 90, 30));
+        add(bookssearchfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 610, 30));
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JButton jButton5;
-    private javax.swing.JButton jButton6;
-    private javax.swing.JButton jButton7;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JPanel jPanel2;
+    private javax.swing.JLabel bookcataloguelabel;
+    private javax.swing.JButton booksaddbutton;
+    private javax.swing.JPanel booksbottompanel;
+    private javax.swing.JButton booksclearbutton;
+    private javax.swing.JButton booksdeletebutton;
+    private javax.swing.JLabel booksdescriptionlabel;
+    private javax.swing.JButton bookseditbutton;
+    private javax.swing.JLabel bookslabel;
+    private javax.swing.JButton booksrefreshbutton;
+    private javax.swing.JButton booksreportlostbutton;
+    private javax.swing.JButton bookssearchbutton;
+    private javax.swing.JTextField bookssearchfield;
+    private javax.swing.JTable bookstable;
+    private javax.swing.JPanel bookstoppanel;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JScrollPane jScrollPane4;
-    private javax.swing.JScrollPane jScrollPane5;
-    private javax.swing.JScrollPane jScrollPane6;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
     // End of variables declaration//GEN-END:variables
 }
