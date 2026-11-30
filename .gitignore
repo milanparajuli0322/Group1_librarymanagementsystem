@@ -1,12 +1,6 @@
-<<<<<<< HEAD
 db.properties
 build/
 dist/
 nbproject/private/
 *.class
 nbproject/project.properties
-=======
-/build/
-/dist/
-/nbproject/private/
->>>>>>> 423d739 (feat: add login ui and wallpaper)
