@@ -26,7 +26,7 @@ public class MainWindow extends javax.swing.JFrame
     private void setupPages() {
         contentpanel.setLayout(cardLayout);
         contentpanel.add(placeholder("Dashboard"), "DASHBOARD");
-        contentpanel.add(placeholder("Books"), "BOOKS");
+        contentpanel.add(new BooksPanel(), "BOOKS");
         contentpanel.add(placeholder("Members"), "MEMBERS");
         contentpanel.add(placeholder("Membership Types"), "MEMBERSHIP");
         contentpanel.add(placeholder("Borrowing"), "BORROWING");
