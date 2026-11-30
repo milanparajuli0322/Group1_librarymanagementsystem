@@ -26,50 +26,30 @@ public class MembersPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jLabel1 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
-        jButton5 = new javax.swing.JButton();
-        jTextField2 = new javax.swing.JTextField();
-        jButton6 = new javax.swing.JButton();
-        jButton7 = new javax.swing.JButton();
-        jButton8 = new javax.swing.JButton();
+        memberssearchbutton = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        memberstable = new javax.swing.JTable();
+        membersclearbutton = new javax.swing.JButton();
+        memberssuspendbutton = new javax.swing.JButton();
+        membersdeletebutton = new javax.swing.JButton();
+        memberseditbutton = new javax.swing.JButton();
+        membersaddbutton = new javax.swing.JButton();
+        membersrefreshbutton = new javax.swing.JButton();
+        memberssearchtextfield = new javax.swing.JTextField();
+        memberdirectorylabel = new javax.swing.JLabel();
+        memberstoppanel = new javax.swing.JPanel();
+        membersdescriptionlabel = new javax.swing.JLabel();
+        memberslabel = new javax.swing.JLabel();
+        membersbottompanel = new javax.swing.JPanel();
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setPreferredSize(new java.awt.Dimension(780, 680));
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel1.setBackground(new java.awt.Color(204, 204, 204));
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel1.setText("Members");
+        memberssearchbutton.setText("Search");
+        add(memberssearchbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
 
-        jTextField1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jTextField1.setText("Register and manage members");
-
-        jButton1.setText("Delete");
-
-        jButton2.setText("Suspend / Reactivate");
-
-        jButton3.setText("+Add");
-        jButton3.addActionListener(this::jButton3ActionPerformed);
-
-        jButton4.setText("Refresh");
-
-        jButton5.setText("Edit");
-
-        jTextField2.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jTextField2.setText("Member Directory");
-
-        jButton6.setText("Clear");
-
-        jButton7.setText("Search");
-
-        jButton8.setBackground(new java.awt.Color(204, 204, 204));
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        memberstable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null},
@@ -80,85 +60,65 @@ public class MembersPanel extends javax.swing.JPanel {
                 "ID", "Member ID", "Name", "Email", "Phone", "Type", "Status"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(memberstable);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton3)
-                            .addGap(18, 18, 18)
-                            .addComponent(jButton5)
-                            .addGap(18, 18, 18)
-                            .addComponent(jButton1)
-                            .addGap(18, 18, 18)
-                            .addComponent(jButton2)
-                            .addGap(18, 18, 18)
-                            .addComponent(jButton4))
-                        .addGroup(layout.createSequentialGroup()
-                            .addComponent(jButton8, javax.swing.GroupLayout.PREFERRED_SIZE, 840, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(18, 18, 18)
-                            .addComponent(jButton6)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                            .addComponent(jButton7)))
-                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 751, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 984, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(563, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(42, 42, 42)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jButton7, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jButton5)
-                        .addComponent(jButton1)
-                        .addComponent(jButton2)
-                        .addComponent(jButton4)
-                        .addComponent(jButton3))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(61, 61, 61)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton6)
-                            .addComponent(jButton8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(29, 29, 29))
-        );
+        add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 217, 720, 440));
+
+        membersclearbutton.setText("Clear");
+        add(membersclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 150, 90, 30));
+
+        memberssuspendbutton.setText("Suspend/Reactivate");
+        add(memberssuspendbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 110, 170, 30));
+
+        membersdeletebutton.setText("Delete");
+        add(membersdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 110, 90, 30));
+
+        memberseditbutton.setText("Edit");
+        add(memberseditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 110, 90, 30));
+
+        membersaddbutton.setText("+Add");
+        add(membersaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 110, 90, 30));
+
+        membersrefreshbutton.setText("Refresh");
+        add(membersrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
+        add(memberssearchtextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 150, 550, 30));
+
+        memberdirectorylabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        memberdirectorylabel.setText("Member Directory");
+        add(memberdirectorylabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, -1, 30));
+
+        memberstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        membersdescriptionlabel.setText("Megister and manage members.");
+        memberstoppanel.add(membersdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
+
+        memberslabel.setBackground(new java.awt.Color(204, 204, 204));
+        memberslabel.setFont(new java.awt.Font("Segoe UI", 1, 30)); // NOI18N
+        memberslabel.setText("Members");
+        memberstoppanel.add(memberslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 150, 30));
+
+        add(memberstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
+
+        membersbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        add(membersbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 760, 480));
     }// </editor-fold>//GEN-END:initComponents
-
-    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton3ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JButton jButton5;
-    private javax.swing.JButton jButton6;
-    private javax.swing.JButton jButton7;
-    private javax.swing.JButton jButton8;
-    private javax.swing.JLabel jLabel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
+    private javax.swing.JLabel memberdirectorylabel;
+    private javax.swing.JButton membersaddbutton;
+    private javax.swing.JPanel membersbottompanel;
+    private javax.swing.JButton membersclearbutton;
+    private javax.swing.JButton membersdeletebutton;
+    private javax.swing.JLabel membersdescriptionlabel;
+    private javax.swing.JButton memberseditbutton;
+    private javax.swing.JLabel memberslabel;
+    private javax.swing.JButton membersrefreshbutton;
+    private javax.swing.JButton memberssearchbutton;
+    private javax.swing.JTextField memberssearchtextfield;
+    private javax.swing.JButton memberssuspendbutton;
+    private javax.swing.JTable memberstable;
+    private javax.swing.JPanel memberstoppanel;
     // End of variables declaration//GEN-END:variables
 }

@@ -26,7 +26,6 @@ public class Login extends javax.swing.JFrame
         clearbutton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(1100, 825));
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         wallpaperpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
