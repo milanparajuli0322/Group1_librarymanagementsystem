@@ -1,3 +1,6 @@
-/build/
-/dist/
-/nbproject/private/
+db.properties
+nbproject/private/
+build/
+dist/
+*.class
+nbproject/project.properties
