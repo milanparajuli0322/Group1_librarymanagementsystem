@@ -43,6 +43,7 @@ public class BooksPanel extends javax.swing.JPanel {
         bookssearchfield = new javax.swing.JTextField();
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setPreferredSize(new java.awt.Dimension(780, 680));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         bookstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
@@ -55,27 +56,27 @@ public class BooksPanel extends javax.swing.JPanel {
         booksdescriptionlabel.setText("Manage the book Catalogue.");
         bookstoppanel.add(booksdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 40, 200, -1));
 
-        add(bookstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 810, 70));
+        add(bookstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 70));
 
         booksreportlostbutton.setText("Report Lost/Damaged");
         booksreportlostbutton.setFocusPainted(false);
-        add(booksreportlostbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 110, 180, 30));
+        add(booksreportlostbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 110, 180, 30));
 
         booksdeletebutton.setText("Delete");
         booksdeletebutton.setFocusPainted(false);
-        add(booksdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 110, 90, 30));
+        add(booksdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 110, 90, 30));
 
         bookseditbutton.setText("Edit");
         bookseditbutton.setFocusPainted(false);
-        add(bookseditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 110, 90, 30));
+        add(bookseditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 110, 90, 30));
 
         booksaddbutton.setText("+Add");
         booksaddbutton.setFocusPainted(false);
-        add(booksaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 110, 90, 30));
+        add(booksaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 110, 90, 30));
 
         bookssearchbutton.setText("Search");
         bookssearchbutton.setFocusPainted(false);
-        add(bookssearchbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 150, 90, 30));
+        add(bookssearchbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
 
         bookcataloguelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         bookcataloguelabel.setText("Book Catalogue");
@@ -97,18 +98,18 @@ public class BooksPanel extends javax.swing.JPanel {
         ));
         jScrollPane1.setViewportView(bookstable);
 
-        booksbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 770, 440));
+        booksbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));
 
-        add(booksbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 810, 480));
+        add(booksbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 760, 480));
 
         booksclearbutton.setText("Clear");
         booksclearbutton.setFocusPainted(false);
-        add(booksclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(640, 150, 90, 30));
+        add(booksclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 150, 90, 30));
 
         booksrefreshbutton.setText("Refresh");
         booksrefreshbutton.setFocusPainted(false);
-        add(booksrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(740, 110, 90, 30));
-        add(bookssearchfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 610, 30));
+        add(booksrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
+        add(bookssearchfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 560, 30));
     }// </editor-fold>//GEN-END:initComponents
 
 
