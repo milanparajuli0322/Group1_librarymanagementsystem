@@ -1,6 +1,7 @@
 package view;
 
 import controller.LoginController;
+import database.DatabaseInitializer;
 
 public class Login extends javax.swing.JFrame 
 {
@@ -9,6 +10,8 @@ public class Login extends javax.swing.JFrame
     
     public Login()
     {
+        DatabaseInitializer.initialize();
+
         initComponents();
 
         loginController = new LoginController();
@@ -16,7 +19,9 @@ public class Login extends javax.swing.JFrame
         loginbutton.addActionListener(e ->
         {
             String username = usernamefieldbox.getText().trim();
-            String password = String.valueOf(passwordfieldbox.getPassword());
+
+            String password =
+                    String.valueOf(passwordfieldbox.getPassword());
 
             loginController.login(username,password);
         });
