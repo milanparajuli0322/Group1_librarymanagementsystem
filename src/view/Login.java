@@ -2,11 +2,11 @@ package view;
 
 import controller.LoginController;
 import database.DatabaseInitializer;
+import model.User;
 
 public class Login extends javax.swing.JFrame 
 {
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
-    private LoginController loginController;
+    private final LoginController loginController;
     
     public Login()
     {
@@ -16,15 +16,7 @@ public class Login extends javax.swing.JFrame
 
         loginController = new LoginController();
 
-        loginbutton.addActionListener(e ->
-        {
-            String username = usernamefieldbox.getText().trim();
-
-            String password =
-                    String.valueOf(passwordfieldbox.getPassword());
-
-            loginController.login(username,password);
-        });
+        loginbutton.addActionListener(this::loginbuttonActionPerformed);
 
         clearbutton.addActionListener(e ->
         {
@@ -75,9 +67,11 @@ public class Login extends javax.swing.JFrame
         loginboxpanel.add(passwordlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 80, 100, 30));
 
         usernamefieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        usernamefieldbox.addActionListener(this::usernamefieldboxActionPerformed);
         loginboxpanel.add(usernamefieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 40, 260, 30));
 
         passwordfieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        passwordfieldbox.addActionListener(this::passwordfieldboxActionPerformed);
         loginboxpanel.add(passwordfieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 80, 260, 30));
 
         loginbutton.setBackground(new java.awt.Color(30, 41, 59));
@@ -107,6 +101,64 @@ public class Login extends javax.swing.JFrame
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void loginbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginbuttonActionPerformed
+        String username = usernamefieldbox.getText().trim();
+        String password = String.valueOf(passwordfieldbox.getPassword());
+
+        if (username.isEmpty() && password.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Username/email and password are required.",
+                    "Login Validation",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            usernamefieldbox.requestFocus();
+            return;
+        }
+
+        if (username.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please enter your username or email.",
+                    "Login Validation",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            usernamefieldbox.requestFocus();
+            return;
+        }
+
+        if (password.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please enter your password.",
+                    "Login Validation",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            passwordfieldbox.requestFocus();
+            return;
+        }
+
+        User user = loginController.login(username, password);
+
+       if (user != null) {
+            MainWindow mainWindow = new MainWindow();
+            mainWindow.setLocationRelativeTo(null);
+            mainWindow.setVisible(true);
+            this.dispose();
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Invalid username/email or password. Please try again.",
+                    "Login Failed",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
+
+            usernamefieldbox.setText("");
+            passwordfieldbox.setText("");
+            usernamefieldbox.requestFocus();
+        }
+    }//GEN-LAST:event_loginbuttonActionPerformed
+
+    private void usernamefieldboxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usernamefieldboxActionPerformed
+        loginbutton.doClick();
+    }//GEN-LAST:event_usernamefieldboxActionPerformed
+
+    private void passwordfieldboxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordfieldboxActionPerformed
+        loginbutton.doClick();
+    }//GEN-LAST:event_passwordfieldboxActionPerformed
 
     public static void main(String args[]) 
     {
