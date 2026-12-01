@@ -5,44 +5,47 @@ import java.sql.DriverManager;
 import java.util.Properties;
 import java.io.FileInputStream;
 
-public class Mysqlconnection implements Dbconnection 
+public class Mysqlconnection implements Dbconnection
 {
-    @Override
-    public Connection openConnection() 
+    public Connection openConnection(String urlKey)
     {
-        try 
+        try
         {
             Properties props = new Properties();
-            FileInputStream in = new FileInputStream("db.properties");
-            props.load(in);
-            in.close();
 
-            String url = props.getProperty("db.url");
+            try(FileInputStream in = new FileInputStream("db.properties"))
+            {
+                props.load(in);
+            }
+
+            String url = props.getProperty(urlKey);
             String username = props.getProperty("db.user");
             String password = props.getProperty("db.password");
-            
-            Connection connection = DriverManager.getConnection(url, username, password);
-            
-            if(connection == null)
+
+            if(url == null || username == null || password == null)
             {
-                System.out.println("Not connected");
+                throw new Exception("Missing database configuration: " + urlKey);
             }
-            else
-            {
-                System.out.println("Connection successful");
-            }
+
+            Connection connection = DriverManager.getConnection(
+                    url,
+                    username,
+                    password
+            );
+
+            System.out.println("Connection successful");
+
             return connection;
-            
-        } 
-        catch (Exception e) 
+        }
+        catch(Exception e)
         {
-            System.out.println("Connection Error: " + e);
-            return null;
+            throw new RuntimeException("Database connection failed: " + e.getMessage(), e);
         }
     }
 
-    public static void main(String[] args) 
+    @Override
+    public Connection openConnection()
     {
-        new Mysqlconnection().openConnection();
+        return openConnection("db.database");
     }
 }
