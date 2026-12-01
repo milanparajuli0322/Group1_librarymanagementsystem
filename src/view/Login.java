@@ -1,12 +1,31 @@
 package view;
 
+import controller.LoginController;
+
 public class Login extends javax.swing.JFrame 
 {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
+    private LoginController loginController;
     
-    public Login() 
+    public Login()
     {
         initComponents();
+
+        loginController = new LoginController();
+
+        loginbutton.addActionListener(e ->
+        {
+            String username = usernamefieldbox.getText().trim();
+            String password = String.valueOf(passwordfieldbox.getPassword());
+
+            loginController.login(username,password);
+        });
+
+        clearbutton.addActionListener(e ->
+        {
+            usernamefieldbox.setText("");
+            passwordfieldbox.setText("");
+        });
     }
 
     @SuppressWarnings("unchecked")
