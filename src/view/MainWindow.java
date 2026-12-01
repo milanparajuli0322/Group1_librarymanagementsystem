@@ -9,25 +9,28 @@ public class MainWindow extends javax.swing.JFrame
 {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainWindow.class.getName());
 
-    public MainWindow() {
+    public MainWindow() 
+    {
         initComponents();
         setupPages();
         setLocationRelativeTo(null);
     }
     
-        private final CardLayout cardLayout = new CardLayout();
+    private final CardLayout cardLayout = new CardLayout();
 
-    private JPanel placeholder(String title) {
+    private JPanel placeholder(String title) 
+    {
         JPanel p = new JPanel(new java.awt.BorderLayout());
         p.add(new JLabel(title + " (coming soon)", SwingConstants.CENTER));
         return p;
     }
 
-    private void setupPages() {
+    private void setupPages() 
+    {
         contentpanel.setLayout(cardLayout);
         contentpanel.add(placeholder("Dashboard"), "DASHBOARD");
         contentpanel.add(new BooksPanel(), "BOOKS");
-        contentpanel.add(placeholder("Members"), "MEMBERS");
+        contentpanel.add(new MembersPanel(), "MEMBERS");
         contentpanel.add(placeholder("Membership Types"), "MEMBERSHIP");
         contentpanel.add(placeholder("Borrowing"), "BORROWING");
         contentpanel.add(placeholder("Overdue"), "OVERDUE");
