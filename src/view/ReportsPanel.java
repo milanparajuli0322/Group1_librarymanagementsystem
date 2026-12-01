@@ -1,8 +1,9 @@
 package view;
 
-public class ReportsPanel extends javax.swing.JPanel {
-
-    public ReportsPanel() {
+public class ReportsPanel extends javax.swing.JPanel 
+{
+    public ReportsPanel() 
+    {
         initComponents();
     }
 
@@ -46,7 +47,12 @@ public class ReportsPanel extends javax.swing.JPanel {
         add(viewreportslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 120, 150, 40));
 
         reportsrefreshbutton.setText("Refresh");
+<<<<<<< HEAD
         add(reportsrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 120, 90, 30));
+=======
+        reportsrefreshbutton.setFocusPainted(false);
+        add(reportsrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
+>>>>>>> 2ac8193 (fix : maintain clean code principles and remove unused codes)
 
         reportsbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         reportsbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -87,7 +93,6 @@ public class ReportsPanel extends javax.swing.JPanel {
 
         add(reportsbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 180, 760, 500));
     }// </editor-fold>//GEN-END:initComponents
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox<String> jComboBox1;
