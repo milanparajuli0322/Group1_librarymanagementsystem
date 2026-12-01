@@ -217,7 +217,11 @@
             </Constraint>
           </Constraints>
         </Component>
+<<<<<<< HEAD
         <Component class="javax.swing.JButton" name="sidebardashboardbutton9">
+=======
+        <Component class="javax.swing.JButton" name="sidebardashboardbutton">
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Liberation Sans" size="18" style="0"/>
@@ -227,7 +231,11 @@
             <Property name="horizontalAlignment" type="int" value="2"/>
           </Properties>
           <Events>
+<<<<<<< HEAD
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sidebardashboardbutton9ActionPerformed"/>
+=======
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sidebardashboardbuttonActionPerformed"/>
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
           </Events>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">

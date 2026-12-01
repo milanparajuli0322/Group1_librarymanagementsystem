@@ -7,8 +7,11 @@ import javax.swing.SwingConstants;
 
 public class MainWindow extends javax.swing.JFrame 
 {
+<<<<<<< HEAD
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainWindow.class.getName());
 
+=======
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
     public MainWindow() 
     {
         initComponents();
@@ -17,6 +20,10 @@ public class MainWindow extends javax.swing.JFrame
     }
     
     private final CardLayout cardLayout = new CardLayout();
+<<<<<<< HEAD
+=======
+    private boolean isAccountsOpen = false;
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
 
     private JPanel placeholder(String title) 
     {
@@ -30,12 +37,17 @@ public class MainWindow extends javax.swing.JFrame
         contentpanel.setLayout(cardLayout);
         contentpanel.add(placeholder("Dashboard"), "DASHBOARD");
 <<<<<<< HEAD
+<<<<<<< HEAD
         contentpanel.add(placeholder("Books"), "BOOKS");
         contentpanel.add(placeholder("Members"), "MEMBERS");
 =======
         contentpanel.add(new BooksPanel(), "BOOKS");
         contentpanel.add(new MembersPanel(), "MEMBERS");
 >>>>>>> 2ac8193 (fix : maintain clean code principles and remove unused codes)
+=======
+        contentpanel.add(new BooksPanel(), "BOOKS");
+        contentpanel.add(new MembersPanel(), "MEMBERS");
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
         contentpanel.add(placeholder("Membership Types"), "MEMBERSHIP");
         contentpanel.add(placeholder("Borrowing"), "BORROWING");
         contentpanel.add(placeholder("Overdue"), "OVERDUE");
@@ -61,7 +73,11 @@ public class MainWindow extends javax.swing.JFrame
         sidebarfinesbutton = new javax.swing.JButton();
         sidebarreportsbutton7 = new javax.swing.JButton();
         sidebaraccountsbutton8 = new javax.swing.JButton();
+<<<<<<< HEAD
         sidebardashboardbutton9 = new javax.swing.JButton();
+=======
+        sidebardashboardbutton = new javax.swing.JButton();
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
         contentpanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -136,12 +152,21 @@ public class MainWindow extends javax.swing.JFrame
         sidebaraccountsbutton8.addActionListener(this::sidebaraccountsbutton8ActionPerformed);
         sidebarpanel.add(sidebaraccountsbutton8, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 660, 210, 40));
 
+<<<<<<< HEAD
         sidebardashboardbutton9.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         sidebardashboardbutton9.setText("Dashboard");
         sidebardashboardbutton9.setFocusPainted(false);
         sidebardashboardbutton9.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         sidebardashboardbutton9.addActionListener(this::sidebardashboardbutton9ActionPerformed);
         sidebarpanel.add(sidebardashboardbutton9, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 120, 210, 40));
+=======
+        sidebardashboardbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        sidebardashboardbutton.setText("Dashboard");
+        sidebardashboardbutton.setFocusPainted(false);
+        sidebardashboardbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebardashboardbutton.addActionListener(this::sidebardashboardbuttonActionPerformed);
+        sidebarpanel.add(sidebardashboardbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 120, 210, 40));
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
 
         getContentPane().add(sidebarpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 700));
 
@@ -151,9 +176,15 @@ public class MainWindow extends javax.swing.JFrame
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+<<<<<<< HEAD
     private void sidebardashboardbutton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebardashboardbutton9ActionPerformed
        cardLayout.show(contentpanel, "DASHBOARD");
     }//GEN-LAST:event_sidebardashboardbutton9ActionPerformed
+=======
+    private void sidebardashboardbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebardashboardbuttonActionPerformed
+       cardLayout.show(contentpanel, "DASHBOARD");
+    }//GEN-LAST:event_sidebardashboardbuttonActionPerformed
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
 
     private void sidebarbooksbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebarbooksbuttonActionPerformed
         cardLayout.show(contentpanel, "BOOKS");
@@ -188,7 +219,11 @@ public class MainWindow extends javax.swing.JFrame
     }//GEN-LAST:event_sidebarreportsbutton7ActionPerformed
 
     private void sidebaraccountsbutton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebaraccountsbutton8ActionPerformed
+<<<<<<< HEAD
         javax.swing.JOptionPane.showMessageDialog(this, "Accounts");
+=======
+        showAccountsMenu();
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
     }//GEN-LAST:event_sidebaraccountsbutton8ActionPerformed
 
     public static void main(String args[]) 
@@ -201,7 +236,11 @@ public class MainWindow extends javax.swing.JFrame
     private javax.swing.JButton sidebaraccountsbutton8;
     private javax.swing.JButton sidebarbooksbutton;
     private javax.swing.JButton sidebarborrowingbutton;
+<<<<<<< HEAD
     private javax.swing.JButton sidebardashboardbutton9;
+=======
+    private javax.swing.JButton sidebardashboardbutton;
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
     private javax.swing.JButton sidebarfinesbutton;
     private javax.swing.JButton sidebarmembersbutton;
     private javax.swing.JButton sidebarmembershipbutton;
@@ -211,4 +250,58 @@ public class MainWindow extends javax.swing.JFrame
     private javax.swing.JButton sidebarreservationsbutton;
     private javax.swing.JLabel smalllibralogo;
     // End of variables declaration//GEN-END:variables
+<<<<<<< HEAD
+=======
+
+    private void showAccountsMenu() 
+    {
+        if (isAccountsOpen) 
+        {
+            return;
+        }
+
+        isAccountsOpen = true;
+
+        javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Accounts", true);
+        dialog.setLayout(new java.awt.FlowLayout());
+
+        javax.swing.JButton logoutButton = new javax.swing.JButton("Logout");
+
+        logoutButton.addActionListener(e -> 
+        {
+            int choice = javax.swing.JOptionPane.showConfirmDialog(
+                    dialog,
+                    "Are you sure you want to log out?",
+                    "Confirm Logout",
+                    javax.swing.JOptionPane.YES_NO_OPTION
+            );
+
+            if (choice == javax.swing.JOptionPane.YES_OPTION) 
+            {
+                dialog.dispose();
+                this.dispose();
+
+                Login login = new Login();
+                login.setLocationRelativeTo(null);
+                login.setVisible(true);
+            }
+        });
+
+        dialog.add(logoutButton);
+
+        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                isAccountsOpen = false;
+            }
+        });
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
+>>>>>>> deaa8d4 (feat : implement login and logout functionality)
 }
