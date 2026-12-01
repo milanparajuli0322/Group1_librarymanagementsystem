@@ -13,10 +13,6 @@ public class LoginController
 
     public boolean login(String username, String password)
     {
-        System.out.println("-------------------");
-        System.out.println("LOGIN REQUEST");
-        System.out.println("Username : " + username);
-
         return userDAO.findUser(username, password);
     }
 }

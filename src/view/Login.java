@@ -5,8 +5,7 @@ import database.DatabaseInitializer;
 
 public class Login extends javax.swing.JFrame 
 {
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
-    private LoginController loginController;
+    private final LoginController loginController;
     
     public Login()
     {
@@ -15,12 +14,6 @@ public class Login extends javax.swing.JFrame
         initComponents();
 
         loginController = new LoginController();
-        
-        clearbutton.addActionListener(e ->
-        {
-            usernamefieldbox.setText("");
-            passwordfieldbox.setText("");
-        });
     }
 
     @SuppressWarnings("unchecked")
@@ -65,9 +58,11 @@ public class Login extends javax.swing.JFrame
         loginboxpanel.add(passwordlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 80, 100, 30));
 
         usernamefieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        usernamefieldbox.addActionListener(this::usernamefieldboxActionPerformed);
         loginboxpanel.add(usernamefieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 40, 260, 30));
 
         passwordfieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        passwordfieldbox.addActionListener(this::passwordfieldboxActionPerformed);
         loginboxpanel.add(passwordfieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 80, 260, 30));
 
         loginbutton.setBackground(new java.awt.Color(30, 41, 59));
@@ -90,6 +85,7 @@ public class Login extends javax.swing.JFrame
         clearbutton.setForeground(new java.awt.Color(255, 255, 255));
         clearbutton.setText("Clear");
         clearbutton.setFocusPainted(false);
+        clearbutton.addActionListener(this::clearbuttonActionPerformed);
         loginboxpanel.add(clearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, 210, 30));
 
         wallpaperpanel.add(loginboxpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 400, 480, 230));
@@ -103,20 +99,61 @@ public class Login extends javax.swing.JFrame
         String username = usernamefieldbox.getText().trim();
         String password = String.valueOf(passwordfieldbox.getPassword());
 
+        if (username.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please enter your username or email.",
+                    "Login Validation",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            usernamefieldbox.requestFocus();
+            return;
+        }
+
+        if (password.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please enter your password.",
+                    "Login Validation",
+                    javax.swing.JOptionPane.WARNING_MESSAGE);
+            passwordfieldbox.requestFocus();
+            return;
+        }
+
         boolean success = loginController.login(username, password);
-        if(success)
-        {
+
+        if (success) {
             MainWindow mainWindow = new MainWindow();
+            mainWindow.setLocationRelativeTo(null);
             mainWindow.setVisible(true);
             this.dispose();
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Invalid username/email or password. Please try again.",
+                    "Login Failed",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
+
+            usernamefieldbox.setText("");
+            passwordfieldbox.setText("");
+            usernamefieldbox.requestFocus();
         }
     }//GEN-LAST:event_loginbuttonActionPerformed
+
+    private void usernamefieldboxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usernamefieldboxActionPerformed
+        loginbutton.doClick();
+    }//GEN-LAST:event_usernamefieldboxActionPerformed
+
+    private void passwordfieldboxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordfieldboxActionPerformed
+        loginbutton.doClick();
+    }//GEN-LAST:event_passwordfieldboxActionPerformed
+
+    private void clearbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearbuttonActionPerformed
+        usernamefieldbox.setText("");
+        passwordfieldbox.setText("");
+        usernamefieldbox.requestFocus();
+    }//GEN-LAST:event_clearbuttonActionPerformed
 
     public static void main(String args[]) 
     {
         java.awt.EventQueue.invokeLater(() -> new Login().setVisible(true));
     }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton clearbutton;
     private javax.swing.JButton forgotpasswordbutton;

@@ -7,8 +7,6 @@ import javax.swing.SwingConstants;
 
 public class MainWindow extends javax.swing.JFrame 
 {
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainWindow.class.getName());
-
     public MainWindow() 
     {
         initComponents();
@@ -17,6 +15,7 @@ public class MainWindow extends javax.swing.JFrame
     }
     
     private final CardLayout cardLayout = new CardLayout();
+    private boolean isAccountsOpen = false;
 
     private JPanel placeholder(String title) 
     {
@@ -56,7 +55,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarfinesbutton = new javax.swing.JButton();
         sidebarreportsbutton7 = new javax.swing.JButton();
         sidebaraccountsbutton8 = new javax.swing.JButton();
-        sidebardashboardbutton9 = new javax.swing.JButton();
+        sidebardashboardbutton = new javax.swing.JButton();
         contentpanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -130,25 +129,24 @@ public class MainWindow extends javax.swing.JFrame
         sidebaraccountsbutton8.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         sidebaraccountsbutton8.addActionListener(this::sidebaraccountsbutton8ActionPerformed);
         sidebarpanel.add(sidebaraccountsbutton8, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 660, 210, 40));
-
-        sidebardashboardbutton9.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        sidebardashboardbutton9.setText("Dashboard");
-        sidebardashboardbutton9.setFocusPainted(false);
-        sidebardashboardbutton9.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebardashboardbutton9.addActionListener(this::sidebardashboardbutton9ActionPerformed);
-        sidebarpanel.add(sidebardashboardbutton9, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 120, 210, 40));
+        
+        sidebardashboardbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebardashboardbutton.setText("Dashboard");
+        sidebardashboardbutton.setFocusPainted(false);
+        sidebardashboardbutton.addActionListener(this::sidebardashboardbuttonActionPerformed);
+        sidebarpanel.add(sidebardashboardbutton,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 120, 210, 40));
 
         getContentPane().add(sidebarpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 700));
 
-        contentpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
         getContentPane().add(contentpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(216, 0, 800, 700));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void sidebardashboardbutton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebardashboardbutton9ActionPerformed
+    private void sidebardashboardbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebardashboardbuttonActionPerformed
        cardLayout.show(contentpanel, "DASHBOARD");
-    }//GEN-LAST:event_sidebardashboardbutton9ActionPerformed
+    }//GEN-LAST:event_sidebardashboardbuttonActionPerformed
 
     private void sidebarbooksbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebarbooksbuttonActionPerformed
         cardLayout.show(contentpanel, "BOOKS");
@@ -183,27 +181,77 @@ public class MainWindow extends javax.swing.JFrame
     }//GEN-LAST:event_sidebarreportsbutton7ActionPerformed
 
     private void sidebaraccountsbutton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebaraccountsbutton8ActionPerformed
-        javax.swing.JOptionPane.showMessageDialog(this, "Accounts");
+        showAccountsMenu();
     }//GEN-LAST:event_sidebaraccountsbutton8ActionPerformed
 
-    public static void main(String args[]) 
-    {
+    public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new MainWindow().setVisible(true));
     }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    
+    // Variables declaration - do not modify
     private javax.swing.JPanel contentpanel;
     private javax.swing.JButton sidebaraccountsbutton8;
     private javax.swing.JButton sidebarbooksbutton;
     private javax.swing.JButton sidebarborrowingbutton;
-    private javax.swing.JButton sidebardashboardbutton9;
+    private javax.swing.JButton sidebardashboardbutton;
     private javax.swing.JButton sidebarfinesbutton;
     private javax.swing.JButton sidebarmembersbutton;
     private javax.swing.JButton sidebarmembershipbutton;
     private javax.swing.JButton sidebaroverduebutton;
-    private javax.swing.JPanel sidebarpanel;
     private javax.swing.JButton sidebarreportsbutton7;
     private javax.swing.JButton sidebarreservationsbutton;
+    private javax.swing.JPanel sidebarpanel;
     private javax.swing.JLabel smalllibralogo;
-    // End of variables declaration//GEN-END:variables
+    // End of variables declaration
+
+    private void showAccountsMenu() 
+    {
+        if (isAccountsOpen) 
+        {
+            return;
+        }
+
+        isAccountsOpen = true;
+
+        javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Accounts", true);
+        dialog.setLayout(new java.awt.FlowLayout());
+
+        javax.swing.JButton logoutButton = new javax.swing.JButton("Logout");
+
+        logoutButton.addActionListener(e -> 
+        {
+            int choice = javax.swing.JOptionPane.showConfirmDialog(
+                    dialog,
+                    "Are you sure you want to log out?",
+                    "Confirm Logout",
+                    javax.swing.JOptionPane.YES_NO_OPTION
+            );
+
+            if (choice == javax.swing.JOptionPane.YES_OPTION) 
+            {
+                dialog.dispose();
+                this.dispose();
+
+                Login login = new Login();
+                login.setLocationRelativeTo(null);
+                login.setVisible(true);
+            }
+        });
+
+        dialog.add(logoutButton);
+
+        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                isAccountsOpen = false;
+            }
+        });
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
 }
