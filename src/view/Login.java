@@ -15,17 +15,7 @@ public class Login extends javax.swing.JFrame
         initComponents();
 
         loginController = new LoginController();
-
-        loginbutton.addActionListener(e ->
-        {
-            String username = usernamefieldbox.getText().trim();
-
-            String password =
-                    String.valueOf(passwordfieldbox.getPassword());
-
-            loginController.login(username,password);
-        });
-
+        
         clearbutton.addActionListener(e ->
         {
             usernamefieldbox.setText("");
@@ -85,6 +75,7 @@ public class Login extends javax.swing.JFrame
         loginbutton.setForeground(new java.awt.Color(255, 255, 255));
         loginbutton.setText("Login");
         loginbutton.setFocusPainted(false);
+        loginbutton.addActionListener(this::loginbuttonActionPerformed);
         loginboxpanel.add(loginbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 170, 210, 30));
 
         forgotpasswordbutton.setBackground(new java.awt.Color(71, 85, 105));
@@ -107,6 +98,19 @@ public class Login extends javax.swing.JFrame
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void loginbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginbuttonActionPerformed
+        String username = usernamefieldbox.getText().trim();
+        String password = String.valueOf(passwordfieldbox.getPassword());
+
+        boolean success = loginController.login(username, password);
+        if(success)
+        {
+            MainWindow mainWindow = new MainWindow();
+            mainWindow.setVisible(true);
+            this.dispose();
+        }
+    }//GEN-LAST:event_loginbuttonActionPerformed
 
     public static void main(String args[]) 
     {

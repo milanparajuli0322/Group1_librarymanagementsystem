@@ -1,39 +1,33 @@
 package database;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.ResultSet;
+import java.util.Properties;
+import java.io.FileInputStream;
 
 public class DatabaseInitializer
 {
     public static void initialize()
     {
+        Mysqlconnection mysql = new Mysqlconnection();
+
         try
         {
-            Connection connection =
-                    DriverManager.getConnection(
-                            "db.url",
-                            "db.user",
-                            "db.password");
+            Connection connection = mysql.openConnection("db.url");
 
-            Statement statement =
-                    connection.createStatement();
+            Statement statement = connection.createStatement();
 
             statement.executeUpdate(
                     "CREATE DATABASE IF NOT EXISTS librarymanagementsystem");
 
+            statement.close();
             connection.close();
 
-            Connection dbConnection =
-                    DriverManager.getConnection(
-                            "jdbc:mysql://localhost:3306/library_management_system",
-                            "root",
-                            "YOUR_PASSWORD");
+            Connection dbConnection = mysql.openConnection("db.database");
 
-            Statement dbStatement =
-                    dbConnection.createStatement();
+            Statement dbStatement = dbConnection.createStatement();
 
             dbStatement.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS users(
@@ -43,12 +37,25 @@ public class DatabaseInitializer
                     password VARCHAR(100) NOT NULL
                 )
             """);
+            
+            Properties props = new Properties();
+            try(FileInputStream in = new FileInputStream("db.properties"))
+            {
+                props.load(in);
+            }
 
+            if(props.getProperty("admin.username") == null ||
+               props.getProperty("admin.email") == null ||
+               props.getProperty("admin.password") == null)
+            {
+                throw new Exception("Missing admin configuration in db.properties");
+            }
+            
             PreparedStatement checkAdmin =
                     dbConnection.prepareStatement(
                             "SELECT * FROM users WHERE username=?");
 
-            checkAdmin.setString(1, "admin");
+            checkAdmin.setString(1, props.getProperty("admin.username"));
 
             ResultSet rs = checkAdmin.executeQuery();
 
@@ -62,13 +69,18 @@ public class DatabaseInitializer
                                 VALUES(?,?,?)
                                 """);
 
-                insertAdmin.setString(1, "admin");
-                insertAdmin.setString(2, "admin@gmail.com");
-                insertAdmin.setString(3, "admin123");
+                insertAdmin.setString(1, props.getProperty("admin.username"));
+                insertAdmin.setString(2, props.getProperty("admin.email"));
+                insertAdmin.setString(3, props.getProperty("admin.password"));
 
                 insertAdmin.executeUpdate();
+
+                insertAdmin.close();
             }
 
+            rs.close();
+            checkAdmin.close();
+            dbStatement.close();
             dbConnection.close();
 
             System.out.println("Database Ready");
