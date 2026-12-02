@@ -24,7 +24,6 @@
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
     <Property name="useNullLayout" type="boolean" value="false"/>
   </Layout>
-
   <SubComponents>
     <Container class="javax.swing.JPanel" name="sidebarpanel">
       <Properties>
@@ -43,7 +42,6 @@
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
         <Property name="useNullLayout" type="boolean" value="false"/>
       </Layout>
-
       <SubComponents>
         <Component class="javax.swing.JLabel" name="smalllibralogo">
           <Properties>
@@ -57,7 +55,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebardashboardbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -76,7 +73,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebarbooksbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -95,7 +91,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebarmembersbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -114,7 +109,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebarmembershipbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -133,7 +127,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebarborrowingbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -152,7 +145,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebaroverduebutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -171,7 +163,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebarreservationsbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -190,7 +181,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebarfinesbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -209,7 +199,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebarreportsbutton7">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -228,7 +217,6 @@
             </Constraint>
           </Constraints>
         </Component>
-
         <Component class="javax.swing.JButton" name="sidebaraccountsbutton8">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -249,7 +237,6 @@
         </Component>
       </SubComponents>
     </Container>
-
     <Container class="javax.swing.JPanel" name="contentpanel">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">

@@ -6,7 +6,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         initComponents();
     }
 
-
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -132,7 +131,6 @@ public class DashboardPanel extends javax.swing.JPanel {
         dashboardrefreshbutton.setFocusPainted(false);
         add(dashboardrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 250, 90, 30));
     }// </editor-fold>//GEN-END:initComponents
-
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel dashboardactiveloanscard;

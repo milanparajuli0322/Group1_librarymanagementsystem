@@ -89,23 +89,23 @@ public class MainWindow extends javax.swing.JFrame
         contentpanel.add(placeholder("Accounts"), "ACCOUNTS");
 
         cardLayout.show(contentpanel, "DASHBOARD");
-}
+    }
 
-private JPanel placeholder(String title)
-{
-    JPanel panel = new JPanel();
+    private JPanel placeholder(String title)
+    {
+        JPanel panel = new JPanel();
 
-    JLabel label = new JLabel(
-            title + " Page",
-            SwingConstants.CENTER
-    );
+        JLabel label = new JLabel(
+                title + " Page",
+                SwingConstants.CENTER
+        );
 
-    label.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 24));
+        label.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 24));
 
-    panel.add(label);
+        panel.add(label);
 
-    return panel;
-}
+        return panel;
+    }
    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -251,107 +251,106 @@ private JPanel placeholder(String title)
         showAccountsMenu();
     }//GEN-LAST:event_sidebaraccountsbutton8ActionPerformed
     
-
-private void changePasswordButtonActionPerformed(java.awt.event.ActionEvent evt)
-{
-    javax.swing.JPasswordField currentPassword =
-            new javax.swing.JPasswordField();
-
-    javax.swing.JPasswordField newPassword =
-            new javax.swing.JPasswordField();
-
-    javax.swing.JPasswordField confirmPassword =
-            new javax.swing.JPasswordField();
-
-    Object[] fields = {
-        "Current Password:", currentPassword,
-        "New Password:", newPassword,
-        "Confirm New Password:", confirmPassword
-    };
-
-    int result = javax.swing.JOptionPane.showConfirmDialog(
-            this,
-            fields,
-            "Change Password",
-            javax.swing.JOptionPane.OK_CANCEL_OPTION
-    );
-
-    if (result != javax.swing.JOptionPane.OK_OPTION)
+    private void changePasswordButtonActionPerformed(java.awt.event.ActionEvent evt)
     {
-        return;
-    }
+        javax.swing.JPasswordField currentPassword =
+                new javax.swing.JPasswordField();
 
-    String current = new String(currentPassword.getPassword());
-    String newPass = new String(newPassword.getPassword());
-    String confirm = new String(confirmPassword.getPassword());
+        javax.swing.JPasswordField newPassword =
+                new javax.swing.JPasswordField();
 
-    if (current.isEmpty() || newPass.isEmpty() || confirm.isEmpty())
-    {
-        javax.swing.JOptionPane.showMessageDialog(
-                this, "Please fill in all fields."
-        );
-        return;
-    }
+        javax.swing.JPasswordField confirmPassword =
+                new javax.swing.JPasswordField();
 
-    if (!newPass.equals(confirm))
-    {
-        javax.swing.JOptionPane.showMessageDialog(
-                this, "New passwords do not match."
-        );
-        return;
-    }
+        Object[] fields = {
+            "Current Password:", currentPassword,
+            "New Password:", newPassword,
+            "Confirm New Password:", confirmPassword
+        };
 
-    if (!userController.isValidPassword(newPass))
-    {
-        javax.swing.JOptionPane.showMessageDialog(
+        int result = javax.swing.JOptionPane.showConfirmDialog(
                 this,
-                "Password must have at least 8 characters, "
-                + "one uppercase letter, one lowercase letter "
-                + "and one number."
+                fields,
+                "Change Password",
+                javax.swing.JOptionPane.OK_CANCEL_OPTION
         );
-        return;
+
+        if (result != javax.swing.JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        String current = new String(currentPassword.getPassword());
+        String newPass = new String(newPassword.getPassword());
+        String confirm = new String(confirmPassword.getPassword());
+
+        if (current.isEmpty() || newPass.isEmpty() || confirm.isEmpty())
+        {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Please fill in all fields."
+            );
+            return;
+        }
+
+        if (!newPass.equals(confirm))
+        {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "New passwords do not match."
+            );
+            return;
+        }
+
+        if (!userController.isValidPassword(newPass))
+        {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Password must have at least 8 characters, "
+                    + "one uppercase letter, one lowercase letter "
+                    + "and one number."
+            );
+            return;
+        }
+
+        if (userController.changeOwnPassword(current, newPass))
+        {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Password changed successfully!"
+            );
+        }
+        else
+        {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Current password is incorrect or password change failed."
+            );
+        }
     }
 
-    if (userController.changeOwnPassword(current, newPass))
+    private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt)
     {
-        javax.swing.JOptionPane.showMessageDialog(
-                this, "Password changed successfully!"
+        int choice = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to logout?",
+                "Confirm Logout",
+                javax.swing.JOptionPane.YES_NO_OPTION
         );
-    }
-    else
-    {
-        javax.swing.JOptionPane.showMessageDialog(
-                this, "Current password is incorrect or password change failed."
-        );
-    }
-}
 
-private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt)
-{
-    int choice = javax.swing.JOptionPane.showConfirmDialog(
-            this,
-            "Are you sure you want to logout?",
-            "Confirm Logout",
-            javax.swing.JOptionPane.YES_NO_OPTION
-    );
-
-    if (choice == javax.swing.JOptionPane.YES_OPTION)
-    {
-        model.UserSession.logout();
-        dispose();
-        new LoginFrame().setVisible(true);
+        if (choice == javax.swing.JOptionPane.YES_OPTION)
+        {
+            model.UserSession.logout();
+            dispose();
+            new LoginFrame().setVisible(true);
+        }
     }
-}
 
-   public static void main(String args[])
-{
-    java.awt.EventQueue.invokeLater(() ->
+       public static void main(String args[])
     {
-        new LoginFrame().setVisible(true);
-    });
-}
+        java.awt.EventQueue.invokeLater(() ->
+        {
+            new LoginFrame().setVisible(true);
+        });
+    }
     
-    // Variables declaration - do not modify
+        // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel contentpanel;
     private javax.swing.JButton sidebaraccountsbutton8;
     private javax.swing.JButton sidebarbooksbutton;
@@ -365,7 +364,7 @@ private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt)
     private javax.swing.JButton sidebarreservationsbutton;
     private javax.swing.JPanel sidebarpanel;
     private javax.swing.JLabel smalllibralogo;
-    // End of variables declaration
+    // End of variables declaration//GEN-END:variables
 
     private void showAccountsMenu()
     {

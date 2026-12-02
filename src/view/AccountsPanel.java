@@ -300,7 +300,6 @@ public class AccountsPanel extends JPanel
         }
     }
 
-    // CHANGE ANOTHER ACCOUNT'S PASSWORD
     private void changeAccountPassword()
     {
         int row = accountTable.getSelectedRow();
