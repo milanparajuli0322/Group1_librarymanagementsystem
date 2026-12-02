@@ -71,8 +71,10 @@ public class DatabaseInitializer
 
                 insertAdmin.setString(1, props.getProperty("admin.username"));
                 insertAdmin.setString(2, props.getProperty("admin.email"));
-                insertAdmin.setString(3, props.getProperty("admin.password"));
-
+                insertAdmin.setString(
+    3,
+    PasswordUtil.hashPassword(props.getProperty("admin.password"))
+);
                 insertAdmin.executeUpdate();
 
                 insertAdmin.close();
