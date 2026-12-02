@@ -1,45 +1,112 @@
 package view;
 
-import java.awt.CardLayout;
-import javax.swing.JLabel;
+import controller.UserController;
 import javax.swing.JPanel;
+import javax.swing.JLabel;
 import javax.swing.SwingConstants;
+import java.awt.CardLayout;
 
-public class MainWindow extends javax.swing.JFrame 
+public class MainWindow extends javax.swing.JFrame
 {
-    public MainWindow() 
+    private final CardLayout cardLayout = new CardLayout();
+    private final UserController userController = new UserController();
+
+    private boolean isAccountsOpen = false;
+
+    private javax.swing.JButton changePasswordButton;
+    private javax.swing.JButton logoutButton;
+
+    public MainWindow()
     {
         initComponents();
         setupPages();
+        setupExtraButtons();
+
+   
+        sidebaraccountsbutton8.setVisible(
+                model.UserSession.isAdmin()
+        );
+
         setLocationRelativeTo(null);
     }
-    
-    private final CardLayout cardLayout = new CardLayout();
-    private boolean isAccountsOpen = false;
 
-    private JPanel placeholder(String title) 
+    private void setupExtraButtons()
     {
-        JPanel p = new JPanel(new java.awt.BorderLayout());
-        p.add(new JLabel(title + " (coming soon)", SwingConstants.CENTER));
-        return p;
-    }
+        changePasswordButton = new javax.swing.JButton();
+        changePasswordButton.setText("Change Password");
+        changePasswordButton.setFont(
+                new java.awt.Font("Liberation Sans", 0, 16)
+        );
+        changePasswordButton.setFocusPainted(false);
 
-    private void setupPages() 
+        changePasswordButton.addActionListener(e ->
+                changePasswordButtonActionPerformed(e)
+        );
+
+        sidebarpanel.add(
+                changePasswordButton,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        0, 560, 210, 40
+                )
+        );
+
+        logoutButton = new javax.swing.JButton();
+        logoutButton.setText("Logout");
+        logoutButton.setFont(
+                new java.awt.Font("Liberation Sans", 0, 16)
+        );
+        logoutButton.setFocusPainted(false);
+
+        logoutButton.addActionListener(e ->
+                logoutButtonActionPerformed(e)
+        );
+
+        sidebarpanel.add(
+                logoutButton,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        0, 600, 210, 40
+                )
+        );
+    }
+     
+    private void setupPages()
     {
         contentpanel.setLayout(cardLayout);
+
         contentpanel.add(placeholder("Dashboard"), "DASHBOARD");
+
         contentpanel.add(new BooksPanel(), "BOOKS");
         contentpanel.add(new MembersPanel(), "MEMBERS");
+
         contentpanel.add(placeholder("Membership Types"), "MEMBERSHIP");
         contentpanel.add(placeholder("Borrowing"), "BORROWING");
         contentpanel.add(placeholder("Overdue"), "OVERDUE");
         contentpanel.add(placeholder("Reservations"), "RESERVATIONS");
         contentpanel.add(placeholder("Fines"), "FINES");
-        contentpanel.add(new ReportsPanel(), "REPORTS");
-        contentpanel.add(placeholder("Accounts"), "ACCOUNTS");
-        cardLayout.show(contentpanel, "DASHBOARD");
-    }
 
+        contentpanel.add(new ReportsPanel(), "REPORTS");
+
+        contentpanel.add(placeholder("Accounts"), "ACCOUNTS");
+
+        cardLayout.show(contentpanel, "DASHBOARD");
+}
+
+private JPanel placeholder(String title)
+{
+    JPanel panel = new JPanel();
+
+    JLabel label = new JLabel(
+            title + " Page",
+            SwingConstants.CENTER
+    );
+
+    label.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 24));
+
+    panel.add(label);
+
+    return panel;
+}
+   
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -183,10 +250,106 @@ public class MainWindow extends javax.swing.JFrame
     private void sidebaraccountsbutton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_sidebaraccountsbutton8ActionPerformed
         showAccountsMenu();
     }//GEN-LAST:event_sidebaraccountsbutton8ActionPerformed
+    
 
-    public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(() -> new MainWindow().setVisible(true));
+private void changePasswordButtonActionPerformed(java.awt.event.ActionEvent evt)
+{
+    javax.swing.JPasswordField currentPassword =
+            new javax.swing.JPasswordField();
+
+    javax.swing.JPasswordField newPassword =
+            new javax.swing.JPasswordField();
+
+    javax.swing.JPasswordField confirmPassword =
+            new javax.swing.JPasswordField();
+
+    Object[] fields = {
+        "Current Password:", currentPassword,
+        "New Password:", newPassword,
+        "Confirm New Password:", confirmPassword
+    };
+
+    int result = javax.swing.JOptionPane.showConfirmDialog(
+            this,
+            fields,
+            "Change Password",
+            javax.swing.JOptionPane.OK_CANCEL_OPTION
+    );
+
+    if (result != javax.swing.JOptionPane.OK_OPTION)
+    {
+        return;
     }
+
+    String current = new String(currentPassword.getPassword());
+    String newPass = new String(newPassword.getPassword());
+    String confirm = new String(confirmPassword.getPassword());
+
+    if (current.isEmpty() || newPass.isEmpty() || confirm.isEmpty())
+    {
+        javax.swing.JOptionPane.showMessageDialog(
+                this, "Please fill in all fields."
+        );
+        return;
+    }
+
+    if (!newPass.equals(confirm))
+    {
+        javax.swing.JOptionPane.showMessageDialog(
+                this, "New passwords do not match."
+        );
+        return;
+    }
+
+    if (!userController.isValidPassword(newPass))
+    {
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Password must have at least 8 characters, "
+                + "one uppercase letter, one lowercase letter "
+                + "and one number."
+        );
+        return;
+    }
+
+    if (userController.changeOwnPassword(current, newPass))
+    {
+        javax.swing.JOptionPane.showMessageDialog(
+                this, "Password changed successfully!"
+        );
+    }
+    else
+    {
+        javax.swing.JOptionPane.showMessageDialog(
+                this, "Current password is incorrect or password change failed."
+        );
+    }
+}
+
+private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt)
+{
+    int choice = javax.swing.JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to logout?",
+            "Confirm Logout",
+            javax.swing.JOptionPane.YES_NO_OPTION
+    );
+
+    if (choice == javax.swing.JOptionPane.YES_OPTION)
+    {
+        model.UserSession.logout();
+        dispose();
+        new Login().setVisible(true);
+    }
+}
+
+   public static void main(String args[])
+{
+    java.awt.EventQueue.invokeLater(() ->
+    {
+        new Login().setVisible(true);
+    });
+}
     
     // Variables declaration - do not modify
     private javax.swing.JPanel contentpanel;
@@ -204,54 +367,48 @@ public class MainWindow extends javax.swing.JFrame
     private javax.swing.JLabel smalllibralogo;
     // End of variables declaration
 
-    private void showAccountsMenu() 
+    private void showAccountsMenu()
     {
-        if (isAccountsOpen) 
+        if (!model.UserSession.isAdmin())
+        {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Access denied. Only administrators can manage accounts.",
+                    "Permission Denied",
+                    javax.swing.JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        if (isAccountsOpen)
         {
             return;
         }
 
         isAccountsOpen = true;
 
-        javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Accounts", true);
-        dialog.setLayout(new java.awt.FlowLayout());
+        javax.swing.JDialog dialog =
+                new javax.swing.JDialog(this, "Manage Accounts", true);
 
-        javax.swing.JButton logoutButton = new javax.swing.JButton("Logout");
+        dialog.setDefaultCloseOperation(
+                javax.swing.JDialog.DISPOSE_ON_CLOSE
+        );
 
-        logoutButton.addActionListener(e -> 
+        AccountsPanel accountsPanel = new AccountsPanel();
+
+        dialog.setContentPane(accountsPanel);
+
+        dialog.addWindowListener(new java.awt.event.WindowAdapter()
         {
-            int choice = javax.swing.JOptionPane.showConfirmDialog(
-                    dialog,
-                    "Are you sure you want to log out?",
-                    "Confirm Logout",
-                    javax.swing.JOptionPane.YES_NO_OPTION
-            );
-
-            if (choice == javax.swing.JOptionPane.YES_OPTION) 
-            {
-                dialog.dispose();
-                this.dispose();
-
-                Login login = new Login();
-                login.setLocationRelativeTo(null);
-                login.setVisible(true);
-            }
-        });
-
-        dialog.add(logoutButton);
-
-        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-
-        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
-            public void windowClosed(java.awt.event.WindowEvent e) {
+            public void windowClosed(java.awt.event.WindowEvent e)
+            {
                 isAccountsOpen = false;
             }
         });
 
-        dialog.pack();
+        dialog.setSize(950, 600);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
     }
-
 }
