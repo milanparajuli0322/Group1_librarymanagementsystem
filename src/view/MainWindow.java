@@ -1,4 +1,6 @@
 package view;
+import dao.ActivityLogDAO;
+import model.User;
 
 import controller.UserController;
 import javax.swing.JPanel;
@@ -8,6 +10,7 @@ import java.awt.CardLayout;
 
 public class MainWindow extends javax.swing.JFrame
 {
+    private User currentUser;
     private final CardLayout cardLayout = new CardLayout();
     private final UserController userController = new UserController();
 
@@ -18,11 +21,17 @@ public class MainWindow extends javax.swing.JFrame
 
     public MainWindow()
     {
+        this(null);
+    }
+
+    public MainWindow(User user)
+    {
+        this.currentUser = user;
+
         initComponents();
         setupPages();
         setupExtraButtons();
 
-   
         sidebaraccountsbutton8.setVisible(
                 model.UserSession.isAdmin()
         );
