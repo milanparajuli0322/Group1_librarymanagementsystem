@@ -96,59 +96,46 @@ public class LoginFrame extends javax.swing.JFrame
     }// </editor-fold>//GEN-END:initComponents
 
     private void loginbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginbuttonActionPerformed
-        
+        String username = usernamefieldbox.getText().trim();
+        String password = new String(passwordfieldbox.getPassword());
 
-        
-
-    String username = usernamefieldbox.getText().trim();
-    String password = new String(passwordfieldbox.getPassword());
-
-    if (username.isEmpty() || password.isEmpty()) {
-        JOptionPane.showMessageDialog(this,
-                "Please enter username and password.");
-        return;
-    }
-
-    if (loginController.isAccountLocked(username)) {
-        long remaining =
-                loginController.getRemainingLockTime(username);
-
-        JOptionPane.showMessageDialog(this,
-                "Account locked. Try again in "
-                + remaining + " seconds.",
-                "Account Locked",
-                JOptionPane.WARNING_MESSAGE);
-        return;
-    }
-
-    if (loginController.login(username, password)) {
-
-        JOptionPane.showMessageDialog(this,
-                "Login successful!");
-
-        MainWindow mainWindow = new MainWindow(
-        loginController.getAuthenticatedUser()
-);
-        mainWindow.setVisible(true);
-        this.dispose();
-
-    } else {
+        if (username.isEmpty() || password.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter username and password.");
+            return;
+        }
 
         if (loginController.isAccountLocked(username)) {
+            long remaining = loginController.getRemainingLockTime(username);
+
             JOptionPane.showMessageDialog(this,
-                    "Too many failed attempts! "
-                    + "Your account is locked for 5 minutes.",
+                    "Account locked. Try again in " + remaining + " seconds.",
                     "Account Locked",
                     JOptionPane.WARNING_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Invalid username or password.",
-                    "Login Failed",
-                    JOptionPane.ERROR_MESSAGE);
+            return;
         }
-    }
 
+        if (loginController.login(username, password)) {
+            JOptionPane.showMessageDialog(this, "Login successful!");
 
+            MainWindow mainWindow = new MainWindow(
+                    loginController.getAuthenticatedUser());
+
+            mainWindow.setVisible(true);
+            this.dispose();
+        } else {
+            if (loginController.isAccountLocked(username)) {
+                JOptionPane.showMessageDialog(this,
+                        "Too many failed attempts! Your account is locked for 5 minutes.",
+                        "Account Locked",
+                        JOptionPane.WARNING_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Invalid username or password.",
+                        "Login Failed",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_loginbuttonActionPerformed
 
     private void usernamefieldboxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usernamefieldboxActionPerformed

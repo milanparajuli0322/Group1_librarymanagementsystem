@@ -12,6 +12,7 @@ import java.util.List;
 
 public class UserDAO
 {
+    // Authenticate user
     public boolean findUser(String username, String password)
     {
         if (username == null || password == null
@@ -62,6 +63,7 @@ public class UserDAO
                     }
                     else
                     {
+                        // Support existing accounts with legacy plaintext passwords.
                         validPassword = storedPassword.equals(password);
 
                         if (validPassword)
@@ -102,6 +104,7 @@ public class UserDAO
         return false;
     }
 
+    // Get all users
     public List<User> getAllUsers()
     {
         List<User> users = new ArrayList<>();
@@ -111,7 +114,8 @@ public class UserDAO
             return users;
         }
 
-        String sql = "SELECT id, username, email, role FROM users ORDER BY id";
+        String sql = "SELECT id, username, email, role "
+                + "FROM users ORDER BY id";
 
         try
         {
@@ -141,6 +145,7 @@ public class UserDAO
         return users;
     }
 
+    // Search users
     public List<User> searchUsers(String keyword)
     {
         List<User> users = new ArrayList<>();
@@ -195,13 +200,18 @@ public class UserDAO
         return users;
     }
 
+    // Add user
     public boolean addUser(User user)
     {
         if (!UserSession.isAdmin() || user == null
                 || user.getUsername() == null
+                || user.getUsername().trim().isEmpty()
                 || user.getEmail() == null
+                || user.getEmail().trim().isEmpty()
                 || user.getPassword() == null
-                || user.getRole() == null)
+                || user.getPassword().isEmpty()
+                || user.getRole() == null
+                || user.getRole().trim().isEmpty())
         {
             return false;
         }
@@ -220,7 +230,7 @@ public class UserDAO
                 statement.setString(2, user.getEmail().trim());
                 statement.setString(3,
                         dao.PasswordUtil.hashPassword(user.getPassword()));
-                statement.setString(4, user.getRole());
+                statement.setString(4, user.getRole().trim());
 
                 return statement.executeUpdate() > 0;
             }
@@ -232,12 +242,17 @@ public class UserDAO
         }
     }
 
+    // Update user details
     public boolean updateUser(User user)
     {
         if (!UserSession.isAdmin() || user == null
+                || user.getId() <= 0
                 || user.getUsername() == null
+                || user.getUsername().trim().isEmpty()
                 || user.getEmail() == null
-                || user.getRole() == null)
+                || user.getEmail().trim().isEmpty()
+                || user.getRole() == null
+                || user.getRole().trim().isEmpty())
         {
             return false;
         }
@@ -275,12 +290,14 @@ public class UserDAO
                         }
                     }
 
+                    // Prevent removal of the last administrator.
                     if ("ADMIN".equalsIgnoreCase(oldRole)
                             && !"ADMIN".equalsIgnoreCase(user.getRole()))
                     {
                         try (PreparedStatement count =
                                 connection.prepareStatement(
-                                        "SELECT COUNT(*) FROM users WHERE role = 'ADMIN'");
+                                        "SELECT COUNT(*) FROM users "
+                                        + "WHERE role = 'ADMIN'");
                              ResultSet rs = count.executeQuery())
                         {
                             if (rs.next() && rs.getInt(1) <= 1)
@@ -296,7 +313,7 @@ public class UserDAO
                     {
                         statement.setString(1, user.getUsername().trim());
                         statement.setString(2, user.getEmail().trim());
-                        statement.setString(3, user.getRole());
+                        statement.setString(3, user.getRole().trim());
                         statement.setInt(4, user.getId());
 
                         boolean updated = statement.executeUpdate() > 0;
@@ -331,15 +348,17 @@ public class UserDAO
         }
     }
 
+    // Delete user
     public boolean deleteUser(int id)
     {
-        if (!UserSession.isAdmin())
+        if (!UserSession.isAdmin() || id <= 0)
         {
             return false;
         }
 
         User currentUser = UserSession.getCurrentUser();
 
+        // Prevent an administrator from deleting their own account.
         if (currentUser != null && currentUser.getId() == id)
         {
             return false;
@@ -375,11 +394,13 @@ public class UserDAO
                         }
                     }
 
+                    // Prevent deletion of the last administrator.
                     if ("ADMIN".equalsIgnoreCase(role))
                     {
                         try (PreparedStatement count =
                                 connection.prepareStatement(
-                                        "SELECT COUNT(*) FROM users WHERE role = 'ADMIN'");
+                                        "SELECT COUNT(*) FROM users "
+                                        + "WHERE role = 'ADMIN'");
                              ResultSet rs = count.executeQuery())
                         {
                             if (rs.next() && rs.getInt(1) <= 1)
@@ -428,10 +449,13 @@ public class UserDAO
         }
     }
 
+    // Admin updates another user's password
     public boolean updatePassword(int id, String password)
     {
         if (!UserSession.isAdmin()
-                || password == null || password.isEmpty())
+                || id <= 0
+                || password == null
+                || password.isEmpty())
         {
             return false;
         }
@@ -459,6 +483,7 @@ public class UserDAO
         }
     }
 
+    // User changes their own password
     public boolean changeOwnPassword(
             String currentPassword, String newPassword)
     {
@@ -540,14 +565,16 @@ public class UserDAO
         }
     }
 
+    // Get user by ID
     public User getUserById(int id)
     {
-        if (!UserSession.isAdmin())
+        if (!UserSession.isAdmin() || id <= 0)
         {
             return null;
         }
 
-        String sql = "SELECT id, username, email, role FROM users WHERE id = ?";
+        String sql = "SELECT id, username, email, role "
+                + "FROM users WHERE id = ?";
 
         try
         {

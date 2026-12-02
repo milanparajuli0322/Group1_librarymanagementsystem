@@ -53,7 +53,6 @@
           <AbsoluteConstraints x="20" y="20" width="760" height="80"/>
         </Constraint>
       </Constraints>
-
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
         <Property name="useNullLayout" type="boolean" value="false"/>
       </Layout>
@@ -70,7 +69,7 @@
         </Component>
         <Component class="javax.swing.JLabel" name="reportslabel">
           <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.editors.FontEditor">
               <Font name="Liberation Sans" size="30" style="1"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Reports"/>
@@ -83,9 +82,10 @@
         </Component>
       </SubComponents>
     </Container>
+
     <Component class="javax.swing.JLabel" name="viewreportslabel">
       <Properties>
-        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+        <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.editors.FontEditor">
           <Font name="Liberation Sans" size="18" style="0"/>
         </Property>
         <Property name="text" type="java.lang.String" value="View Reports"/>
@@ -96,6 +96,7 @@
         </Constraint>
       </Constraints>
     </Component>
+
     <Component class="javax.swing.JButton" name="reportsrefreshbutton">
       <Properties>
         <Property name="text" type="java.lang.String" value="Refresh"/>
@@ -107,6 +108,7 @@
         </Constraint>
       </Constraints>
     </Component>
+
     <Container class="javax.swing.JPanel" name="reportsbottompanel">
       <Properties>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
@@ -120,14 +122,13 @@
           <AbsoluteConstraints x="20" y="150" width="760" height="530"/>
         </Constraint>
       </Constraints>
-
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
         <Property name="useNullLayout" type="boolean" value="false"/>
       </Layout>
       <SubComponents>
         <Component class="javax.swing.JLabel" name="mostactivememberslabel">
           <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.editors.FontEditor">
               <Font name="Liberation Sans" size="15" style="1"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Most Active Members"/>
@@ -138,9 +139,10 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JLabel" name="recentactivitylabel">
           <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.editors.FontEditor">
               <Font name="Liberation Sans" size="15" style="1"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Recent Activity"/>
@@ -151,9 +153,10 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JLabel" name="mostborrowedbookslabel">
           <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.editors.FontEditor">
               <Font name="Liberation Sans" size="15" style="1"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Most Borrowed Books"/>
@@ -164,6 +167,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Container class="javax.swing.JPanel" name="mostactivememberspanel">
           <Properties>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
@@ -180,9 +184,9 @@
               <AbsoluteConstraints x="20" y="290" width="360" height="230"/>
             </Constraint>
           </Constraints>
-
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout"/>
         </Container>
+
         <Container class="javax.swing.JPanel" name="mostborrowedbookspanel1">
           <Properties>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
@@ -199,9 +203,9 @@
               <AbsoluteConstraints x="20" y="40" width="360" height="220"/>
             </Constraint>
           </Constraints>
-
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout"/>
         </Container>
+
         <Container class="javax.swing.JScrollPane" name="jScrollPane1">
           <AuxValues>
             <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
@@ -211,11 +215,13 @@
               <AbsoluteConstraints x="400" y="40" width="340" height="220"/>
             </Constraint>
           </Constraints>
-
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
             <Component class="javax.swing.JTable" name="recentactivitytable">
               <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="eb" green="eb" red="eb" type="rgb"/>
+                </Property>
                 <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
                   <Table columnCount="2" rowCount="4">
                     <Column editable="true" title="Action" type="java.lang.Object"/>

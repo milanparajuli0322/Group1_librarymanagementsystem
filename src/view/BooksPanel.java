@@ -1,12 +1,479 @@
 package view;
 
-public class BooksPanel extends javax.swing.JPanel 
+import controller.BookController;
+import model.Book;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+public class BooksPanel extends javax.swing.JPanel
 {
-    public BooksPanel() 
+    private final BookController controller = new BookController();
+
+    public BooksPanel()
     {
         initComponents();
+        loadBooks();
+
+        booksaddbutton.addActionListener(e -> addBook());
+        bookseditbutton.addActionListener(e -> editBook());
+        booksdeletebutton.addActionListener(e -> deleteBook());
+        booksrefreshbutton.addActionListener(e -> loadBooks());
+        booksclearbutton.addActionListener(e -> clearSearch());
+        booksreportlostbutton.addActionListener(e -> reportLostOrDamaged());
+        bookssearchbutton.addActionListener(e -> searchBooks());
     }
 
+    private void loadBooks()
+    {
+        displayBooks(controller.getAllBooks());
+    }
+
+    private void displayBooks(List<Book> books)
+    {
+        DefaultTableModel model = (DefaultTableModel) bookstable.getModel();
+        model.setRowCount(0);
+
+        for (Book book : books)
+        {
+            model.addRow(new Object[]{
+                book.id,
+                book.title,
+                book.author,
+                book.isbn,
+                book.category,
+                book.qty,
+                book.status
+            });
+        }
+    }
+
+    private void searchBooks()
+    {
+        String keyword = bookssearchfield.getText().trim();
+
+        if (keyword.isEmpty())
+        {
+            loadBooks();
+            return;
+        }
+
+        displayBooks(controller.searchBooks(keyword));
+    }
+
+    private void clearSearch()
+    {
+        bookssearchfield.setText("");
+        loadBooks();
+    }
+
+    private void reportLostOrDamaged()
+    {
+        int row = bookstable.getSelectedRow();
+
+        if (row == -1)
+        {
+            JOptionPane.showMessageDialog(this, "Please select a book first.");
+            return;
+        }
+
+        try
+        {
+            int bookId = Integer.parseInt(bookstable.getValueAt(row, 0).toString());
+            String bookTitle = bookstable.getValueAt(row, 1).toString();
+
+            String[] options = {"Lost", "Damaged"};
+
+            String reportType = (String) JOptionPane.showInputDialog(
+                    this,
+                    "Select report type:",
+                    "Lost/Damaged Report",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    options,
+                    options[0]
+            );
+
+            if (reportType == null)
+            {
+                return;
+            }
+
+            String quantityInput = JOptionPane.showInputDialog(
+                    this,
+                    "Enter number of " + reportType.toLowerCase() + " copies:"
+            );
+
+            if (quantityInput == null)
+            {
+                return;
+            }
+
+            int quantity = Integer.parseInt(quantityInput.trim());
+
+            if (quantity <= 0)
+            {
+                JOptionPane.showMessageDialog(this, "Quantity must be greater than zero.");
+                return;
+            }
+
+            if (!controller.hasEnoughQuantity(bookId, quantity))
+            {
+                JOptionPane.showMessageDialog(this, "Insufficient book quantity!");
+                return;
+            }
+
+            String description = JOptionPane.showInputDialog(
+                    this,
+                    "Enter description (optional):"
+            );
+
+            if (description == null)
+            {
+                description = "";
+            }
+
+            if (controller.reportLostOrDamaged(
+                    bookId, reportType, quantity, description.trim()))
+            {
+                JOptionPane.showMessageDialog(
+                        this,
+                        reportType + " report submitted successfully for: " + bookTitle
+                );
+
+                loadBooks();
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this, "Unable to submit report.");
+            }
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Please enter a valid quantity.");
+        }
+        catch (Exception e)
+        {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        }
+    }
+
+    private void addBook()
+    {
+        try
+        {
+            String title = JOptionPane.showInputDialog(this, "Enter book title:");
+
+            if (title == null)
+            {
+                return;
+            }
+
+            if (title.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "Book title cannot be empty.");
+                return;
+            }
+
+            String author = JOptionPane.showInputDialog(this, "Enter author:");
+
+            if (author == null)
+            {
+                return;
+            }
+
+            if (author.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "Author cannot be empty.");
+                return;
+            }
+
+            String isbn = JOptionPane.showInputDialog(this, "Enter ISBN:");
+
+            if (isbn == null)
+            {
+                return;
+            }
+
+            if (isbn.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "ISBN cannot be empty.");
+                return;
+            }
+
+            String category = JOptionPane.showInputDialog(this, "Enter category:");
+
+            if (category == null)
+            {
+                return;
+            }
+
+            if (category.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "Category cannot be empty.");
+                return;
+            }
+
+            String date = JOptionPane.showInputDialog(
+                    this,
+                    "Enter publication date (YYYY-MM-DD):"
+            );
+
+            if (date == null)
+            {
+                return;
+            }
+
+            date = date.trim();
+
+            try
+            {
+                java.time.LocalDate.parse(date);
+            }
+            catch (java.time.format.DateTimeParseException e)
+            {
+                JOptionPane.showMessageDialog(this, "Invalid date! Use YYYY-MM-DD.");
+                return;
+            }
+
+            String quantityInput = JOptionPane.showInputDialog(this, "Enter quantity:");
+
+            if (quantityInput == null)
+            {
+                return;
+            }
+
+            int quantity = Integer.parseInt(quantityInput.trim());
+
+            if (quantity <= 0)
+            {
+                JOptionPane.showMessageDialog(this, "Quantity must be greater than zero.");
+                return;
+            }
+
+            Book book = new Book(
+                    0,
+                    title.trim(),
+                    author.trim(),
+                    isbn.trim(),
+                    category.trim(),
+                    date,
+                    quantity,
+                    "Available"
+            );
+
+            if (controller.addBook(book))
+            {
+                JOptionPane.showMessageDialog(this, "Book added successfully!");
+                loadBooks();
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Unable to add book. Check whether the ISBN already exists."
+                );
+            }
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Quantity must be a valid whole number.");
+        }
+        catch (Exception e)
+        {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        }
+    }
+
+    private void editBook()
+    {
+        int row = bookstable.getSelectedRow();
+
+        if (row == -1)
+        {
+            JOptionPane.showMessageDialog(this, "Please select a book first.");
+            return;
+        }
+
+        try
+        {
+            int id = Integer.parseInt(bookstable.getValueAt(row, 0).toString());
+
+            String title = JOptionPane.showInputDialog(
+                    this,
+                    "Enter new title:",
+                    bookstable.getValueAt(row, 1)
+            );
+
+            if (title == null)
+            {
+                return;
+            }
+
+            if (title.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "Title cannot be empty.");
+                return;
+            }
+
+            String author = JOptionPane.showInputDialog(
+                    this,
+                    "Enter new author:",
+                    bookstable.getValueAt(row, 2)
+            );
+
+            if (author == null)
+            {
+                return;
+            }
+
+            if (author.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "Author cannot be empty.");
+                return;
+            }
+
+            String isbn = JOptionPane.showInputDialog(
+                    this,
+                    "Enter new ISBN:",
+                    bookstable.getValueAt(row, 3)
+            );
+
+            if (isbn == null)
+            {
+                return;
+            }
+
+            if (isbn.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "ISBN cannot be empty.");
+                return;
+            }
+
+            String category = JOptionPane.showInputDialog(
+                    this,
+                    "Enter new category:",
+                    bookstable.getValueAt(row, 4)
+            );
+
+            if (category == null)
+            {
+                return;
+            }
+
+            if (category.trim().isEmpty())
+            {
+                JOptionPane.showMessageDialog(this, "Category cannot be empty.");
+                return;
+            }
+
+            String date = JOptionPane.showInputDialog(
+                    this,
+                    "Enter publication date (YYYY-MM-DD):"
+            );
+
+            if (date == null)
+            {
+                return;
+            }
+
+            date = date.trim();
+
+            try
+            {
+                java.time.LocalDate.parse(date);
+            }
+            catch (java.time.format.DateTimeParseException e)
+            {
+                JOptionPane.showMessageDialog(this, "Invalid date! Use YYYY-MM-DD.");
+                return;
+            }
+
+            String quantityInput = JOptionPane.showInputDialog(
+                    this,
+                    "Enter quantity:",
+                    bookstable.getValueAt(row, 5)
+            );
+
+            if (quantityInput == null)
+            {
+                return;
+            }
+
+            int quantity = Integer.parseInt(quantityInput.trim());
+
+            if (quantity <= 0)
+            {
+                JOptionPane.showMessageDialog(this, "Quantity must be greater than zero.");
+                return;
+            }
+
+            Book book = new Book(
+                    id,
+                    title.trim(),
+                    author.trim(),
+                    isbn.trim(),
+                    category.trim(),
+                    date,
+                    quantity,
+                    "Available"
+            );
+
+            if (controller.updateBook(book))
+            {
+                JOptionPane.showMessageDialog(this, "Book updated successfully!");
+                loadBooks();
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this, "Unable to update book.");
+            }
+        }
+        catch (NumberFormatException e)
+        {
+            JOptionPane.showMessageDialog(this, "Quantity must be a valid number.");
+        }
+        catch (Exception e)
+        {
+            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
+        }
+    }
+
+    private void deleteBook()
+    {
+        int row = bookstable.getSelectedRow();
+
+        if (row == -1)
+        {
+            JOptionPane.showMessageDialog(this, "Please select a book first.");
+            return;
+        }
+
+        int id = Integer.parseInt(bookstable.getValueAt(row, 0).toString());
+        String title = bookstable.getValueAt(row, 1).toString();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to delete \"" + title + "\"?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirm == JOptionPane.YES_OPTION)
+        {
+            if (controller.deleteBook(id))
+            {
+                JOptionPane.showMessageDialog(this, "Book deleted successfully!");
+                loadBooks();
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(this, "Unable to delete book. Please try again.");
+            }
+        }
+    }
+    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -40,7 +507,6 @@ public class BooksPanel extends javax.swing.JPanel
 
         booksdescriptionlabel.setText("Manage the book Catalogue.");
         bookstoppanel.add(booksdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 200, -1));
-
         add(bookstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
         booksreportlostbutton.setText("Report Lost/Damaged");
