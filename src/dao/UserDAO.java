@@ -3,16 +3,17 @@ package dao;
 
 import database.Mysqlconnection;
 import database.PasswordUtil;
+import model.User;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 public class UserDAO
 {
-    public boolean findUser(String username, String password)
+    public User authenticateUser(String username, String password)
     {
-        String sql = "SELECT id, password FROM users "
-                   + "WHERE username = ? OR email = ?";
+        String sql = "SELECT id, username, email, password, role, status "
+                   + "FROM users WHERE username = ? OR email = ?";
 
         try
         {
@@ -28,32 +29,53 @@ public class UserDAO
                 {
                     if(rs.next())
                     {
-                        int userId = rs.getInt("id");
+                        int id = rs.getInt("id");
                         String storedPassword = rs.getString("password");
+                        String role = rs.getString("role");
+                        String status = rs.getString("status");
 
-                        // Check a newly hashed password
-                        if(storedPassword.startsWith("pbkdf2$"))
+                        if(!"ACTIVE".equalsIgnoreCase(status))
                         {
-                            return PasswordUtil.verifyPassword(
-                                    password, storedPassword);
+                            return null;
                         }
 
-                        // Support existing plain-text passwords temporarily
-                        if(storedPassword.equals(password))
+                        boolean validPassword;
+
+                        if(storedPassword.startsWith("pbkdf2$"))
                         {
-                            String hashedPassword =
-                                    PasswordUtil.hashPassword(password);
+                            validPassword = PasswordUtil.verifyPassword(
+                                    password, storedPassword);
+                        }
+                        else
+                        {
+                            validPassword = storedPassword.equals(password);
 
-                            try(PreparedStatement update =
-                                    connection.prepareStatement(
-                                            "UPDATE users SET password = ? WHERE id = ?"))
+                            if(validPassword)
                             {
-                                update.setString(1, hashedPassword);
-                                update.setInt(2, userId);
-                                update.executeUpdate();
-                            }
+                                String hashedPassword =
+                                        PasswordUtil.hashPassword(password);
 
-                            return true;
+                                try(PreparedStatement update =
+                                        connection.prepareStatement(
+                                                "UPDATE users SET password = ? WHERE id = ?"))
+                                {
+                                    update.setString(1, hashedPassword);
+                                    update.setInt(2, id);
+                                    update.executeUpdate();
+                                }
+                            }
+                        }
+
+                        if(validPassword)
+                        {
+                            return new User(
+                                    id,
+                                    rs.getString("username"),
+                                    rs.getString("email"),
+                                    null,
+                                    role,
+                                    status
+                            );
                         }
                     }
                 }
@@ -61,9 +83,9 @@ public class UserDAO
         }
         catch(Exception e)
         {
-            System.out.println("Login Error: " + e.getMessage());
+            System.out.println("Authentication Error: " + e.getMessage());
         }
 
-        return false;
+        return null;
     }
 }

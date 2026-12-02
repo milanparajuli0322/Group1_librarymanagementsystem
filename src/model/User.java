@@ -1,3 +1,4 @@
+
 package model;
 
 public class User
@@ -6,17 +7,22 @@ public class User
     private String username;
     private String email;
     private String password;
+    private String role;
+    private String status;
 
     public User()
     {
     }
 
-    public User(int id, String username, String email, String password)
+    public User(int id, String username, String email,
+                String password, String role, String status)
     {
         this.id = id;
         this.username = username;
         this.email = email;
         this.password = password;
+        this.role = role;
+        this.status = status;
     }
 
     public int getId()
@@ -57,5 +63,25 @@ public class User
     public void setPassword(String password)
     {
         this.password = password;
+    }
+
+    public String getRole()
+    {
+        return role;
+    }
+
+    public void setRole(String role)
+    {
+        this.role = role;
+    }
+
+    public String getStatus()
+    {
+        return status;
+    }
+
+    public void setStatus(String status)
+    {
+        this.status = status;
     }
 }

@@ -1,4 +1,6 @@
 package view;
+import dao.ActivityLogDAO;
+import model.User;
 
 import java.awt.CardLayout;
 import javax.swing.JLabel;
@@ -7,12 +9,22 @@ import javax.swing.SwingConstants;
 
 public class MainWindow extends javax.swing.JFrame 
 {
-    public MainWindow() 
-    {
-        initComponents();
-        setupPages();
-        setLocationRelativeTo(null);
-    }
+    private User currentUser;
+    // Constructor for NetBeans preview
+public MainWindow()
+{
+    this(null);
+}
+
+// Constructor after successful login
+public MainWindow(User user)
+{
+    this.currentUser = user;
+
+    initComponents();
+    setupPages();
+    setLocationRelativeTo(null);
+}
     
     private final CardLayout cardLayout = new CardLayout();
     private boolean isAccountsOpen = false;
@@ -227,15 +239,27 @@ public class MainWindow extends javax.swing.JFrame
                     javax.swing.JOptionPane.YES_NO_OPTION
             );
 
-            if (choice == javax.swing.JOptionPane.YES_OPTION) 
-            {
-                dialog.dispose();
-                this.dispose();
+            if (choice == JOptionPane.YES_OPTION)
+{
+    if(currentUser != null)
+    {
+        ActivityLogDAO activityLogDAO = new ActivityLogDAO();
 
-                Login login = new Login();
-                login.setLocationRelativeTo(null);
-                login.setVisible(true);
-            }
+        activityLogDAO.logActivity(
+                currentUser.getId(),
+                currentUser.getUsername(),
+                "LOGOUT",
+                "User logged out successfully"
+        );
+    }
+
+    dialog.dispose();
+    this.dispose();
+
+    Login login = new Login();
+    login.setLocationRelativeTo(null);
+    login.setVisible(true);
+}
         });
 
         dialog.add(logoutButton);
