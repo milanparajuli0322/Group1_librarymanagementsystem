@@ -92,7 +92,6 @@ public class AccountsPanel extends JPanel
         add(buttonPanel, BorderLayout.SOUTH);
 
         searchButton.addActionListener(e -> searchAccounts());
-
         searchField.addActionListener(e -> searchAccounts());
 
         refreshButton.addActionListener(e ->
@@ -314,8 +313,8 @@ public class AccountsPanel extends JPanel
 
         int id = (int) tableModel.getValueAt(row, 0);
 
-       if (UserSession.getCurrentUser() == null
-        || UserSession.getCurrentUser().getId() == id)
+        if (UserSession.getCurrentUser() == null
+                || UserSession.getCurrentUser().getId() == id)
         {
             showError(
                     "Use the Change Password option in the sidebar to change your own password.");

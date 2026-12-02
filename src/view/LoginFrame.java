@@ -3,11 +3,11 @@ package view;
 import controller.LoginController;
 import database.DatabaseInitializer;
 
-public class Login extends javax.swing.JFrame 
+public class LoginFrame extends javax.swing.JFrame
 {
     private final LoginController loginController;
-    
-    public Login()
+
+    public LoginFrame()
     {
         DatabaseInitializer.initialize();
 
@@ -150,9 +150,9 @@ public class Login extends javax.swing.JFrame
         usernamefieldbox.requestFocus();
     }//GEN-LAST:event_clearbuttonActionPerformed
 
-    public static void main(String args[]) 
+    public static void main(String args[])
     {
-        java.awt.EventQueue.invokeLater(() -> new Login().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new LoginFrame().setVisible(true));
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton clearbutton;

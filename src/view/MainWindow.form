@@ -24,6 +24,7 @@
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
     <Property name="useNullLayout" type="boolean" value="false"/>
   </Layout>
+
   <SubComponents>
     <Container class="javax.swing.JPanel" name="sidebarpanel">
       <Properties>
@@ -42,6 +43,7 @@
       <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout">
         <Property name="useNullLayout" type="boolean" value="false"/>
       </Layout>
+
       <SubComponents>
         <Component class="javax.swing.JLabel" name="smalllibralogo">
           <Properties>
@@ -55,6 +57,26 @@
             </Constraint>
           </Constraints>
         </Component>
+
+        <Component class="javax.swing.JButton" name="sidebardashboardbutton">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Liberation Sans" size="18" style="0"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Dashboard"/>
+            <Property name="focusPainted" type="boolean" value="false"/>
+            <Property name="horizontalAlignment" type="int" value="2"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sidebardashboardbuttonActionPerformed"/>
+          </Events>
+          <Constraints>
+            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+              <AbsoluteConstraints x="0" y="120" width="210" height="40"/>
+            </Constraint>
+          </Constraints>
+        </Component>
+
         <Component class="javax.swing.JButton" name="sidebarbooksbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -73,6 +95,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JButton" name="sidebarmembersbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -91,6 +114,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JButton" name="sidebarmembershipbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -109,6 +133,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JButton" name="sidebarborrowingbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -127,6 +152,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JButton" name="sidebaroverduebutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -145,6 +171,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JButton" name="sidebarreservationsbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -163,6 +190,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JButton" name="sidebarfinesbutton">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -181,6 +209,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JButton" name="sidebarreportsbutton7">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -199,6 +228,7 @@
             </Constraint>
           </Constraints>
         </Component>
+
         <Component class="javax.swing.JButton" name="sidebaraccountsbutton8">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -217,34 +247,9 @@
             </Constraint>
           </Constraints>
         </Component>
-<<<<<<< HEAD
-        <Component class="javax.swing.JButton" name="sidebardashboardbutton9">
-=======
-        <Component class="javax.swing.JButton" name="sidebardashboardbutton">
->>>>>>> milan_login_and_logout
-          <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Liberation Sans" size="18" style="0"/>
-            </Property>
-            <Property name="text" type="java.lang.String" value="Dashboard"/>
-            <Property name="focusPainted" type="boolean" value="false"/>
-            <Property name="horizontalAlignment" type="int" value="2"/>
-          </Properties>
-          <Events>
-<<<<<<< HEAD
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sidebardashboardbutton9ActionPerformed"/>
-=======
-            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sidebardashboardbuttonActionPerformed"/>
->>>>>>> milan_login_and_logout
-          </Events>
-          <Constraints>
-            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="0" y="120" width="210" height="40"/>
-            </Constraint>
-          </Constraints>
-        </Component>
       </SubComponents>
     </Container>
+
     <Container class="javax.swing.JPanel" name="contentpanel">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">

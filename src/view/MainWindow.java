@@ -339,7 +339,7 @@ private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt)
     {
         model.UserSession.logout();
         dispose();
-        new Login().setVisible(true);
+        new LoginFrame().setVisible(true);
     }
 }
 
@@ -347,7 +347,7 @@ private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt)
 {
     java.awt.EventQueue.invokeLater(() ->
     {
-        new Login().setVisible(true);
+        new LoginFrame().setVisible(true);
     });
 }
     

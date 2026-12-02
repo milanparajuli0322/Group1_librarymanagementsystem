@@ -12,7 +12,6 @@ import java.util.List;
 
 public class UserDAO
 {
-    // LOAD ALL ACCOUNTS
     public List<User> getAllUsers()
     {
         List<User> users = new ArrayList<>();
@@ -52,7 +51,6 @@ public class UserDAO
         return users;
     }
 
-    // SEARCH ACCOUNTS
     public List<User> searchUsers(String keyword)
     {
         List<User> users = new ArrayList<>();
@@ -107,7 +105,6 @@ public class UserDAO
         return users;
     }
 
-    // ADD ACCOUNT
     public boolean addUser(User user)
     {
         if (!UserSession.isAdmin() || user == null)
@@ -141,7 +138,6 @@ public class UserDAO
         }
     }
 
-    // UPDATE ACCOUNT DETAILS
     public boolean updateUser(User user)
     {
         if (!UserSession.isAdmin() || user == null)
@@ -162,7 +158,6 @@ public class UserDAO
 
                 try
                 {
-                    // Protect the last administrator.
                     String checkSql = "SELECT role FROM users WHERE id = ?";
 
                     String oldRole;
@@ -242,7 +237,6 @@ public class UserDAO
         }
     }
 
-    // DELETE ACCOUNT
     public boolean deleteUser(int id)
     {
         if (!UserSession.isAdmin())
@@ -341,7 +335,6 @@ public class UserDAO
         }
     }
 
-    // ADMIN CHANGES ANOTHER ACCOUNT'S PASSWORD
     public boolean updatePassword(int id, String password)
     {
         if (!UserSession.isAdmin() || password == null || password.isEmpty())
@@ -371,7 +364,6 @@ public class UserDAO
         }
     }
 
-    // USER CHANGES THEIR OWN PASSWORD
     public boolean changeOwnPassword(
             String currentPassword, String newPassword)
     {
@@ -448,7 +440,6 @@ public class UserDAO
         }
     }
 
-    // LOGIN AND PASSWORD VERIFICATION
     public boolean findUser(String username, String password)
     {
         if (username == null || password == null)
@@ -507,7 +498,6 @@ public class UserDAO
                     return false;
                 }
 
-                // Upgrade an older plain-text password to a secure hash.
                 if (!PasswordUtil.isHashed(storedPassword))
                 {
                     String updateSql =
@@ -537,7 +527,7 @@ public class UserDAO
             return false;
         }
     }
-        // GET ONE ACCOUNT BY ID
+
     public User getUserById(int id)
     {
         if (!UserSession.isAdmin())

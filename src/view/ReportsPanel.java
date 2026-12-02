@@ -66,13 +66,14 @@ public class ReportsPanel extends javax.swing.JPanel
         mostborrowedbookslabel.setText("Most Borrowed Books");
         reportsbottompanel.add(mostborrowedbookslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 190, 30));
 
+        mostactivememberspanel.setBackground(new java.awt.Color(255, 255, 255));
         mostactivememberspanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         reportsbottompanel.add(mostactivememberspanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 290, 360, 230));
 
+        mostborrowedbookspanel1.setBackground(new java.awt.Color(255, 255, 255));
         mostborrowedbookspanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         reportsbottompanel.add(mostborrowedbookspanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, 360, 220));
 
-        recentactivitytable.setBackground(new java.awt.Color(235, 235, 235));
         recentactivitytable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
