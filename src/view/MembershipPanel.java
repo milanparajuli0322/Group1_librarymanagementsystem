@@ -52,7 +52,15 @@ public class MembershipPanel extends javax.swing.JPanel
             new String [] {
                 "Type", "Borrow limit", "Loan days"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(membershiptable);
 
         membershipbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 490));

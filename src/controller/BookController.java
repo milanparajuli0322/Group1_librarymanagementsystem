@@ -4,10 +4,15 @@ import dao.BookDAO;
 import model.Book;
 import view.BooksPanel;
 
+import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
@@ -31,9 +36,6 @@ public class BookController
         view.addEditBookListener((ActionEvent e) -> editBook());
         view.addDeleteBookListener((ActionEvent e) -> deleteBook());
         view.addRefreshListener((ActionEvent e) -> loadBooks());
-        view.addClearListener((ActionEvent e) -> clearSearch());
-        view.addSearchListener((ActionEvent e) -> searchBooks());
-        view.addReportLostListener((ActionEvent e) -> reportLostOrDamaged());
         view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
         view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
     }
@@ -46,14 +48,12 @@ public class BookController
     private void applyFiltersAndLoad()
     {
         String filterType = view.getSelectedFilter();
-        String keyword = view.getSearchField().getText().trim();
         String sortBy = view.getSelectedSort();
 
         try
         {
             displayBooks(bookDAO.getFilteredAndSortedBooks(
                     filterType,
-                    keyword,
                     sortBy
             ));
         }
@@ -61,17 +61,6 @@ public class BookController
         {
             showMessage("Unable to load books.");
         }
-    }
-
-    private void searchBooks()
-    {
-        applyFiltersAndLoad();
-    }
-
-    private void clearSearch()
-    {
-        view.resetSearchAndSelections();
-        loadBooks();
     }
 
     private void displayBooks(List<Book> books)
@@ -89,8 +78,7 @@ public class BookController
                 book.getAuthor(),
                 book.getIsbn(),
                 book.getCategory(),
-                book.getQuantity(),
-                book.getStatus()
+                book.getQuantity()
             });
         }
     }
@@ -107,6 +95,12 @@ public class BookController
         try
         {
             Book book = createBook(0, details);
+
+            if (bookDAO.isIsbnExists(book.getIsbn(), 0))
+            {
+                showMessage("A book with this ISBN already exists.");
+                return;
+            }
 
             if (bookDAO.addBook(book))
             {
@@ -157,6 +151,12 @@ public class BookController
             }
 
             Book updatedBook = createBook(selectedBook.getId(), details);
+
+            if (bookDAO.isIsbnExists(updatedBook.getIsbn(), selectedBook.getId()))
+            {
+                showMessage("Another book with this ISBN already exists.");
+                return;
+            }
 
             if (bookDAO.updateBook(updatedBook))
             {
@@ -229,102 +229,6 @@ public class BookController
         }
     }
 
-    private void reportLostOrDamaged()
-    {
-        Integer selectedId = getSelectedBookId();
-
-        if (selectedId == null)
-        {
-            showMessage("Please select a book first.");
-            return;
-        }
-
-        try
-        {
-            Book selectedBook = bookDAO.getBookById(selectedId);
-
-            if (selectedBook == null)
-            {
-                showMessage("Book not found.");
-                loadBooks();
-                return;
-            }
-
-            String[] options = {"Lost", "Damaged"};
-
-            String reportType = (String) JOptionPane.showInputDialog(
-                    view,
-                    "Select report type:",
-                    "Lost/Damaged Report",
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    options,
-                    options[0]
-            );
-
-            if (reportType == null)
-            {
-                return;
-            }
-
-            String quantityInput = JOptionPane.showInputDialog(
-                    view,
-                    "Enter number of " + reportType.toLowerCase() + " copies:"
-            );
-
-            if (quantityInput == null)
-            {
-                return;
-            }
-
-            int quantity;
-
-            try
-            {
-                quantity = Integer.parseInt(quantityInput.trim());
-            }
-            catch (NumberFormatException e)
-            {
-                showMessage("Quantity must be a valid whole number.");
-                return;
-            }
-
-            if (quantity <= 0)
-            {
-                showMessage("Quantity must be greater than zero.");
-                return;
-            }
-
-            String description = JOptionPane.showInputDialog(
-                    view,
-                    "Enter description (optional):"
-            );
-
-            if (description == null)
-            {
-                return;
-            }
-
-            if (bookDAO.reportLostOrDamaged(
-                    selectedId,
-                    reportType,
-                    quantity,
-                    description.trim()))
-            {
-                showMessage("Report recorded successfully.");
-                loadBooks();
-            }
-            else
-            {
-                showMessage("Insufficient book quantity or book not found.");
-            }
-        }
-        catch (RuntimeException e)
-        {
-            showMessage("Unable to record the lost/damaged report.");
-        }
-    }
-
     private Integer getSelectedBookId()
     {
         JTable table = view.getBooksTable();
@@ -344,89 +248,117 @@ public class BookController
 
     private String[] promptBookDetails(Book book)
     {
-        String title = JOptionPane.showInputDialog(
-                view,
-                "Enter book title:",
+        JTextField titleField = new JTextField(
                 book == null ? "" : book.getTitle()
         );
 
-        if (title == null) return null;
-
-        String author = JOptionPane.showInputDialog(
-                view,
-                "Enter author:",
+        JTextField authorField = new JTextField(
                 book == null ? "" : book.getAuthor()
         );
 
-        if (author == null) return null;
-
-        String isbn = JOptionPane.showInputDialog(
-                view,
-                "Enter ISBN:",
+        JTextField isbnField = new JTextField(
                 book == null ? "" : book.getIsbn()
         );
 
-        if (isbn == null) return null;
-
-        String category = JOptionPane.showInputDialog(
-                view,
-                "Enter category:",
+        JTextField categoryField = new JTextField(
                 book == null ? "" : book.getCategory()
         );
 
-        if (category == null) return null;
-
-        String date = JOptionPane.showInputDialog(
-                view,
-                "Enter publication date (YYYY-MM-DD):",
+        JTextField dateField = new JTextField(
                 book == null ? "" : book.getPublicationDate()
         );
 
-        if (date == null) return null;
-
-        String quantity = JOptionPane.showInputDialog(
-                view,
-                "Enter quantity:",
+        JTextField quantityField = new JTextField(
                 book == null ? "0" : String.valueOf(book.getQuantity())
         );
 
-        if (quantity == null) return null;
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        panel.add(new JLabel("Book Title:"));
+        panel.add(titleField);
+
+        panel.add(new JLabel("Author:"));
+        panel.add(authorField);
+
+        panel.add(new JLabel("ISBN:"));
+        panel.add(isbnField);
+
+        panel.add(new JLabel("Category:"));
+        panel.add(categoryField);
+
+        panel.add(new JLabel("Publication Date (YYYY-MM-DD):"));
+        panel.add(dateField);
+
+        panel.add(new JLabel("Quantity:"));
+        panel.add(quantityField);
+
+        int result = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                book == null ? "Add Book" : "Edit Book",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return null;
+        }
 
         return new String[]{
-            title.trim(),
-            author.trim(),
-            isbn.trim(),
-            category.trim(),
-            date.trim(),
-            quantity.trim()
+            titleField.getText().trim(),
+            authorField.getText().trim(),
+            isbnField.getText().trim(),
+            categoryField.getText().trim(),
+            dateField.getText().trim(),
+            quantityField.getText().trim()
         };
     }
 
     private Book createBook(int id, String[] details)
     {
-        String title = details[0];
-        String author = details[1];
-        String isbn = details[2];
-        String category = details[3];
-        String publicationDate = details[4];
+        String title = details[0].trim();
+        String author = details[1].trim();
+        String isbn = details[2].trim();
+        String category = details[3].trim();
+        String publicationDate = details[4].trim();
 
         if (title.isEmpty()
                 || author.isEmpty()
                 || isbn.isEmpty()
                 || category.isEmpty()
-                || publicationDate.isEmpty())
+                || publicationDate.isEmpty()
+                || details[5].trim().isEmpty())
         {
             throw new IllegalArgumentException("All book fields are required.");
         }
 
-        try
-        {
-            LocalDate.parse(publicationDate);
-        }
-        catch (Exception e)
+        String normalizedIsbn = normalizeISBN(isbn);
+
+        if (!isValidISBN(normalizedIsbn))
         {
             throw new IllegalArgumentException(
-                    "Publication date must use YYYY-MM-DD format."
+                    "Enter a valid ISBN-10 or ISBN-13."
+            );
+        }
+
+        LocalDate date;
+
+        try
+        {
+            date = LocalDate.parse(publicationDate);
+        }
+        catch (DateTimeParseException e)
+        {
+            throw new IllegalArgumentException(
+                    "Publication date must be a valid date in YYYY-MM-DD format."
+            );
+        }
+
+        if (date.isAfter(LocalDate.now()))
+        {
+            throw new IllegalArgumentException(
+                    "Publication date cannot be in the future."
             );
         }
 
@@ -434,7 +366,7 @@ public class BookController
 
         try
         {
-            quantity = Integer.parseInt(details[5]);
+            quantity = Integer.parseInt(details[5].trim());
         }
         catch (NumberFormatException e)
         {
@@ -450,18 +382,68 @@ public class BookController
             );
         }
 
-        String status = quantity > 0 ? "Available" : "Unavailable";
-
         return new Book(
                 id,
                 title,
                 author,
-                isbn,
+                normalizedIsbn,
                 category,
                 publicationDate,
-                quantity,
-                status
+                quantity
         );
+    }
+
+    private String normalizeISBN(String isbn)
+    {
+        String value = isbn.trim().replaceFirst(
+                "(?i)^ISBN(?:-1[03])?\\s*:?\\s*",
+                ""
+        );
+
+        return value.replaceAll("[\\s\\-‐-‒–—.()]", "").toUpperCase();
+    }
+
+    private boolean isValidISBN(String isbn)
+    {
+        if (isbn == null)
+        {
+            return false;
+        }
+
+        String value = isbn.replaceAll("[^0-9Xx]", "").toUpperCase();
+
+        if (value.matches("\\d{9}[\\dX]"))
+        {
+            int sum = 0;
+
+            for (int i = 0; i < 10; i++)
+            {
+                int digit = value.charAt(i) == 'X'
+                        ? 10
+                        : Character.getNumericValue(value.charAt(i));
+
+                sum += digit * (10 - i);
+            }
+
+            return sum % 11 == 0;
+        }
+
+        if (value.matches("\\d{13}"))
+        {
+            int sum = 0;
+
+            for (int i = 0; i < 12; i++)
+            {
+                int digit = Character.getNumericValue(value.charAt(i));
+                sum += digit * (i % 2 == 0 ? 1 : 3);
+            }
+
+            int checkDigit = (10 - (sum % 10)) % 10;
+
+            return checkDigit == Character.getNumericValue(value.charAt(12));
+        }
+
+        return false;
     }
 
     private void showMessage(String message)

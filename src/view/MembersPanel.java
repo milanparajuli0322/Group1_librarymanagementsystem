@@ -45,7 +45,15 @@ public class MembersPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Member ID", "Name", "Email", "Phone", "Type", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(memberstable);
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 217, 720, 440));

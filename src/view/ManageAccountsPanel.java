@@ -95,6 +95,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         manageaccountsaddbutton = new javax.swing.JButton();
         manageaccountsrefreshbutton = new javax.swing.JButton();
 
+        setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         manageuseraccountslabel.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
@@ -102,6 +103,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         add(manageuseraccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 230, -1));
 
         manageaccountstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        manageaccountstoppanel.setPreferredSize(new java.awt.Dimension(780, 46));
         manageaccountstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         manageaccountslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
@@ -111,6 +113,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         add(manageaccountstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
         manageaccountsbottomPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        manageaccountsbottomPanel.setPreferredSize(new java.awt.Dimension(780, 500));
         manageaccountsbottomPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         manageaccountstable.setModel(new javax.swing.table.DefaultTableModel(
@@ -123,7 +126,15 @@ public class ManageAccountsPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Username", "Email", "Role", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(manageaccountstable);
 
         manageaccountsbottomPanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 480));

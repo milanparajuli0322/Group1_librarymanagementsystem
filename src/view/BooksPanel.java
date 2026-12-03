@@ -3,7 +3,6 @@ package view;
 import controller.BookController;
 import java.awt.event.ActionListener;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 
 public class BooksPanel extends javax.swing.JPanel
 {
@@ -18,11 +17,6 @@ public class BooksPanel extends javax.swing.JPanel
         return bookstable;
     }
 
-    public JTextField getSearchField()
-    {
-        return bookssearchfield;
-    }
-
     public String getSelectedFilter()
     {
         return (String) booksfiltercombobox.getSelectedItem();
@@ -31,13 +25,6 @@ public class BooksPanel extends javax.swing.JPanel
     public String getSelectedSort()
     {
         return (String) bookssortcombobox.getSelectedItem();
-    }
-
-    public void resetSearchAndSelections()
-    {
-        bookssearchfield.setText("");
-        booksfiltercombobox.setSelectedIndex(0);
-        bookssortcombobox.setSelectedIndex(0);
     }
 
     public void addAddBookListener(ActionListener listener)
@@ -58,21 +45,6 @@ public class BooksPanel extends javax.swing.JPanel
     public void addRefreshListener(ActionListener listener)
     {
         booksrefreshbutton.addActionListener(listener);
-    }
-
-    public void addClearListener(ActionListener listener)
-    {
-        booksclearbutton.addActionListener(listener);
-    }
-
-    public void addSearchListener(ActionListener listener)
-    {
-        bookssearchbutton.addActionListener(listener);
-    }
-
-    public void addReportLostListener(ActionListener listener)
-    {
-        booksreportlostbutton.addActionListener(listener);
     }
 
     public void addFilterChangeListener(ActionListener listener)
@@ -160,7 +132,15 @@ public class BooksPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Title", "Author", "ISBN", "Category", "Qty", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(bookstable);
 
         booksbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));

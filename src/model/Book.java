@@ -1,6 +1,6 @@
 package model;
 
-public class Book 
+public class Book
 {
     private int id;
     private String title;
@@ -9,9 +9,8 @@ public class Book
     private String category;
     private String publicationDate;
     private int qty;
-    private String status;
 
-    public Book(int id, String title, String author,String isbn, String category,String publicationDate, int qty, String status) 
+    public Book(int id, String title, String author, String isbn, String category, String publicationDate, int qty)
     {
         this.id = id;
         this.title = title;
@@ -20,46 +19,40 @@ public class Book
         this.category = category;
         this.publicationDate = publicationDate;
         this.qty = qty;
-        this.status = status;
     }
 
-    public int getId() 
+    public int getId()
     {
         return id;
     }
 
-    public String getTitle() 
+    public String getTitle()
     {
         return title;
     }
 
-    public String getAuthor() 
+    public String getAuthor()
     {
         return author;
     }
 
-    public String getIsbn() 
+    public String getIsbn()
     {
         return isbn;
     }
 
-    public String getCategory() 
+    public String getCategory()
     {
         return category;
     }
 
-    public String getPublicationDate() 
+    public String getPublicationDate()
     {
         return publicationDate;
     }
 
-    public int getQuantity() 
+    public int getQuantity()
     {
         return qty;
-    }
-
-    public String getStatus() 
-    {
-        return status;
     }
 }

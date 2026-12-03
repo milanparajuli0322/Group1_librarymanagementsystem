@@ -81,7 +81,15 @@ public class ReportsPanel extends javax.swing.JPanel
             new String [] {
                 "Action", "When"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(recentactivitytable);
 
         reportsbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 40, 340, 220));
