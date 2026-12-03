@@ -5,18 +5,13 @@ import view.AccountsPanel;
 import javax.swing.JPanel;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
-import javax.swing.JOptionPane;
-import javax.swing.JDialog;
 import java.awt.Font;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 
 public class MainWindowController
 {
     private final MainWindow view;
     private final UserController userController;
-
-    private boolean isAccountsOpen = false;
+    private final AccountController accountController;
 
     public MainWindowController(MainWindow view)
     {
@@ -24,11 +19,13 @@ public class MainWindowController
         userController = new UserController();
 
         initializePages();
-        initializeListeners();
 
-        view.setAccountsButtonVisible(
-                userController.isAdministrator()
-        );
+        AccountsPanel accountsOptions = new AccountsPanel();
+        view.getContentPanel().add(accountsOptions, "ACCOUNTS");
+
+        accountController = new AccountController(view, accountsOptions);
+
+        initializeListeners();
     }
 
     private void initializePages()
@@ -46,7 +43,6 @@ public class MainWindowController
         contentPanel.add(createPlaceholder("Reservations"), "RESERVATIONS");
         contentPanel.add(createPlaceholder("Fines"), "FINES");
         contentPanel.add(new view.ReportsPanel(), "REPORTS");
-        contentPanel.add(createPlaceholder("Accounts"), "ACCOUNTS");
 
         view.showPage("DASHBOARD");
     }
@@ -77,52 +73,6 @@ public class MainWindowController
         view.addReservationsListener(e -> view.showPage("RESERVATIONS"));
         view.addFinesListener(e -> view.showPage("FINES"));
         view.addReportsListener(e -> view.showPage("REPORTS"));
-        view.addAccountsListener(e -> showAccountsMenu());
-    }
-
-    private void showAccountsMenu()
-    {
-        if (!userController.isAdministrator())
-        {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Access denied. Only administrators can manage accounts.",
-                    "Permission Denied",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        if (isAccountsOpen)
-        {
-            return;
-        }
-
-        isAccountsOpen = true;
-
-        JDialog dialog = new JDialog(
-                view,
-                "Manage Accounts",
-                true
-        );
-
-        dialog.setDefaultCloseOperation(
-                JDialog.DISPOSE_ON_CLOSE
-        );
-
-        dialog.setContentPane(new AccountsPanel());
-
-        dialog.addWindowListener(new WindowAdapter()
-        {
-            @Override
-            public void windowClosed(WindowEvent e)
-            {
-                isAccountsOpen = false;
-            }
-        });
-
-        dialog.setSize(950, 600);
-        dialog.setLocationRelativeTo(view);
-        dialog.setVisible(true);
+        view.addAccountsListener(e -> view.showPage("ACCOUNTS"));
     }
 }

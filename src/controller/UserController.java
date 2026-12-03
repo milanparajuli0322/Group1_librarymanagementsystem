@@ -85,7 +85,7 @@ public class UserController
         if (user.getId() <= 0
                 || !isValidUsername(user.getUsername())
                 || !isValidEmail(user.getEmail())
-                || !isValidRole(user.getRole()))
+                || !isValidStatus(user.getStatus()))
         {
             return false;
         }
@@ -101,18 +101,6 @@ public class UserController
         }
 
         return userDAO.deleteUser(id);
-    }
-
-    public boolean updatePassword(int id, String password)
-    {
-        if (!isAdministrator()
-                || id <= 0
-                || !isValidPassword(password))
-        {
-            return false;
-        }
-
-        return userDAO.updatePassword(id, password);
     }
 
     public boolean changeOwnPassword(
@@ -141,6 +129,13 @@ public class UserController
     {
         return email != null
                 && EMAIL_PATTERN.matcher(email.trim()).matches();
+    }
+
+    public boolean isValidStatus(String status)
+    {
+        return status != null
+                && (status.equalsIgnoreCase("ACTIVE")
+                || status.equalsIgnoreCase("INACTIVE"));
     }
 
     public boolean isValidPassword(String password)

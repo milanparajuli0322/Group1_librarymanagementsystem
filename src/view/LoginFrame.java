@@ -53,6 +53,11 @@ public class LoginFrame extends javax.swing.JFrame
     {
         passwordfieldbox.addActionListener(listener);
     }
+    
+    public void focusPassword()
+    {
+        passwordfieldbox.requestFocusInWindow();
+    }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -60,7 +65,6 @@ public class LoginFrame extends javax.swing.JFrame
 
         wallpaperpanel = new view.BackgroundPanel("/images/wallpaper.png");
         librabiglogo = new javax.swing.JLabel();
-        logiintocontinuelabel = new javax.swing.JLabel();
         loginboxpanel = new view.RoundedPanel();
         usernamelabel = new javax.swing.JLabel();
         passwordlabel = new javax.swing.JLabel();
@@ -69,19 +73,16 @@ public class LoginFrame extends javax.swing.JFrame
         loginbutton = new javax.swing.JButton();
         forgotpasswordbutton = new javax.swing.JButton();
         clearbutton = new javax.swing.JButton();
+        logiintocontinuelabel = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setPreferredSize(new java.awt.Dimension(1016, 700));
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         wallpaperpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         librabiglogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Logo.png"))); // NOI18N
-        wallpaperpanel.add(librabiglogo, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 140, 590, 210));
-
-        logiintocontinuelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        logiintocontinuelabel.setForeground(new java.awt.Color(3, 0, 0));
-        logiintocontinuelabel.setText("Log in to continue");
-        wallpaperpanel.add(logiintocontinuelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 340, 150, 50));
+        wallpaperpanel.add(librabiglogo, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 70, 590, 210));
 
         loginboxpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -122,9 +123,14 @@ public class LoginFrame extends javax.swing.JFrame
         clearbutton.setFocusPainted(false);
         loginboxpanel.add(clearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, 210, 30));
 
-        wallpaperpanel.add(loginboxpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 400, 480, 230));
+        wallpaperpanel.add(loginboxpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 320, 480, 230));
 
-        getContentPane().add(wallpaperpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1100, 830));
+        logiintocontinuelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        logiintocontinuelabel.setForeground(new java.awt.Color(3, 0, 0));
+        logiintocontinuelabel.setText("Log in to continue");
+        wallpaperpanel.add(logiintocontinuelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 260, 150, 50));
+
+        getContentPane().add(wallpaperpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1070, 860));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents

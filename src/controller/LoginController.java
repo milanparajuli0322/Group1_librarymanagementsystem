@@ -31,7 +31,7 @@ public class LoginController
     {
         view.addLoginListener(e -> handleLogin());
         view.addClearListener(e -> handleClear());
-        view.addUsernameEnterListener(e -> handleLogin());
+        view.addUsernameEnterListener(e -> view.focusPassword());
         view.addPasswordEnterListener(e -> handleLogin());
     }
 
@@ -40,7 +40,7 @@ public class LoginController
         String username = view.getUsername();
         String password = view.getPassword();
 
-        if (username.isEmpty() || password.isEmpty())
+        if(username.isEmpty() || password.isEmpty())
         {
             JOptionPane.showMessageDialog(
                     view,
@@ -49,20 +49,13 @@ public class LoginController
             return;
         }
 
-        if (isAccountLocked(username))
+        if(isAccountLocked(username))
         {
-            long remaining = getRemainingLockTime(username);
-
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Account locked. Try again in " + remaining + " seconds.",
-                    "Account Locked",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            showLockedMessage(username);
             return;
         }
 
-        if (login(username, password))
+        if(login(username, password))
         {
             JOptionPane.showMessageDialog(view, "Login successful!");
 
@@ -70,27 +63,32 @@ public class LoginController
             mainWindow.setVisible(true);
             view.dispose();
         }
+        else if(isAccountLocked(username))
+        {
+            showLockedMessage(username);
+        }
         else
         {
-            if (isAccountLocked(username))
-            {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "Too many failed attempts! Your account is locked for 5 minutes.",
-                        "Account Locked",
-                        JOptionPane.WARNING_MESSAGE
-                );
-            }
-            else
-            {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "Invalid username or password.",
-                        "Login Failed",
-                        JOptionPane.ERROR_MESSAGE
-                );
-            }
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Invalid username or password.",
+                    "Login Failed",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
+    }
+
+    private void showLockedMessage(String username)
+    {
+        long remaining = getRemainingLockTime(username);
+
+        JOptionPane.showMessageDialog(
+                view,
+                "Too many failed attempts! Try again in "
+                        + remaining + " seconds.",
+                "Account Locked",
+                JOptionPane.WARNING_MESSAGE
+        );
     }
 
     private void handleClear()
@@ -101,7 +99,7 @@ public class LoginController
 
     public boolean login(String username, String password)
     {
-        if (username == null || username.trim().isEmpty()
+        if(username == null || username.trim().isEmpty()
                 || password == null || password.isEmpty())
         {
             return false;
@@ -109,7 +107,7 @@ public class LoginController
 
         String cleanUsername = username.trim();
 
-        if (securityManager.isLocked(cleanUsername))
+        if(securityManager.isLocked(cleanUsername))
         {
             activityLogDAO.logActivity(
                     null,
@@ -121,14 +119,13 @@ public class LoginController
             return false;
         }
 
-        boolean loginSuccessful =
-                userDAO.findUser(cleanUsername, password);
+        boolean loginSuccessful = userDAO.findUser(cleanUsername, password);
 
-        if (loginSuccessful)
+        if(loginSuccessful)
         {
             authenticatedUser = UserSession.getCurrentUser();
 
-            if (authenticatedUser == null)
+            if(authenticatedUser == null)
             {
                 return false;
             }

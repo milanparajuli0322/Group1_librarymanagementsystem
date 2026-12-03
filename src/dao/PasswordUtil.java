@@ -11,6 +11,7 @@ public class PasswordUtil
     private static final int ITERATIONS = 600000;
     private static final int KEY_LENGTH = 256;
     private static final int SALT_LENGTH = 16;
+    private static final int MAX_ITERATIONS = 2000000;
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -31,9 +32,9 @@ public class PasswordUtil
         byte[] hash = generateHash(password, salt, ITERATIONS);
 
         return "PBKDF2$"
-            + ITERATIONS + "$"
-            + Base64.getEncoder().encodeToString(salt) + "$"
-            + Base64.getEncoder().encodeToString(hash);
+                + ITERATIONS + "$"
+                + Base64.getEncoder().encodeToString(salt) + "$"
+                + Base64.getEncoder().encodeToString(hash);
     }
 
     public static boolean verifyPassword(String password, String storedPassword)
@@ -47,14 +48,25 @@ public class PasswordUtil
         {
             String[] parts = storedPassword.split("\\$");
 
-            if (parts.length != 4 || !parts[0].equals("PBKDF2"))
+            if (parts.length != 4 || !parts[0].equalsIgnoreCase("PBKDF2"))
             {
                 return false;
             }
 
             int iterations = Integer.parseInt(parts[1]);
+
+            if (iterations < 1 || iterations > MAX_ITERATIONS)
+            {
+                return false;
+            }
+
             byte[] salt = Base64.getDecoder().decode(parts[2]);
             byte[] expectedHash = Base64.getDecoder().decode(parts[3]);
+
+            if (salt.length != SALT_LENGTH || expectedHash.length != KEY_LENGTH / 8)
+            {
+                return false;
+            }
 
             byte[] actualHash = generateHash(password, salt, iterations);
 
@@ -68,17 +80,18 @@ public class PasswordUtil
 
     private static byte[] generateHash(String password, byte[] salt, int iterations)
     {
-        PBEKeySpec spec = new PBEKeySpec
-        (
-            password.toCharArray(),
-            salt,
-            iterations,
-            KEY_LENGTH
+        PBEKeySpec spec = new PBEKeySpec(
+                password.toCharArray(),
+                salt,
+                iterations,
+                KEY_LENGTH
         );
 
         try
         {
-            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            SecretKeyFactory factory =
+                    SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+
             return factory.generateSecret(spec).getEncoded();
         }
         catch (Exception e)
@@ -93,6 +106,32 @@ public class PasswordUtil
 
     public static boolean isHashed(String password)
     {
-        return password != null && password.startsWith("PBKDF2$");
+        if (password == null)
+        {
+            return false;
+        }
+
+        String[] parts = password.split("\\$");
+
+        if (parts.length != 4 || !parts[0].equalsIgnoreCase("PBKDF2"))
+        {
+            return false;
+        }
+
+        try
+        {
+            int iterations = Integer.parseInt(parts[1]);
+            byte[] salt = Base64.getDecoder().decode(parts[2]);
+            byte[] hash = Base64.getDecoder().decode(parts[3]);
+
+            return iterations >= 1
+                    && iterations <= MAX_ITERATIONS
+                    && salt.length == SALT_LENGTH
+                    && hash.length == KEY_LENGTH / 8;
+        }
+        catch (Exception e)
+        {
+            return false;
+        }
     }
 }

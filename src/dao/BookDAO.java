@@ -14,23 +14,85 @@ public class BookDAO
 {
     public List<Book> getAllBooks()
     {
+        return getFilteredAndSortedBooks("Filter", "", "Sort");
+    }
+
+    public List<Book> getFilteredAndSortedBooks(
+            String filterType,
+            String keyword,
+            String sortBy)
+    {
         List<Book> books = new ArrayList<>();
 
-        String sql = "SELECT * FROM books";
+        StringBuilder sql = new StringBuilder("SELECT * FROM books WHERE 1=1");
+        List<String> parameters = new ArrayList<>();
+
+        String search = keyword == null ? "" : keyword.trim();
+
+        if (!search.isEmpty())
+        {
+            String like = "%" + search + "%";
+
+            if ("Category".equals(filterType))
+            {
+                sql.append(" AND category LIKE ?");
+                parameters.add(like);
+            }
+            else if ("Author".equals(filterType))
+            {
+                sql.append(" AND author LIKE ?");
+                parameters.add(like);
+            }
+            else
+            {
+                sql.append(" AND (title LIKE ? OR author LIKE ? "
+                        + "OR isbn LIKE ? OR category LIKE ?)");
+
+                parameters.add(like);
+                parameters.add(like);
+                parameters.add(like);
+                parameters.add(like);
+            }
+        }
+
+        if ("Title A-Z".equals(sortBy))
+        {
+            sql.append(" ORDER BY title ASC");
+        }
+        else if ("Title Z-A".equals(sortBy))
+        {
+            sql.append(" ORDER BY title DESC");
+        }
+        else if ("Date Newest".equals(sortBy))
+        {
+            sql.append(" ORDER BY publication_date DESC");
+        }
+        else if ("Date Oldest".equals(sortBy))
+        {
+            sql.append(" ORDER BY publication_date ASC");
+        }
+
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery())
+             PreparedStatement statement = connection.prepareStatement(sql.toString()))
         {
-            while (rs.next())
+            for (int i = 0; i < parameters.size(); i++)
             {
-                books.add(mapBook(rs));
+                statement.setString(i + 1, parameters.get(i));
+            }
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                while (rs.next())
+                {
+                    books.add(mapBook(rs));
+                }
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to load books.", e);
+            throw new RuntimeException("Failed to filter and sort books.", e);
         }
 
         return books;
@@ -157,36 +219,7 @@ public class BookDAO
 
     public List<Book> searchBooks(String keyword)
     {
-        List<Book> books = new ArrayList<>();
-
-        String sql = "SELECT * FROM books WHERE title LIKE ? "
-                + "OR author LIKE ? OR isbn LIKE ? OR category LIKE ?";
-
-        String search = "%" + (keyword == null ? "" : keyword.trim()) + "%";
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
-        {
-            for (int i = 1; i <= 4; i++)
-            {
-                statement.setString(i, search);
-            }
-
-            try (ResultSet rs = statement.executeQuery())
-            {
-                while (rs.next())
-                {
-                    books.add(mapBook(rs));
-                }
-            }
-        }
-        catch (SQLException e)
-        {
-            throw new RuntimeException("Failed to search books.", e);
-        }
-
-        return books;
+        return getFilteredAndSortedBooks("Filter", keyword, "Sort");
     }
 
     public boolean hasEnoughQuantity(int bookId, int quantity)

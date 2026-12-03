@@ -34,13 +34,28 @@ public class BookController
         view.addClearListener((ActionEvent e) -> clearSearch());
         view.addSearchListener((ActionEvent e) -> searchBooks());
         view.addReportLostListener((ActionEvent e) -> reportLostOrDamaged());
+        view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
+        view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
     }
 
     private void loadBooks()
     {
+        applyFiltersAndLoad();
+    }
+
+    private void applyFiltersAndLoad()
+    {
+        String filterType = view.getSelectedFilter();
+        String keyword = view.getSearchField().getText().trim();
+        String sortBy = view.getSelectedSort();
+
         try
         {
-            displayBooks(bookDAO.getAllBooks());
+            displayBooks(bookDAO.getFilteredAndSortedBooks(
+                    filterType,
+                    keyword,
+                    sortBy
+            ));
         }
         catch (RuntimeException e)
         {
@@ -50,21 +65,12 @@ public class BookController
 
     private void searchBooks()
     {
-        String keyword = view.getSearchField().getText().trim();
-
-        try
-        {
-            displayBooks(bookDAO.searchBooks(keyword));
-        }
-        catch (RuntimeException e)
-        {
-            showMessage("Unable to search books.");
-        }
+        applyFiltersAndLoad();
     }
 
     private void clearSearch()
     {
-        view.getSearchField().setText("");
+        view.resetSearchAndSelections();
         loadBooks();
     }
 

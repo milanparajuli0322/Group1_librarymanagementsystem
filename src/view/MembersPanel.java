@@ -82,7 +82,7 @@ public class MembersPanel extends javax.swing.JPanel
         memberstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         memberstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        membersdescriptionlabel.setText("Megister and manage members.");
+        membersdescriptionlabel.setText("Register and manage members.");
         memberstoppanel.add(membersdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 
         memberslabel.setBackground(new java.awt.Color(204, 204, 204));
