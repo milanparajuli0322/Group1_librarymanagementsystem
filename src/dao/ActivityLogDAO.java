@@ -1,4 +1,3 @@
-
 package dao;
 
 import database.Mysqlconnection;
@@ -8,23 +7,17 @@ import java.sql.SQLException;
 
 public class ActivityLogDAO
 {
-    public void logActivity(
-            Integer userId,
-            String username,
-            String action,
-            String details)
+    public void logActivity(Integer userId,String username,String action,String details)
     {
         String sql = "INSERT INTO activity_logs "
-                   + "(user_id, username, action, details) "
-                   + "VALUES (?, ?, ?, ?)";
+            + "(user_id, username, action, details) "
+            + "VALUES (?, ?, ?, ?)";
 
         try
         {
             Mysqlconnection mysql = new Mysqlconnection();
 
-            try(Connection connection = mysql.openConnection();
-                PreparedStatement statement =
-                        connection.prepareStatement(sql))
+            try(Connection connection = mysql.openConnection();PreparedStatement statement = connection.prepareStatement(sql))
             {
                 if(userId == null)
                 {
@@ -44,7 +37,7 @@ public class ActivityLogDAO
         }
         catch(SQLException e)
         {
-            System.out.println("Activity Log Error: " + e.getMessage());
+            throw new RuntimeException("Failed to log activity", e);
         }
     }
 }

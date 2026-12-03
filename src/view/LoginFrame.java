@@ -1,7 +1,7 @@
 package view;
-import javax.swing.JOptionPane;
+
 import controller.LoginController;
-import database.DatabaseInitializer;
+import java.awt.event.ActionListener;
 
 public class LoginFrame extends javax.swing.JFrame
 {
@@ -9,11 +9,49 @@ public class LoginFrame extends javax.swing.JFrame
 
     public LoginFrame()
     {
-        DatabaseInitializer.initialize();
-
         initComponents();
+        loginController = new LoginController(this);
+    }
 
-        loginController = new LoginController();
+    public String getUsername()
+    {
+        return usernamefieldbox.getText().trim();
+    }
+
+    public String getPassword()
+    {
+        return new String(passwordfieldbox.getPassword());
+    }
+
+    public void clearFields()
+    {
+        usernamefieldbox.setText("");
+        passwordfieldbox.setText("");
+    }
+
+    public void focusUsername()
+    {
+        usernamefieldbox.requestFocus();
+    }
+
+    public void addLoginListener(ActionListener listener)
+    {
+        loginbutton.addActionListener(listener);
+    }
+
+    public void addClearListener(ActionListener listener)
+    {
+        clearbutton.addActionListener(listener);
+    }
+
+    public void addUsernameEnterListener(ActionListener listener)
+    {
+        usernamefieldbox.addActionListener(listener);
+    }
+
+    public void addPasswordEnterListener(ActionListener listener)
+    {
+        passwordfieldbox.addActionListener(listener);
     }
 
     @SuppressWarnings("unchecked")
@@ -58,11 +96,9 @@ public class LoginFrame extends javax.swing.JFrame
         loginboxpanel.add(passwordlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 80, 100, 30));
 
         usernamefieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        usernamefieldbox.addActionListener(this::usernamefieldboxActionPerformed);
         loginboxpanel.add(usernamefieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 40, 260, 30));
 
         passwordfieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        passwordfieldbox.addActionListener(this::passwordfieldboxActionPerformed);
         loginboxpanel.add(passwordfieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 80, 260, 30));
 
         loginbutton.setBackground(new java.awt.Color(30, 41, 59));
@@ -70,7 +106,6 @@ public class LoginFrame extends javax.swing.JFrame
         loginbutton.setForeground(new java.awt.Color(255, 255, 255));
         loginbutton.setText("Login");
         loginbutton.setFocusPainted(false);
-        loginbutton.addActionListener(this::loginbuttonActionPerformed);
         loginboxpanel.add(loginbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 170, 210, 30));
 
         forgotpasswordbutton.setBackground(new java.awt.Color(71, 85, 105));
@@ -85,7 +120,6 @@ public class LoginFrame extends javax.swing.JFrame
         clearbutton.setForeground(new java.awt.Color(255, 255, 255));
         clearbutton.setText("Clear");
         clearbutton.setFocusPainted(false);
-        clearbutton.addActionListener(this::clearbuttonActionPerformed);
         loginboxpanel.add(clearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 130, 210, 30));
 
         wallpaperpanel.add(loginboxpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 400, 480, 230));
@@ -94,63 +128,6 @@ public class LoginFrame extends javax.swing.JFrame
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void loginbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginbuttonActionPerformed
-        String username = usernamefieldbox.getText().trim();
-        String password = new String(passwordfieldbox.getPassword());
-
-        if (username.isEmpty() || password.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Please enter username and password.");
-            return;
-        }
-
-        if (loginController.isAccountLocked(username)) {
-            long remaining = loginController.getRemainingLockTime(username);
-
-            JOptionPane.showMessageDialog(this,
-                    "Account locked. Try again in " + remaining + " seconds.",
-                    "Account Locked",
-                    JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        if (loginController.login(username, password)) {
-            JOptionPane.showMessageDialog(this, "Login successful!");
-
-            MainWindow mainWindow = new MainWindow(
-                    loginController.getAuthenticatedUser());
-
-            mainWindow.setVisible(true);
-            this.dispose();
-        } else {
-            if (loginController.isAccountLocked(username)) {
-                JOptionPane.showMessageDialog(this,
-                        "Too many failed attempts! Your account is locked for 5 minutes.",
-                        "Account Locked",
-                        JOptionPane.WARNING_MESSAGE);
-            } else {
-                JOptionPane.showMessageDialog(this,
-                        "Invalid username or password.",
-                        "Login Failed",
-                        JOptionPane.ERROR_MESSAGE);
-            }
-        }
-    }//GEN-LAST:event_loginbuttonActionPerformed
-
-    private void usernamefieldboxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usernamefieldboxActionPerformed
-        loginbutton.doClick();
-    }//GEN-LAST:event_usernamefieldboxActionPerformed
-
-    private void passwordfieldboxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordfieldboxActionPerformed
-        loginbutton.doClick();
-    }//GEN-LAST:event_passwordfieldboxActionPerformed
-
-    private void clearbuttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearbuttonActionPerformed
-        usernamefieldbox.setText("");
-        passwordfieldbox.setText("");
-        usernamefieldbox.requestFocus();
-    }//GEN-LAST:event_clearbuttonActionPerformed
 
     public static void main(String args[])
     {

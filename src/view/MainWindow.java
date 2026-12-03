@@ -1,121 +1,105 @@
 package view;
 
-import model.User;
-import controller.UserController;
+import controller.MainWindowController;
 import java.awt.CardLayout;
-import javax.swing.JPanel;
-import javax.swing.JLabel;
-import javax.swing.SwingConstants;
+import java.awt.event.ActionListener;
 
 public class MainWindow extends javax.swing.JFrame
 {
     private final CardLayout cardLayout = new CardLayout();
-    private final UserController userController = new UserController();
-
-    private boolean isAccountsOpen = false;
-
-    private javax.swing.JButton changePasswordButton;
-    private javax.swing.JButton logoutButton;
+    private final MainWindowController mainWindowController;
 
     public MainWindow()
     {
         this(model.UserSession.getCurrentUser());
     }
 
-    public MainWindow(User user)
+    public MainWindow(model.User user)
     {
-
         if (user != null)
         {
             model.UserSession.setCurrentUser(user);
         }
 
         initComponents();
-        setupPages();
-        setupExtraButtons();
 
-        sidebaraccountsbutton8.setVisible(
-                model.UserSession.isAdmin()
-        );
+        mainWindowController = new MainWindowController(this);
 
         setLocationRelativeTo(null);
     }
 
-    private void setupExtraButtons()
+    public void addDashboardListener(ActionListener listener)
     {
-        changePasswordButton = new javax.swing.JButton();
-        changePasswordButton.setText("Change Password");
-        changePasswordButton.setFont(
-                new java.awt.Font("Liberation Sans", 0, 16)
-        );
-        changePasswordButton.setFocusPainted(false);
-        changePasswordButton.addActionListener(
-                this::changePasswordButtonActionPerformed
-        );
-
-        sidebarpanel.add(
-                changePasswordButton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                        0, 560, 210, 40
-                )
-        );
-
-        logoutButton = new javax.swing.JButton();
-        logoutButton.setText("Logout");
-        logoutButton.setFont(
-                new java.awt.Font("Liberation Sans", 0, 16)
-        );
-        logoutButton.setFocusPainted(false);
-        logoutButton.addActionListener(
-                this::logoutButtonActionPerformed
-        );
-
-        sidebarpanel.add(
-                logoutButton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                        0, 600, 210, 40
-                )
-        );
+        sidebardashboardbutton.addActionListener(listener);
     }
 
-    private void setupPages()
+    public void addBooksListener(ActionListener listener)
+    {
+        sidebarbooksbutton.addActionListener(listener);
+    }
+
+    public void addMembersListener(ActionListener listener)
+    {
+        sidebarmembersbutton.addActionListener(listener);
+    }
+
+    public void addMembershipListener(ActionListener listener)
+    {
+        sidebarmembershipbutton.addActionListener(listener);
+    }
+
+    public void addBorrowingListener(ActionListener listener)
+    {
+        sidebarborrowingbutton.addActionListener(listener);
+    }
+
+    public void addOverdueListener(ActionListener listener)
+    {
+        sidebaroverduebutton.addActionListener(listener);
+    }
+
+    public void addReservationsListener(ActionListener listener)
+    {
+        sidebarreservationsbutton.addActionListener(listener);
+    }
+
+    public void addFinesListener(ActionListener listener)
+    {
+        sidebarfinesbutton.addActionListener(listener);
+    }
+
+    public void addReportsListener(ActionListener listener)
+    {
+        sidebarreportsbutton7.addActionListener(listener);
+    }
+
+    public void addAccountsListener(ActionListener listener)
+    {
+        sidebaraccountsbutton8.addActionListener(listener);
+    }
+
+    public void showPage(String page)
+    {
+        cardLayout.show(contentpanel, page);
+    }
+
+    public void setContentLayout()
     {
         contentpanel.setLayout(cardLayout);
-
-        contentpanel.add(new DashboardPanel(), "DASHBOARD");
-        contentpanel.add(new BooksPanel(), "BOOKS");
-        contentpanel.add(new MembersPanel(), "MEMBERS");
-        contentpanel.add(new MembershipPanel(), "MEMBERSHIP");
-        contentpanel.add(placeholder("Borrowing"), "BORROWING");
-        contentpanel.add(placeholder("Overdue"), "OVERDUE");
-        contentpanel.add(placeholder("Reservations"), "RESERVATIONS");
-        contentpanel.add(placeholder("Fines"), "FINES");
-        contentpanel.add(new ReportsPanel(), "REPORTS");
-        contentpanel.add(placeholder("Accounts"), "ACCOUNTS");
-
-        cardLayout.show(contentpanel, "DASHBOARD");
     }
 
-    private JPanel placeholder(String title)
+    public javax.swing.JPanel getContentPanel()
     {
-        JPanel panel = new JPanel();
-
-        JLabel label = new JLabel(
-                title + " Page",
-                SwingConstants.CENTER
-        );
-
-        label.setFont(
-                new java.awt.Font("Arial", java.awt.Font.BOLD, 24)
-        );
-
-        panel.add(label);
-
-        return panel;
+        return contentpanel;
     }
 
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    public void setAccountsButtonVisible(boolean visible)
+    {
+        sidebaraccountsbutton8.setVisible(visible);
+    }
+
     @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents()
     {
         sidebarpanel = new javax.swing.JPanel();
@@ -153,7 +137,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebardashboardbutton.setText("Dashboard");
         sidebardashboardbutton.setFocusPainted(false);
         sidebardashboardbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebardashboardbutton.addActionListener(this::sidebardashboardbuttonActionPerformed);
 
         sidebarpanel.add(
                 sidebardashboardbutton,
@@ -164,7 +147,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebarbooksbutton.setText("Books");
         sidebarbooksbutton.setFocusPainted(false);
         sidebarbooksbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarbooksbutton.addActionListener(this::sidebarbooksbuttonActionPerformed);
 
         sidebarpanel.add(
                 sidebarbooksbutton,
@@ -175,7 +157,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebarmembersbutton.setText("Members");
         sidebarmembersbutton.setFocusPainted(false);
         sidebarmembersbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarmembersbutton.addActionListener(this::sidebarmembersbuttonActionPerformed);
 
         sidebarpanel.add(
                 sidebarmembersbutton,
@@ -186,7 +167,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebarmembershipbutton.setText("Membership Types");
         sidebarmembershipbutton.setFocusPainted(false);
         sidebarmembershipbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarmembershipbutton.addActionListener(this::sidebarmembershipbuttonActionPerformed);
 
         sidebarpanel.add(
                 sidebarmembershipbutton,
@@ -197,7 +177,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebarborrowingbutton.setText("Borrowing");
         sidebarborrowingbutton.setFocusPainted(false);
         sidebarborrowingbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarborrowingbutton.addActionListener(this::sidebarborrowingbuttonActionPerformed);
 
         sidebarpanel.add(
                 sidebarborrowingbutton,
@@ -208,7 +187,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebaroverduebutton.setText("Overdue");
         sidebaroverduebutton.setFocusPainted(false);
         sidebaroverduebutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebaroverduebutton.addActionListener(this::sidebaroverduebuttonActionPerformed);
 
         sidebarpanel.add(
                 sidebaroverduebutton,
@@ -219,7 +197,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebarreservationsbutton.setText("Reservations");
         sidebarreservationsbutton.setFocusPainted(false);
         sidebarreservationsbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarreservationsbutton.addActionListener(this::sidebarreservationsbuttonActionPerformed);
 
         sidebarpanel.add(
                 sidebarreservationsbutton,
@@ -230,7 +207,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebarfinesbutton.setText("Fines");
         sidebarfinesbutton.setFocusPainted(false);
         sidebarfinesbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarfinesbutton.addActionListener(this::sidebarfinesbuttonActionPerformed);
 
         sidebarpanel.add(
                 sidebarfinesbutton,
@@ -241,7 +217,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebarreportsbutton7.setText("Reports");
         sidebarreportsbutton7.setFocusPainted(false);
         sidebarreportsbutton7.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarreportsbutton7.addActionListener(this::sidebarreportsbutton7ActionPerformed);
 
         sidebarpanel.add(
                 sidebarreportsbutton7,
@@ -252,7 +227,6 @@ public class MainWindow extends javax.swing.JFrame
         sidebaraccountsbutton8.setText("Accounts");
         sidebaraccountsbutton8.setFocusPainted(false);
         sidebaraccountsbutton8.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebaraccountsbutton8.addActionListener(this::sidebaraccountsbutton8ActionPerformed);
 
         sidebarpanel.add(
                 sidebaraccountsbutton8,
@@ -273,202 +247,7 @@ public class MainWindow extends javax.swing.JFrame
 
         pack();
     }
-        // </editor-fold>//GEN-END:initComponents
-
-    private void sidebardashboardbuttonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "DASHBOARD");
-    }
-
-    private void sidebarbooksbuttonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "BOOKS");
-    }
-
-    private void sidebarmembersbuttonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "MEMBERS");
-    }
-
-    private void sidebarmembershipbuttonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "MEMBERSHIP");
-    }
-
-    private void sidebarborrowingbuttonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "BORROWING");
-    }
-
-    private void sidebaroverduebuttonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "OVERDUE");
-    }
-
-    private void sidebarreservationsbuttonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "RESERVATIONS");
-    }
-
-    private void sidebarfinesbuttonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "FINES");
-    }
-
-    private void sidebarreportsbutton7ActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        cardLayout.show(contentpanel, "REPORTS");
-    }
-
-    private void sidebaraccountsbutton8ActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        showAccountsMenu();
-    }
-
-    private void changePasswordButtonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        javax.swing.JPasswordField currentPassword = new javax.swing.JPasswordField();
-        javax.swing.JPasswordField newPassword = new javax.swing.JPasswordField();
-        javax.swing.JPasswordField confirmPassword = new javax.swing.JPasswordField();
-
-        Object[] fields = {
-            "Current Password:", currentPassword,
-            "New Password:", newPassword,
-            "Confirm New Password:", confirmPassword
-        };
-
-        int result = javax.swing.JOptionPane.showConfirmDialog(
-                this,
-                fields,
-                "Change Password",
-                javax.swing.JOptionPane.OK_CANCEL_OPTION
-        );
-
-        if (result != javax.swing.JOptionPane.OK_OPTION)
-        {
-            return;
-        }
-
-        String current = new String(currentPassword.getPassword());
-        String newPass = new String(newPassword.getPassword());
-        String confirm = new String(confirmPassword.getPassword());
-
-        if (current.isEmpty() || newPass.isEmpty() || confirm.isEmpty())
-        {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Please fill in all fields."
-            );
-            return;
-        }
-
-        if (!newPass.equals(confirm))
-        {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "New passwords do not match."
-            );
-            return;
-        }
-
-        if (!userController.isValidPassword(newPass))
-        {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Password must have at least 8 characters, "
-                    + "one uppercase letter, one lowercase letter "
-                    + "and one number."
-            );
-            return;
-        }
-
-        if (userController.changeOwnPassword(current, newPass))
-        {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Password changed successfully!"
-            );
-        }
-        else
-        {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Current password is incorrect or password change failed."
-            );
-        }
-    }
-
-    private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt)
-    {
-        int choice = javax.swing.JOptionPane.showConfirmDialog(
-                this,
-                "Are you sure you want to logout?",
-                "Confirm Logout",
-                javax.swing.JOptionPane.YES_NO_OPTION
-        );
-
-        if (choice == javax.swing.JOptionPane.YES_OPTION)
-        {
-            model.UserSession.logout();
-            dispose();
-            new LoginFrame().setVisible(true);
-        }
-    }
-
-    private void showAccountsMenu()
-    {
-        if (!model.UserSession.isAdmin())
-        {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Access denied. Only administrators can manage accounts.",
-                    "Permission Denied",
-                    javax.swing.JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        if (isAccountsOpen)
-        {
-            return;
-        }
-
-        isAccountsOpen = true;
-
-        javax.swing.JDialog dialog = new javax.swing.JDialog(
-                this,
-                "Manage Accounts",
-                true
-        );
-
-        dialog.setDefaultCloseOperation(
-                javax.swing.JDialog.DISPOSE_ON_CLOSE
-        );
-
-        AccountsPanel accountsPanel = new AccountsPanel();
-        dialog.setContentPane(accountsPanel);
-
-        dialog.addWindowListener(new java.awt.event.WindowAdapter()
-        {
-            @Override
-            public void windowClosed(java.awt.event.WindowEvent e)
-            {
-                isAccountsOpen = false;
-            }
-        });
-
-        dialog.setSize(950, 600);
-        dialog.setLocationRelativeTo(this);
-        dialog.setVisible(true);
-    }
-
-    public static void main(String args[])
-    {
-        java.awt.EventQueue.invokeLater(() ->
-        {
-            new LoginFrame().setVisible(true);
-        });
-    }
+    // </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel contentpanel;

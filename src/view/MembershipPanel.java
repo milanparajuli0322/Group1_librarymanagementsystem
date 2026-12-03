@@ -2,7 +2,8 @@ package view;
 
 public class MembershipPanel extends javax.swing.JPanel
 {
-    public MembershipPanel() {
+    public MembershipPanel() 
+    {
         initComponents();
     }
 

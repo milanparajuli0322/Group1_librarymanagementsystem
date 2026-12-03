@@ -25,8 +25,7 @@ public class UserSession
 
     public static boolean isAdmin()
     {
-        return currentUser != null
-                && "ADMIN".equalsIgnoreCase(currentUser.getRole());
+        return currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole());
     }
 
     public static void logout()

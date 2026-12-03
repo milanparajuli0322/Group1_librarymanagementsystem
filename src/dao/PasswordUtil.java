@@ -31,9 +31,9 @@ public class PasswordUtil
         byte[] hash = generateHash(password, salt, ITERATIONS);
 
         return "PBKDF2$"
-                + ITERATIONS + "$"
-                + Base64.getEncoder().encodeToString(salt) + "$"
-                + Base64.getEncoder().encodeToString(hash);
+            + ITERATIONS + "$"
+            + Base64.getEncoder().encodeToString(salt) + "$"
+            + Base64.getEncoder().encodeToString(hash);
     }
 
     public static boolean verifyPassword(String password, String storedPassword)
@@ -66,21 +66,19 @@ public class PasswordUtil
         }
     }
 
-    private static byte[] generateHash(
-            String password, byte[] salt, int iterations)
+    private static byte[] generateHash(String password, byte[] salt, int iterations)
     {
-        PBEKeySpec spec = new PBEKeySpec(
-                password.toCharArray(),
-                salt,
-                iterations,
-                KEY_LENGTH
+        PBEKeySpec spec = new PBEKeySpec
+        (
+            password.toCharArray(),
+            salt,
+            iterations,
+            KEY_LENGTH
         );
 
         try
         {
-            SecretKeyFactory factory =
-                    SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-
+            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
             return factory.generateSecret(spec).getEncoded();
         }
         catch (Exception e)

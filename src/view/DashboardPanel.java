@@ -1,8 +1,9 @@
 package view;
 
-public class DashboardPanel extends javax.swing.JPanel {
-
-    public DashboardPanel() {
+public class DashboardPanel extends javax.swing.JPanel 
+{
+    public DashboardPanel() 
+    {
         initComponents();
     }
 
@@ -34,7 +35,7 @@ public class DashboardPanel extends javax.swing.JPanel {
         dashboardtoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         dashboardtoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        dashboardlabel.setFont(new java.awt.Font("Helvetica Neue", 1, 30)); // NOI18N
+        dashboardlabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
         dashboardlabel.setText("Dashboard");
         dashboardtoppanel.add(dashboardlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 6, 164, 40));
 

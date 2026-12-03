@@ -4,20 +4,99 @@ import dao.UserDAO;
 import dao.ActivityLogDAO;
 import model.User;
 import model.UserSession;
+import view.LoginFrame;
+import view.MainWindow;
+import javax.swing.JOptionPane;
 
 public class LoginController
 {
+    private final LoginFrame view;
     private final UserDAO userDAO;
     private final ActivityLogDAO activityLogDAO;
     private final LoginSecurityManager securityManager;
 
     private User authenticatedUser;
 
-    public LoginController()
+    public LoginController(LoginFrame view)
     {
+        this.view = view;
         userDAO = new UserDAO();
         activityLogDAO = new ActivityLogDAO();
         securityManager = new LoginSecurityManager();
+
+        initializeListeners();
+    }
+
+    private void initializeListeners()
+    {
+        view.addLoginListener(e -> handleLogin());
+        view.addClearListener(e -> handleClear());
+        view.addUsernameEnterListener(e -> handleLogin());
+        view.addPasswordEnterListener(e -> handleLogin());
+    }
+
+    private void handleLogin()
+    {
+        String username = view.getUsername();
+        String password = view.getPassword();
+
+        if (username.isEmpty() || password.isEmpty())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please enter username and password."
+            );
+            return;
+        }
+
+        if (isAccountLocked(username))
+        {
+            long remaining = getRemainingLockTime(username);
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Account locked. Try again in " + remaining + " seconds.",
+                    "Account Locked",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (login(username, password))
+        {
+            JOptionPane.showMessageDialog(view, "Login successful!");
+
+            MainWindow mainWindow = new MainWindow(authenticatedUser);
+            mainWindow.setVisible(true);
+            view.dispose();
+        }
+        else
+        {
+            if (isAccountLocked(username))
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Too many failed attempts! Your account is locked for 5 minutes.",
+                        "Account Locked",
+                        JOptionPane.WARNING_MESSAGE
+                );
+            }
+            else
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Invalid username or password.",
+                        "Login Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        }
+    }
+
+    private void handleClear()
+    {
+        view.clearFields();
+        view.focusUsername();
     }
 
     public boolean login(String username, String password)

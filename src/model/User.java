@@ -23,8 +23,7 @@ public class User
         this.status = "ACTIVE";
     }
 
-    public User(int id, String username, String email,
-                String password, String role)
+    public User(int id, String username, String email,String password, String role)
     {
         this.id = id;
         this.username = username;
@@ -34,8 +33,7 @@ public class User
         this.status = "ACTIVE";
     }
 
-    public User(int id, String username, String email,
-                String password, String role, String status)
+    public User(int id, String username, String email,String password, String role, String status)
     {
         this.id = id;
         this.username = username;

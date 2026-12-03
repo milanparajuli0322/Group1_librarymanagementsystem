@@ -6,6 +6,7 @@ import model.Book;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,7 +17,6 @@ public class BookDAO
         List<Book> books = new ArrayList<>();
 
         String sql = "SELECT * FROM books";
-
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -28,17 +28,48 @@ public class BookDAO
                 books.add(mapBook(rs));
             }
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
-            System.out.println("Load Books Error: " + e.getMessage());
+            throw new RuntimeException("Failed to load books.", e);
         }
 
         return books;
     }
 
+    public Book getBookById(int id)
+    {
+        if (id <= 0)
+        {
+            return null;
+        }
+
+        String sql = "SELECT * FROM books WHERE id=?";
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                if (rs.next())
+                {
+                    return mapBook(rs);
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to retrieve book.", e);
+        }
+
+        return null;
+    }
+
     public boolean addBook(Book book)
     {
-        if (book == null || book.qty < 0)
+        if (book == null || book.getQuantity() < 0)
         {
             return false;
         }
@@ -52,27 +83,25 @@ public class BookDAO
         try (Connection connection = mysql.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql))
         {
-            statement.setString(1, book.title);
-            statement.setString(2, book.author);
-            statement.setString(3, book.isbn);
-            statement.setString(4, book.category);
-            statement.setString(5, book.publicationDate);
-            statement.setInt(6, book.qty);
-            statement.setString(7,
-                    book.qty > 0 ? "Available" : "Unavailable");
+            statement.setString(1, book.getTitle());
+            statement.setString(2, book.getAuthor());
+            statement.setString(3, book.getIsbn());
+            statement.setString(4, book.getCategory());
+            statement.setString(5, book.getPublicationDate());
+            statement.setInt(6, book.getQuantity());
+            statement.setString(7, book.getQuantity() > 0 ? "Available" : "Unavailable");
 
             return statement.executeUpdate() > 0;
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
-            System.out.println("Add Book Error: " + e.getMessage());
-            return false;
+            throw new RuntimeException("Failed to add book.", e);
         }
     }
 
     public boolean updateBook(Book book)
     {
-        if (book == null || book.id <= 0 || book.qty < 0)
+        if (book == null || book.getId() <= 0 || book.getQuantity() < 0)
         {
             return false;
         }
@@ -86,22 +115,20 @@ public class BookDAO
         try (Connection connection = mysql.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql))
         {
-            statement.setString(1, book.title);
-            statement.setString(2, book.author);
-            statement.setString(3, book.isbn);
-            statement.setString(4, book.category);
-            statement.setString(5, book.publicationDate);
-            statement.setInt(6, book.qty);
-            statement.setString(7,
-                    book.qty > 0 ? "Available" : "Unavailable");
-            statement.setInt(8, book.id);
+            statement.setString(1, book.getTitle());
+            statement.setString(2, book.getAuthor());
+            statement.setString(3, book.getIsbn());
+            statement.setString(4, book.getCategory());
+            statement.setString(5, book.getPublicationDate());
+            statement.setInt(6, book.getQuantity());
+            statement.setString(7, book.getQuantity() > 0 ? "Available" : "Unavailable");
+            statement.setInt(8, book.getId());
 
             return statement.executeUpdate() > 0;
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
-            System.out.println("Update Book Error: " + e.getMessage());
-            return false;
+            throw new RuntimeException("Failed to update book.", e);
         }
     }
 
@@ -113,7 +140,6 @@ public class BookDAO
         }
 
         String sql = "DELETE FROM books WHERE id=?";
-
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -123,10 +149,9 @@ public class BookDAO
 
             return statement.executeUpdate() > 0;
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
-            System.out.println("Delete Book Error: " + e.getMessage());
-            return false;
+            throw new RuntimeException("Failed to delete book.", e);
         }
     }
 
@@ -138,7 +163,6 @@ public class BookDAO
                 + "OR author LIKE ? OR isbn LIKE ? OR category LIKE ?";
 
         String search = "%" + (keyword == null ? "" : keyword.trim()) + "%";
-
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -157,9 +181,9 @@ public class BookDAO
                 }
             }
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
-            System.out.println("Search Books Error: " + e.getMessage());
+            throw new RuntimeException("Failed to search books.", e);
         }
 
         return books;
@@ -173,7 +197,6 @@ public class BookDAO
         }
 
         String sql = "SELECT quantity FROM books WHERE id=?";
-
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -186,19 +209,20 @@ public class BookDAO
                 return rs.next() && rs.getInt("quantity") >= quantity;
             }
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
-            System.out.println("Quantity Check Error: " + e.getMessage());
-            return false;
+            throw new RuntimeException("Failed to check book quantity.", e);
         }
     }
 
-    public boolean reportLostOrDamaged(int bookId, String reportType,
-                                       int quantity, String description)
+    public boolean reportLostOrDamaged(
+            int bookId,
+            String reportType,
+            int quantity,
+            String description)
     {
         if (bookId <= 0 || quantity <= 0 || reportType == null
-                || (!reportType.equals("Lost")
-                && !reportType.equals("Damaged")))
+                || (!reportType.equals("Lost") && !reportType.equals("Damaged")))
         {
             return false;
         }
@@ -222,8 +246,7 @@ public class BookDAO
 
             try
             {
-                try (PreparedStatement update =
-                        connection.prepareStatement(updateSQL))
+                try (PreparedStatement update = connection.prepareStatement(updateSQL))
                 {
                     update.setInt(1, quantity);
                     update.setInt(2, quantity);
@@ -237,13 +260,12 @@ public class BookDAO
                     }
                 }
 
-                try (PreparedStatement insert =
-                        connection.prepareStatement(insertSQL))
+                try (PreparedStatement insert = connection.prepareStatement(insertSQL))
                 {
                     insert.setInt(1, bookId);
                     insert.setString(2, reportType);
                     insert.setInt(3, quantity);
-                    insert.setString(4, description);
+                    insert.setString(4, description == null ? "" : description);
 
                     insert.executeUpdate();
                 }
@@ -251,24 +273,19 @@ public class BookDAO
                 connection.commit();
                 return true;
             }
-            catch (Exception e)
+            catch (SQLException e)
             {
                 connection.rollback();
                 throw e;
             }
-            finally
-            {
-                connection.setAutoCommit(true);
-            }
         }
-        catch (Exception e)
+        catch (SQLException e)
         {
-            System.out.println("Report Error: " + e.getMessage());
-            return false;
+            throw new RuntimeException("Failed to report lost or damaged book.", e);
         }
     }
 
-    private Book mapBook(ResultSet rs) throws Exception
+    private Book mapBook(ResultSet rs) throws SQLException
     {
         return new Book(
                 rs.getInt("id"),

@@ -65,7 +65,7 @@
         <Component class="javax.swing.JLabel" name="dashboardlabel">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Helvetica Neue" size="30" style="1"/>
+              <Font name="Liberation Sans" size="30" style="1"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Dashboard"/>
           </Properties>

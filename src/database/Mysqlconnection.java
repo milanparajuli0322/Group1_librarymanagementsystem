@@ -13,7 +13,7 @@ public class Mysqlconnection implements Dbconnection
         {
             Properties props = new Properties();
 
-            try(FileInputStream in = new FileInputStream("db.properties"))
+            try (FileInputStream in = new FileInputStream("db.properties"))
             {
                 props.load(in);
             }
@@ -22,22 +22,14 @@ public class Mysqlconnection implements Dbconnection
             String username = props.getProperty("db.user");
             String password = props.getProperty("db.password");
 
-            if(url == null || username == null || password == null)
+            if (url == null || url.trim().isEmpty()|| username == null || username.trim().isEmpty()|| password == null || password.trim().isEmpty())
             {
-                throw new Exception("Missing database configuration: " + urlKey);
+                throw new IllegalStateException("Missing or empty database configuration: " + urlKey);
             }
 
-            Connection connection = DriverManager.getConnection(
-                    url,
-                    username,
-                    password
-            );
-
-            System.out.println("Connection successful");
-
-            return connection;
+            return DriverManager.getConnection(url, username, password);
         }
-        catch(Exception e)
+        catch (Exception e)
         {
             throw new RuntimeException("Database connection failed: " + e.getMessage(), e);
         }
