@@ -1,0 +1,100 @@
+package view;
+
+public class MembershipPanel extends javax.swing.JPanel
+{
+    public MembershipPanel() 
+    {
+        initComponents();
+    }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        membershiptoppanel = new javax.swing.JPanel();
+        membershiplabel = new javax.swing.JLabel();
+        membershipdescriptionlabel = new javax.swing.JLabel();
+        membershipbottompanel = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        membershiptable = new javax.swing.JTable();
+        membershipdeletebutton = new javax.swing.JButton();
+        membershipaddbutton = new javax.swing.JButton();
+        membeshiprefreshbutton = new javax.swing.JButton();
+        membershipplanslabel = new javax.swing.JLabel();
+        membershipeditbutton = new javax.swing.JButton();
+
+        setBackground(new java.awt.Color(255, 255, 255));
+        setPreferredSize(new java.awt.Dimension(780, 680));
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        membershiptoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        membershiptoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        membershiplabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        membershiplabel.setText("Membership Types");
+        membershiptoppanel.add(membershiplabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
+
+        membershipdescriptionlabel.setText("Configure borrow limits and loan periods.");
+        membershiptoppanel.add(membershipdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 290, -1));
+
+        add(membershiptoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
+
+        membershipbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        membershipbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        membershiptable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
+            },
+            new String [] {
+                "Type", "Borrow limit", "Loan days"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(membershiptable);
+
+        membershipbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 490));
+
+        add(membershipbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 760, 530));
+
+        membershipdeletebutton.setText("Delete");
+        add(membershipdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 110, -1, 30));
+
+        membershipaddbutton.setText("+Add");
+        add(membershipaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 110, -1, 30));
+
+        membeshiprefreshbutton.setText("Refresh");
+        add(membeshiprefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 110, -1, 30));
+
+        membershipplanslabel.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        membershipplanslabel.setText("Membership Plans");
+        add(membershipplanslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, -1, 30));
+
+        membershipeditbutton.setText("Edit");
+        add(membershipeditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 110, -1, 30));
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JButton membershipaddbutton;
+    private javax.swing.JPanel membershipbottompanel;
+    private javax.swing.JButton membershipdeletebutton;
+    private javax.swing.JLabel membershipdescriptionlabel;
+    private javax.swing.JButton membershipeditbutton;
+    private javax.swing.JLabel membershiplabel;
+    private javax.swing.JLabel membershipplanslabel;
+    private javax.swing.JTable membershiptable;
+    private javax.swing.JPanel membershiptoppanel;
+    private javax.swing.JButton membeshiprefreshbutton;
+    // End of variables declaration//GEN-END:variables
+}

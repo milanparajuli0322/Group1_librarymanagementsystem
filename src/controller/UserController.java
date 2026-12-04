@@ -22,19 +22,16 @@ public class UserController
         userDAO = new UserDAO();
     }
 
-    // Check administrator permission
     public boolean isAdministrator()
     {
         return UserSession.isAdmin();
     }
 
-    // Check whether someone is logged in
     public boolean isLoggedIn()
     {
         return UserSession.isLoggedIn();
     }
 
-    // ADMIN ONLY: View all accounts
     public List<User> getAllUsers()
     {
         if (!isAdministrator())
@@ -45,7 +42,6 @@ public class UserController
         return userDAO.getAllUsers();
     }
 
-    // ADMIN ONLY: Search accounts
     public List<User> searchUsers(String keyword)
     {
         if (!isAdministrator())
@@ -61,7 +57,6 @@ public class UserController
         return userDAO.searchUsers(keyword);
     }
 
-    // ADMIN ONLY: Add accounts
     public boolean addUser(User user)
     {
         if (!isAdministrator() || user == null)
@@ -80,7 +75,6 @@ public class UserController
         return userDAO.addUser(user);
     }
 
-    // ADMIN ONLY: Edit accounts
     public boolean updateUser(User user)
     {
         if (!isAdministrator() || user == null)
@@ -91,7 +85,7 @@ public class UserController
         if (user.getId() <= 0
                 || !isValidUsername(user.getUsername())
                 || !isValidEmail(user.getEmail())
-                || !isValidRole(user.getRole()))
+                || !isValidStatus(user.getStatus()))
         {
             return false;
         }
@@ -99,7 +93,6 @@ public class UserController
         return userDAO.updateUser(user);
     }
 
-    // ADMIN ONLY: Delete accounts
     public boolean deleteUser(int id)
     {
         if (!isAdministrator() || id <= 0)
@@ -110,20 +103,6 @@ public class UserController
         return userDAO.deleteUser(id);
     }
 
-    // ADMIN ONLY: Change another account's password
-    public boolean updatePassword(int id, String password)
-    {
-        if (!isAdministrator()
-                || id <= 0
-                || !isValidPassword(password))
-        {
-            return false;
-        }
-
-        return userDAO.updatePassword(id, password);
-    }
-
-    // ADMIN AND LIBRARIAN: Change their own password
     public boolean changeOwnPassword(
             String currentPassword, String newPassword)
     {
@@ -140,21 +119,25 @@ public class UserController
                 currentPassword, newPassword);
     }
 
-    // Username validation
     public boolean isValidUsername(String username)
     {
         return username != null
                 && USERNAME_PATTERN.matcher(username.trim()).matches();
     }
 
-    // Email validation
     public boolean isValidEmail(String email)
     {
         return email != null
                 && EMAIL_PATTERN.matcher(email.trim()).matches();
     }
 
-    // Password validation
+    public boolean isValidStatus(String status)
+    {
+        return status != null
+                && (status.equalsIgnoreCase("ACTIVE")
+                || status.equalsIgnoreCase("INACTIVE"));
+    }
+
     public boolean isValidPassword(String password)
     {
         if (password == null || password.length() < 8)
@@ -185,7 +168,6 @@ public class UserController
         return hasUppercase && hasLowercase && hasDigit;
     }
 
-    // Role validation
     public boolean isValidRole(String role)
     {
         return role != null

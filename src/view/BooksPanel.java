@@ -1,12 +1,62 @@
 package view;
 
-public class BooksPanel extends javax.swing.JPanel 
+import controller.BookController;
+import java.awt.event.ActionListener;
+import javax.swing.JTable;
+
+public class BooksPanel extends javax.swing.JPanel
 {
-    public BooksPanel() 
+    public BooksPanel()
     {
         initComponents();
+        new BookController(this);
     }
 
+    public JTable getBooksTable()
+    {
+        return bookstable;
+    }
+
+    public String getSelectedFilter()
+    {
+        return (String) booksfiltercombobox.getSelectedItem();
+    }
+
+    public String getSelectedSort()
+    {
+        return (String) bookssortcombobox.getSelectedItem();
+    }
+
+    public void addAddBookListener(ActionListener listener)
+    {
+        booksaddbutton.addActionListener(listener);
+    }
+
+    public void addEditBookListener(ActionListener listener)
+    {
+        bookseditbutton.addActionListener(listener);
+    }
+
+    public void addDeleteBookListener(ActionListener listener)
+    {
+        booksdeletebutton.addActionListener(listener);
+    }
+
+    public void addRefreshListener(ActionListener listener)
+    {
+        booksrefreshbutton.addActionListener(listener);
+    }
+
+    public void addFilterChangeListener(ActionListener listener)
+    {
+        booksfiltercombobox.addActionListener(listener);
+    }
+
+    public void addSortChangeListener(ActionListener listener)
+    {
+        bookssortcombobox.addActionListener(listener);
+    }
+   
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -26,6 +76,8 @@ public class BooksPanel extends javax.swing.JPanel
         booksclearbutton = new javax.swing.JButton();
         booksrefreshbutton = new javax.swing.JButton();
         bookssearchfield = new javax.swing.JTextField();
+        booksfiltercombobox = new javax.swing.JComboBox<>();
+        bookssortcombobox = new javax.swing.JComboBox<>();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setPreferredSize(new java.awt.Dimension(780, 680));
@@ -38,7 +90,7 @@ public class BooksPanel extends javax.swing.JPanel
         bookslabel.setText("Books");
         bookstoppanel.add(bookslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        booksdescriptionlabel.setText("Manage the book Catalogue.");
+        booksdescriptionlabel.setText("Manage the book catalogue.");
         bookstoppanel.add(booksdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 200, -1));
 
         add(bookstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
@@ -80,7 +132,15 @@ public class BooksPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Title", "Author", "ISBN", "Category", "Qty", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(bookstable);
 
         booksbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));
@@ -94,7 +154,13 @@ public class BooksPanel extends javax.swing.JPanel
         booksrefreshbutton.setText("Refresh");
         booksrefreshbutton.setFocusPainted(false);
         add(booksrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
-        add(bookssearchfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 560, 30));
+        add(bookssearchfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 150, 320, 30));
+
+        booksfiltercombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Filter", "Category", "Author" }));
+        add(booksfiltercombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 100, 30));
+
+        bookssortcombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sort", "Title A-Z", "Title Z-A", "Date Newest", "Date Oldest" }));
+        add(bookssortcombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 150, -1, 30));
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -105,11 +171,13 @@ public class BooksPanel extends javax.swing.JPanel
     private javax.swing.JButton booksdeletebutton;
     private javax.swing.JLabel booksdescriptionlabel;
     private javax.swing.JButton bookseditbutton;
+    private javax.swing.JComboBox<String> booksfiltercombobox;
     private javax.swing.JLabel bookslabel;
     private javax.swing.JButton booksrefreshbutton;
     private javax.swing.JButton booksreportlostbutton;
     private javax.swing.JButton bookssearchbutton;
     private javax.swing.JTextField bookssearchfield;
+    private javax.swing.JComboBox<String> bookssortcombobox;
     private javax.swing.JTable bookstable;
     private javax.swing.JPanel bookstoppanel;
     private javax.swing.JScrollPane jScrollPane1;

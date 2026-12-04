@@ -1,13 +1,12 @@
 package view;
 
-public class ReportsPanel extends javax.swing.JPanel 
+public class ReportsPanel extends javax.swing.JPanel
 {
-    public ReportsPanel() 
+    public ReportsPanel()
     {
         initComponents();
     }
 
-    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -54,21 +53,20 @@ public class ReportsPanel extends javax.swing.JPanel
         reportsbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         reportsbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        mostactivememberslabel.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
         mostactivememberslabel.setText("Most Active Members");
         reportsbottompanel.add(mostactivememberslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 260, 190, 30));
 
-        recentactivitylabel.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
         recentactivitylabel.setText("Recent Activity");
         reportsbottompanel.add(recentactivitylabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 10, 160, 30));
 
-        mostborrowedbookslabel.setFont(new java.awt.Font("Liberation Sans", 1, 15)); // NOI18N
         mostborrowedbookslabel.setText("Most Borrowed Books");
         reportsbottompanel.add(mostborrowedbookslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 190, 30));
 
+        mostactivememberspanel.setBackground(new java.awt.Color(255, 255, 255));
         mostactivememberspanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         reportsbottompanel.add(mostactivememberspanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 290, 360, 230));
 
+        mostborrowedbookspanel1.setBackground(new java.awt.Color(255, 255, 255));
         mostborrowedbookspanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         reportsbottompanel.add(mostborrowedbookspanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, 360, 220));
 
@@ -83,7 +81,15 @@ public class ReportsPanel extends javax.swing.JPanel
             new String [] {
                 "Action", "When"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(recentactivitytable);
 
         reportsbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 40, 340, 220));

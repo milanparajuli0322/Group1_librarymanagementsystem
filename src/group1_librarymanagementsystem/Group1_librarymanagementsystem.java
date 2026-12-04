@@ -1,14 +1,20 @@
 package group1_librarymanagementsystem;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+import database.DatabaseInitializer;
+import view.LoginFrame;
+import javax.swing.SwingUtilities;
 
-/**
- *
- * @author milanparajuli
- */
-public class Group1_librarymanagementsystem {
-    
+public class Group1_librarymanagementsystem
+{
+    public static void main(String[] args)
+    {
+        DatabaseInitializer.initialize();
+
+        SwingUtilities.invokeLater(() ->
+        {
+            LoginFrame loginFrame = new LoginFrame();
+            loginFrame.setLocationRelativeTo(null);
+            loginFrame.setVisible(true);
+        });
+    }
 }

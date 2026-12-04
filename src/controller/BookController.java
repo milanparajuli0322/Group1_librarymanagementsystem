@@ -1,0 +1,453 @@
+package controller;
+
+import dao.BookDAO;
+import model.Book;
+import view.BooksPanel;
+
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
+public class BookController
+{
+    private final BooksPanel view;
+    private final BookDAO bookDAO;
+
+    public BookController(BooksPanel view)
+    {
+        this.view = view;
+        this.bookDAO = new BookDAO();
+
+        initializeListeners();
+        loadBooks();
+    }
+
+    private void initializeListeners()
+    {
+        view.addAddBookListener((ActionEvent e) -> addBook());
+        view.addEditBookListener((ActionEvent e) -> editBook());
+        view.addDeleteBookListener((ActionEvent e) -> deleteBook());
+        view.addRefreshListener((ActionEvent e) -> loadBooks());
+        view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
+        view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
+    }
+
+    private void loadBooks()
+    {
+        applyFiltersAndLoad();
+    }
+
+    private void applyFiltersAndLoad()
+    {
+        String filterType = view.getSelectedFilter();
+        String sortBy = view.getSelectedSort();
+
+        try
+        {
+            displayBooks(bookDAO.getFilteredAndSortedBooks(
+                    filterType,
+                    sortBy
+            ));
+        }
+        catch (RuntimeException e)
+        {
+            showMessage("Unable to load books.");
+        }
+    }
+
+    private void displayBooks(List<Book> books)
+    {
+        DefaultTableModel tableModel =
+                (DefaultTableModel) view.getBooksTable().getModel();
+
+        tableModel.setRowCount(0);
+
+        for (Book book : books)
+        {
+            tableModel.addRow(new Object[]{
+                book.getId(),
+                book.getTitle(),
+                book.getAuthor(),
+                book.getIsbn(),
+                book.getCategory(),
+                book.getQuantity()
+            });
+        }
+    }
+
+    private void addBook()
+    {
+        String[] details = promptBookDetails(null);
+
+        if (details == null)
+        {
+            return;
+        }
+
+        try
+        {
+            Book book = createBook(0, details);
+
+            if (bookDAO.isIsbnExists(book.getIsbn(), 0))
+            {
+                showMessage("A book with this ISBN already exists.");
+                return;
+            }
+
+            if (bookDAO.addBook(book))
+            {
+                showMessage("Book added successfully.");
+                loadBooks();
+            }
+            else
+            {
+                showMessage("Unable to add book.");
+            }
+        }
+        catch (IllegalArgumentException e)
+        {
+            showMessage(e.getMessage());
+        }
+        catch (RuntimeException e)
+        {
+            showMessage("Unable to add book. Check the ISBN and database constraints.");
+        }
+    }
+
+    private void editBook()
+    {
+        Integer selectedId = getSelectedBookId();
+
+        if (selectedId == null)
+        {
+            showMessage("Please select a book to edit.");
+            return;
+        }
+
+        try
+        {
+            Book selectedBook = bookDAO.getBookById(selectedId);
+
+            if (selectedBook == null)
+            {
+                showMessage("Book not found.");
+                loadBooks();
+                return;
+            }
+
+            String[] details = promptBookDetails(selectedBook);
+
+            if (details == null)
+            {
+                return;
+            }
+
+            Book updatedBook = createBook(selectedBook.getId(), details);
+
+            if (bookDAO.isIsbnExists(updatedBook.getIsbn(), selectedBook.getId()))
+            {
+                showMessage("Another book with this ISBN already exists.");
+                return;
+            }
+
+            if (bookDAO.updateBook(updatedBook))
+            {
+                showMessage("Book updated successfully.");
+                loadBooks();
+            }
+            else
+            {
+                showMessage("Unable to update book.");
+            }
+        }
+        catch (IllegalArgumentException e)
+        {
+            showMessage(e.getMessage());
+        }
+        catch (RuntimeException e)
+        {
+            showMessage("Unable to update book. Check the database constraints.");
+        }
+    }
+
+    private void deleteBook()
+    {
+        Integer selectedId = getSelectedBookId();
+
+        if (selectedId == null)
+        {
+            showMessage("Please select a book to delete.");
+            return;
+        }
+
+        try
+        {
+            Book selectedBook = bookDAO.getBookById(selectedId);
+
+            if (selectedBook == null)
+            {
+                showMessage("Book not found.");
+                loadBooks();
+                return;
+            }
+
+            int confirmation = JOptionPane.showConfirmDialog(
+                    view,
+                    "Are you sure you want to delete \""
+                    + selectedBook.getTitle() + "\"?",
+                    "Confirm Delete",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            if (confirmation != JOptionPane.YES_OPTION)
+            {
+                return;
+            }
+
+            if (bookDAO.deleteBook(selectedId))
+            {
+                showMessage("Book deleted successfully.");
+                loadBooks();
+            }
+            else
+            {
+                showMessage("Unable to delete book.");
+            }
+        }
+        catch (RuntimeException e)
+        {
+            showMessage("Unable to delete book. It may be referenced by another record.");
+        }
+    }
+
+    private Integer getSelectedBookId()
+    {
+        JTable table = view.getBooksTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            return null;
+        }
+
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        return Integer.parseInt(
+                table.getModel().getValueAt(modelRow, 0).toString()
+        );
+    }
+
+    private String[] promptBookDetails(Book book)
+    {
+        JTextField titleField = new JTextField(
+                book == null ? "" : book.getTitle()
+        );
+
+        JTextField authorField = new JTextField(
+                book == null ? "" : book.getAuthor()
+        );
+
+        JTextField isbnField = new JTextField(
+                book == null ? "" : book.getIsbn()
+        );
+
+        JTextField categoryField = new JTextField(
+                book == null ? "" : book.getCategory()
+        );
+
+        JTextField dateField = new JTextField(
+                book == null ? "" : book.getPublicationDate()
+        );
+
+        JTextField quantityField = new JTextField(
+                book == null ? "0" : String.valueOf(book.getQuantity())
+        );
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        panel.add(new JLabel("Book Title:"));
+        panel.add(titleField);
+
+        panel.add(new JLabel("Author:"));
+        panel.add(authorField);
+
+        panel.add(new JLabel("ISBN:"));
+        panel.add(isbnField);
+
+        panel.add(new JLabel("Category:"));
+        panel.add(categoryField);
+
+        panel.add(new JLabel("Publication Date (YYYY-MM-DD):"));
+        panel.add(dateField);
+
+        panel.add(new JLabel("Quantity:"));
+        panel.add(quantityField);
+
+        int result = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                book == null ? "Add Book" : "Edit Book",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return null;
+        }
+
+        return new String[]{
+            titleField.getText().trim(),
+            authorField.getText().trim(),
+            isbnField.getText().trim(),
+            categoryField.getText().trim(),
+            dateField.getText().trim(),
+            quantityField.getText().trim()
+        };
+    }
+
+    private Book createBook(int id, String[] details)
+    {
+        String title = details[0].trim();
+        String author = details[1].trim();
+        String isbn = details[2].trim();
+        String category = details[3].trim();
+        String publicationDate = details[4].trim();
+
+        if (title.isEmpty()
+                || author.isEmpty()
+                || isbn.isEmpty()
+                || category.isEmpty()
+                || publicationDate.isEmpty()
+                || details[5].trim().isEmpty())
+        {
+            throw new IllegalArgumentException("All book fields are required.");
+        }
+
+        String normalizedIsbn = normalizeISBN(isbn);
+
+        if (!isValidISBN(normalizedIsbn))
+        {
+            throw new IllegalArgumentException(
+                    "Enter a valid ISBN-10 or ISBN-13."
+            );
+        }
+
+        LocalDate date;
+
+        try
+        {
+            date = LocalDate.parse(publicationDate);
+        }
+        catch (DateTimeParseException e)
+        {
+            throw new IllegalArgumentException(
+                    "Publication date must be a valid date in YYYY-MM-DD format."
+            );
+        }
+
+        if (date.isAfter(LocalDate.now()))
+        {
+            throw new IllegalArgumentException(
+                    "Publication date cannot be in the future."
+            );
+        }
+
+        int quantity;
+
+        try
+        {
+            quantity = Integer.parseInt(details[5].trim());
+        }
+        catch (NumberFormatException e)
+        {
+            throw new IllegalArgumentException(
+                    "Quantity must be a valid whole number."
+            );
+        }
+
+        if (quantity < 0)
+        {
+            throw new IllegalArgumentException(
+                    "Quantity cannot be negative."
+            );
+        }
+
+        return new Book(
+                id,
+                title,
+                author,
+                normalizedIsbn,
+                category,
+                publicationDate,
+                quantity
+        );
+    }
+
+    private String normalizeISBN(String isbn)
+    {
+        String value = isbn.trim().replaceFirst(
+                "(?i)^ISBN(?:-1[03])?\\s*:?\\s*",
+                ""
+        );
+
+        return value.replaceAll("[\\s\\-‐-‒–—.()]", "").toUpperCase();
+    }
+
+    private boolean isValidISBN(String isbn)
+    {
+        if (isbn == null)
+        {
+            return false;
+        }
+
+        String value = isbn.replaceAll("[^0-9Xx]", "").toUpperCase();
+
+        if (value.matches("\\d{9}[\\dX]"))
+        {
+            int sum = 0;
+
+            for (int i = 0; i < 10; i++)
+            {
+                int digit = value.charAt(i) == 'X'
+                        ? 10
+                        : Character.getNumericValue(value.charAt(i));
+
+                sum += digit * (10 - i);
+            }
+
+            return sum % 11 == 0;
+        }
+
+        if (value.matches("\\d{13}"))
+        {
+            int sum = 0;
+
+            for (int i = 0; i < 12; i++)
+            {
+                int digit = Character.getNumericValue(value.charAt(i));
+                sum += digit * (i % 2 == 0 ? 1 : 3);
+            }
+
+            int checkDigit = (10 - (sum % 10)) % 10;
+
+            return checkDigit == Character.getNumericValue(value.charAt(12));
+        }
+
+        return false;
+    }
+
+    private void showMessage(String message)
+    {
+        JOptionPane.showMessageDialog(view, message);
+    }
+}

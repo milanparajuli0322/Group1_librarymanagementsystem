@@ -1,11 +1,11 @@
 package view;
 
 public class MembersPanel extends javax.swing.JPanel 
+{
+    public MembersPanel() 
     {
-        public MembersPanel() 
-        {
-            initComponents();
-        }
+        initComponents();
+    }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -45,7 +45,15 @@ public class MembersPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Member ID", "Name", "Email", "Phone", "Type", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(memberstable);
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 217, 720, 440));
@@ -82,11 +90,11 @@ public class MembersPanel extends javax.swing.JPanel
         memberstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         memberstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        membersdescriptionlabel.setText("Megister and manage members.");
+        membersdescriptionlabel.setText("Register and manage members.");
         memberstoppanel.add(membersdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 
         memberslabel.setBackground(new java.awt.Color(204, 204, 204));
-        memberslabel.setFont(new java.awt.Font("Segoe UI", 1, 30)); // NOI18N
+        memberslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
         memberslabel.setText("Members");
         memberstoppanel.add(memberslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 150, 30));
 

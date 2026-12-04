@@ -1,0 +1,243 @@
+package dao;
+
+import database.Mysqlconnection;
+import model.Book;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class BookDAO
+{
+    public List<Book> getAllBooks()
+    {
+        return getFilteredAndSortedBooks("Filter", "Sort");
+    }
+
+    public List<Book> getFilteredAndSortedBooks(
+            String filterType,
+            String sortBy)
+    {
+        List<Book> books = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("SELECT * FROM books");
+
+        if ("Title A-Z".equals(sortBy))
+        {
+            sql.append(" ORDER BY title ASC");
+        }
+        else if ("Title Z-A".equals(sortBy))
+        {
+            sql.append(" ORDER BY title DESC");
+        }
+        else if ("Date Newest".equals(sortBy))
+        {
+            sql.append(" ORDER BY publication_date DESC");
+        }
+        else if ("Date Oldest".equals(sortBy))
+        {
+            sql.append(" ORDER BY publication_date ASC");
+        }
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString());
+             ResultSet rs = statement.executeQuery())
+        {
+            while (rs.next())
+            {
+                books.add(mapBook(rs));
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to retrieve books.", e);
+        }
+
+        return books;
+    }
+
+    public Book getBookById(int id)
+    {
+        if (id <= 0)
+        {
+            return null;
+        }
+
+        String sql = "SELECT * FROM books WHERE id=?";
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                if (rs.next())
+                {
+                    return mapBook(rs);
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to retrieve book.", e);
+        }
+
+        return null;
+    }
+
+    public boolean isIsbnExists(String isbn, int excludedBookId)
+    {
+        if (isbn == null || isbn.trim().isEmpty())
+        {
+            return false;
+        }
+
+        String sql = "SELECT id FROM books WHERE "
+                + "REPLACE(REPLACE(UPPER(isbn), '-', ''), ' ', '') = ? "
+                + "AND id <> ? LIMIT 1";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            String normalizedIsbn = isbn.replaceAll("[\\s-]", "").toUpperCase();
+
+            statement.setString(1, normalizedIsbn);
+            statement.setInt(2, excludedBookId);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                return rs.next();
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to check ISBN.", e);
+        }
+    }
+
+    public boolean addBook(Book book)
+    {
+        if (book == null || book.getQuantity() < 0)
+        {
+            return false;
+        }
+
+        if (isIsbnExists(book.getIsbn(), 0))
+        {
+            return false;
+        }
+
+        String sql = "INSERT INTO books "
+                + "(title, author, isbn, category, publication_date, quantity) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, book.getTitle());
+            statement.setString(2, book.getAuthor());
+            statement.setString(3, book.getIsbn());
+            statement.setString(4, book.getCategory());
+            statement.setString(5, book.getPublicationDate());
+            statement.setInt(6, book.getQuantity());
+
+            return statement.executeUpdate() > 0;
+        }
+        catch (SQLIntegrityConstraintViolationException e)
+        {
+            throw new RuntimeException("A book with this ISBN already exists.", e);
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to add book.", e);
+        }
+    }
+
+    public boolean updateBook(Book book)
+    {
+        if (book == null || book.getId() <= 0 || book.getQuantity() < 0)
+        {
+            return false;
+        }
+
+        if (isIsbnExists(book.getIsbn(), book.getId()))
+        {
+            return false;
+        }
+
+        String sql = "UPDATE books SET title=?, author=?, isbn=?, "
+                + "category=?, publication_date=?, quantity=? WHERE id=?";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, book.getTitle());
+            statement.setString(2, book.getAuthor());
+            statement.setString(3, book.getIsbn());
+            statement.setString(4, book.getCategory());
+            statement.setString(5, book.getPublicationDate());
+            statement.setInt(6, book.getQuantity());
+            statement.setInt(7, book.getId());
+
+            return statement.executeUpdate() > 0;
+        }
+        catch (SQLIntegrityConstraintViolationException e)
+        {
+            throw new RuntimeException("A book with this ISBN already exists.", e);
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to update book.", e);
+        }
+    }
+
+    public boolean deleteBook(int id)
+    {
+        if (id <= 0)
+        {
+            return false;
+        }
+
+        String sql = "DELETE FROM books WHERE id=?";
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, id);
+
+            return statement.executeUpdate() > 0;
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to delete book.", e);
+        }
+    }
+
+    private Book mapBook(ResultSet rs) throws SQLException
+    {
+        return new Book(
+                rs.getInt("id"),
+                rs.getString("title"),
+                rs.getString("author"),
+                rs.getString("isbn"),
+                rs.getString("category"),
+                rs.getString("publication_date"),
+                rs.getInt("quantity")
+        );
+    }
+}
