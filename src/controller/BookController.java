@@ -36,6 +36,10 @@ public class BookController
         view.addEditBookListener((ActionEvent e) -> editBook());
         view.addDeleteBookListener((ActionEvent e) -> deleteBook());
         view.addRefreshListener((ActionEvent e) -> loadBooks());
+
+        view.addSearchListener((ActionEvent e) -> searchBooks());
+        view.addClearListener((ActionEvent e) -> clearSearch());
+
         view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
         view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
     }
@@ -45,21 +49,48 @@ public class BookController
         applyFiltersAndLoad();
     }
 
+    private void searchBooks()
+    {
+        applyFiltersAndLoad();
+    }
+
+    private void clearSearch()
+    {
+        view.clearSearchField();
+        applyFiltersAndLoad();
+    }
+
     private void applyFiltersAndLoad()
     {
+        String keyword = view.getSearchText();
         String filterType = view.getSelectedFilter();
         String sortBy = view.getSelectedSort();
 
         try
         {
-            displayBooks(bookDAO.getFilteredAndSortedBooks(
-                    filterType,
-                    sortBy
-            ));
+            List<Book> books;
+
+            if (keyword == null || keyword.trim().isEmpty())
+            {
+                books = bookDAO.getFilteredAndSortedBooks(
+                        filterType,
+                        sortBy
+                );
+            }
+            else
+            {
+                books = bookDAO.searchBooks(
+                        keyword,
+                        filterType,
+                        sortBy
+                );
+            }
+
+            displayBooks(books);
         }
         catch (RuntimeException e)
         {
-            showMessage("Unable to load books.");
+            showMessage("Unable to load books. Please check your database connection.");
         }
     }
 
@@ -78,7 +109,8 @@ public class BookController
                 book.getAuthor(),
                 book.getIsbn(),
                 book.getCategory(),
-                book.getQuantity()
+                book.getQuantity(),
+                ""
             });
         }
     }
