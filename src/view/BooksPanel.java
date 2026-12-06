@@ -6,15 +6,22 @@ import javax.swing.JTable;
 
 public class BooksPanel extends javax.swing.JPanel
 {
+    private final BookController controller;
+
     public BooksPanel()
     {
         initComponents();
-        new BookController(this);
+        controller = new BookController(this);
     }
 
     public JTable getBooksTable()
     {
         return bookstable;
+    }
+
+    public String getSearchText()
+    {
+        return bookssearchfield.getText().trim();
     }
 
     public String getSelectedFilter()
@@ -25,6 +32,22 @@ public class BooksPanel extends javax.swing.JPanel
     public String getSelectedSort()
     {
         return (String) bookssortcombobox.getSelectedItem();
+    }
+
+    public void clearSearchField()
+    {
+        bookssearchfield.setText("");
+    }
+
+    public void addSearchListener(ActionListener listener)
+    {
+        bookssearchbutton.addActionListener(listener);
+        bookssearchfield.addActionListener(listener);
+    }
+
+    public void addClearListener(ActionListener listener)
+    {
+        booksclearbutton.addActionListener(listener);
     }
 
     public void addAddBookListener(ActionListener listener)
@@ -45,6 +68,11 @@ public class BooksPanel extends javax.swing.JPanel
     public void addRefreshListener(ActionListener listener)
     {
         booksrefreshbutton.addActionListener(listener);
+    }
+
+    public void addReportLostListener(ActionListener listener)
+    {
+        booksreportlostbutton.addActionListener(listener);
     }
 
     public void addFilterChangeListener(ActionListener listener)
