@@ -22,7 +22,7 @@ public class LoginFrame extends javax.swing.JFrame
     {
         return new String(passwordfieldbox.getPassword());
     }
-
+ 
     public void clearFields()
     {
         usernamefieldbox.setText("");

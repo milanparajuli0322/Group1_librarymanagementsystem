@@ -7,7 +7,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +15,80 @@ public class BookDAO
     public List<Book> getAllBooks()
     {
         return getFilteredAndSortedBooks("Filter", "Sort");
+    }
+
+    public List<Book> searchBooks(String keyword, String filterType, String sortBy)
+    {
+        List<Book> books = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT * FROM books WHERE "
+                + "(title LIKE ? OR author LIKE ? OR isbn LIKE ? OR category LIKE ?)"
+        );
+
+        if ("Category".equals(filterType))
+        {
+            sql = new StringBuilder(
+                    "SELECT * FROM books WHERE category LIKE ?"
+            );
+        }
+        else if ("Author".equals(filterType))
+        {
+            sql = new StringBuilder(
+                    "SELECT * FROM books WHERE author LIKE ?"
+            );
+        }
+
+        if ("Title A-Z".equals(sortBy))
+        {
+            sql.append(" ORDER BY title ASC");
+        }
+        else if ("Title Z-A".equals(sortBy))
+        {
+            sql.append(" ORDER BY title DESC");
+        }
+        else if ("Date Newest".equals(sortBy))
+        {
+            sql.append(" ORDER BY publication_date DESC");
+        }
+        else if ("Date Oldest".equals(sortBy))
+        {
+            sql.append(" ORDER BY publication_date ASC");
+        }
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString()))
+        {
+            String searchValue = "%" + keyword.trim() + "%";
+
+            if ("Category".equals(filterType) || "Author".equals(filterType))
+            {
+                statement.setString(1, searchValue);
+            }
+            else
+            {
+                for (int i = 1; i <= 4; i++)
+                {
+                    statement.setString(i, searchValue);
+                }
+            }
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                while (rs.next())
+                {
+                    books.add(mapBook(rs));
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to search books.", e);
+        }
+
+        return books;
     }
 
     public List<Book> getFilteredAndSortedBooks(
@@ -70,6 +143,7 @@ public class BookDAO
         }
 
         String sql = "SELECT * FROM books WHERE id=?";
+
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -155,10 +229,6 @@ public class BookDAO
 
             return statement.executeUpdate() > 0;
         }
-        catch (SQLIntegrityConstraintViolationException e)
-        {
-            throw new RuntimeException("A book with this ISBN already exists.", e);
-        }
         catch (SQLException e)
         {
             throw new RuntimeException("Failed to add book.", e);
@@ -195,10 +265,6 @@ public class BookDAO
 
             return statement.executeUpdate() > 0;
         }
-        catch (SQLIntegrityConstraintViolationException e)
-        {
-            throw new RuntimeException("A book with this ISBN already exists.", e);
-        }
         catch (SQLException e)
         {
             throw new RuntimeException("Failed to update book.", e);
@@ -213,6 +279,7 @@ public class BookDAO
         }
 
         String sql = "DELETE FROM books WHERE id=?";
+
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
