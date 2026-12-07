@@ -6,6 +6,8 @@ import view.BooksPanel;
 
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -42,6 +44,25 @@ public class BookController
 
         view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
         view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
+
+        view.getBooksTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    JTable table = view.getBooksTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showBookDetails();
+                    }
+                }
+            }
+        });
     }
 
     private void loadBooks()
@@ -88,6 +109,11 @@ public class BookController
             }
 
             displayBooks(books);
+
+            if (keyword != null && !keyword.trim().isEmpty() && books.isEmpty())
+            {
+                showMessage("No results found.");
+            }
         }
         catch (RuntimeException e)
         {
@@ -117,6 +143,73 @@ public class BookController
                 book.getQuantity(),
                 status
             });
+        }
+    }
+
+    private void showBookDetails()
+    {
+        JTable table = view.getBooksTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            return;
+        }
+
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+        int bookId = Integer.parseInt(
+                table.getModel().getValueAt(modelRow, 0).toString()
+        );
+
+        try
+        {
+            Book book = bookDAO.getBookById(bookId);
+
+            if (book == null)
+            {
+                showMessage("Book not found.");
+                loadBooks();
+                return;
+            }
+
+            JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+            panel.add(new JLabel("Book ID:"));
+            panel.add(new JLabel(String.valueOf(book.getId())));
+
+            panel.add(new JLabel("Title:"));
+            panel.add(new JLabel(book.getTitle()));
+
+            panel.add(new JLabel("Author:"));
+            panel.add(new JLabel(book.getAuthor()));
+
+            panel.add(new JLabel("ISBN:"));
+            panel.add(new JLabel(book.getIsbn()));
+
+            panel.add(new JLabel("Category:"));
+            panel.add(new JLabel(book.getCategory()));
+
+            panel.add(new JLabel("Publication Date:"));
+            panel.add(new JLabel(book.getPublicationDate()));
+
+            panel.add(new JLabel("Quantity:"));
+            panel.add(new JLabel(String.valueOf(book.getQuantity())));
+
+            panel.add(new JLabel("Status:"));
+            panel.add(new JLabel(
+                    book.getQuantity() > 0 ? "Available" : "Unavailable"
+            ));
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    panel,
+                    "Book Details",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showMessage("Unable to retrieve book details. Please check your database connection.");
         }
     }
 
