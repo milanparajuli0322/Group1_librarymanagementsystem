@@ -103,6 +103,10 @@ public class BookController
 
         for (Book book : books)
         {
+            String status = book.getQuantity() > 0
+                    ? "Available"
+                    : "Unavailable";
+
             tableModel.addRow(new Object[]{
                 book.getId(),
                 book.getTitle(),
@@ -110,7 +114,7 @@ public class BookController
                 book.getIsbn(),
                 book.getCategory(),
                 book.getQuantity(),
-                ""
+                status
             });
         }
     }
