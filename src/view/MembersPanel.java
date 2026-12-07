@@ -1,10 +1,44 @@
 package view;
 
-public class MembersPanel extends javax.swing.JPanel 
+import java.awt.event.ActionListener;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
+public class MembersPanel extends javax.swing.JPanel
 {
-    public MembersPanel() 
+    public MembersPanel()
     {
         initComponents();
+    }
+
+    public JTable getMembersTable()
+    {
+        return memberstable;
+    }
+
+    public void setMembersTableModel(DefaultTableModel model)
+    {
+        memberstable.setModel(model);
+    }
+
+    public void addMemberListener(ActionListener listener)
+    {
+        membersaddbutton.addActionListener(listener);
+    }
+
+    public void editMemberListener(ActionListener listener)
+    {
+        memberseditbutton.addActionListener(listener);
+    }
+
+    public void deleteMemberListener(ActionListener listener)
+    {
+        membersdeletebutton.addActionListener(listener);
+    }
+
+    public void refreshMemberListener(ActionListener listener)
+    {
+        membersrefreshbutton.addActionListener(listener);
     }
 
     @SuppressWarnings("unchecked")

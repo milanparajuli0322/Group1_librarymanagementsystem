@@ -3,6 +3,7 @@ package controller;
 import view.MainWindow;
 import view.AccountsPanel;
 import view.MembershipPanel;
+import view.MembersPanel;
 import javax.swing.JPanel;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
@@ -14,6 +15,7 @@ public class MainWindowController
     private final UserController userController;
     private final AccountController accountController;
     private final MembershipController membershipController;
+    private final MembersController membersController;
 
     public MainWindowController(MainWindow view)
     {
@@ -32,6 +34,11 @@ public class MainWindowController
 
         membershipController = new MembershipController(membershipPanel);
 
+        MembersPanel membersPanel = new MembersPanel();
+        view.getContentPanel().add(membersPanel, "MEMBERS");
+
+        membersController = new MembersController(membersPanel);
+
         initializeListeners();
     }
 
@@ -43,7 +50,6 @@ public class MainWindowController
 
         contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
         contentPanel.add(new view.BooksPanel(), "BOOKS");
-        contentPanel.add(new view.MembersPanel(), "MEMBERS");
         contentPanel.add(createPlaceholder("Borrowing"), "BORROWING");
         contentPanel.add(createPlaceholder("Overdue"), "OVERDUE");
         contentPanel.add(createPlaceholder("Reservations"), "RESERVATIONS");
