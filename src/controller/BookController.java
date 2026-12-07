@@ -57,6 +57,7 @@ public class BookController
     private void clearSearch()
     {
         view.clearSearchField();
+        view.resetFilters();
         applyFiltersAndLoad();
     }
 
