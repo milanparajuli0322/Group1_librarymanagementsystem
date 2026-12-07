@@ -51,35 +51,99 @@ public class MemberDAO
 
     public List<Member> getAllMembers()
     {
-        List<Member> members = new ArrayList<>();
+        return find(null, "Filter", "Sort");
+    }
 
-        String sql = "SELECT m.id, m.member_id, m.name, m.email, "
+    public List<Member> find(String keyword, String filterType, String sortBy)
+    {
+        List<Member> members = new ArrayList<>();
+        List<Object> params = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT m.id, m.member_id, m.name, m.email, "
                 + "m.phone, m.address, m.membership_id, "
                 + "mt.name AS membership_type, m.status "
                 + "FROM members m "
                 + "INNER JOIN membership_types mt "
                 + "ON m.membership_id = mt.id "
-                + "ORDER BY m.id ASC";
+                + "WHERE 1=1 ");
+
+        if (keyword != null && !keyword.trim().isEmpty())
+        {
+            String q = "%" + keyword.trim() + "%";
+
+            if ("Membership Type".equals(filterType))
+            {
+                sql.append("AND mt.name LIKE ? ");
+                params.add(q);
+            }
+            else if ("Account Status".equals(filterType))
+            {
+                sql.append("AND m.status LIKE ? ");
+                params.add(q);
+            }
+            else
+            {
+                sql.append("AND (m.name LIKE ? "
+                        + "OR m.email LIKE ? "
+                        + "OR m.member_id LIKE ? "
+                        + "OR m.phone LIKE ?) ");
+                params.add(q);
+                params.add(q);
+                params.add(q);
+                params.add(q);
+            }
+        }
+
+        String trimmedSort = sortBy == null ? "" : sortBy.trim();
+
+        if ("Name A-Z".equals(trimmedSort))
+        {
+            sql.append("ORDER BY m.name ASC, m.id ASC");
+        }
+        else if ("Name Z-A".equals(trimmedSort))
+        {
+            sql.append("ORDER BY m.name DESC, m.id ASC");
+        }
+        else if ("Date Newest".equals(trimmedSort))
+        {
+            sql.append("ORDER BY m.created_at DESC, m.id ASC");
+        }
+        else if ("Date Oldest".equals(trimmedSort))
+        {
+            sql.append("ORDER BY m.created_at ASC, m.id ASC");
+        }
+        else
+        {
+            sql.append("ORDER BY m.id ASC");
+        }
 
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery())
+             PreparedStatement statement = connection.prepareStatement(sql.toString()))
         {
-            while (rs.next())
+            for (int i = 0; i < params.size(); i++)
             {
-                members.add(new Member(
-                        rs.getInt("id"),
-                        rs.getString("member_id"),
-                        rs.getString("name"),
-                        rs.getString("email"),
-                        rs.getString("phone"),
-                        rs.getString("address"),
-                        rs.getInt("membership_id"),
-                        rs.getString("membership_type"),
-                        rs.getString("status")
-                ));
+                statement.setObject(i + 1, params.get(i));
+            }
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                while (rs.next())
+                {
+                    members.add(new Member(
+                            rs.getInt("id"),
+                            rs.getString("member_id"),
+                            rs.getString("name"),
+                            rs.getString("email"),
+                            rs.getString("phone"),
+                            rs.getString("address"),
+                            rs.getInt("membership_id"),
+                            rs.getString("membership_type"),
+                            rs.getString("status")
+                    ));
+                }
             }
         }
         catch (SQLException e)

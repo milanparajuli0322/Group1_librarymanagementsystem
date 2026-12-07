@@ -42,6 +42,15 @@ public class MembersController
         view.deleteMemberListener(e -> deleteMember());
         view.refreshMemberListener(e -> loadMembers());
 
+        view.addFilterChangeListener(e -> loadMembers());
+        view.addSortChangeListener(e -> loadMembers());
+        view.addSearchListener(e -> loadMembers());
+
+        view.addClearListener(e -> {
+            view.clearFilters();
+            loadMembers();
+        });
+
         view.getMembersTable().addMouseListener(new MouseAdapter()
         {
             @Override
@@ -99,7 +108,13 @@ public class MembersController
     {
         try
         {
-            List<Member> members = memberDAO.getAllMembers();
+            String keyword = view.getSearchText();
+            String filterType = view.getSelectedFilter();
+            String sortBy = view.getSelectedSort();
+
+            List<Member> members = memberDAO.find(
+                    keyword, filterType, sortBy
+            );
 
             DefaultTableModel model = new DefaultTableModel(
                     new Object[]{
