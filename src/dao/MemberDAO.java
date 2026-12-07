@@ -26,6 +26,7 @@ public class MemberDAO
                 + "name VARCHAR(100) NOT NULL, "
                 + "email VARCHAR(150) NOT NULL UNIQUE, "
                 + "phone VARCHAR(20) NOT NULL, "
+                + "address VARCHAR(255) NOT NULL DEFAULT '', "
                 + "membership_id INT NOT NULL, "
                 + "status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', "
                 + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
@@ -53,8 +54,8 @@ public class MemberDAO
         List<Member> members = new ArrayList<>();
 
         String sql = "SELECT m.id, m.member_id, m.name, m.email, "
-                + "m.phone, m.membership_id, mt.name AS membership_type, "
-                + "m.status "
+                + "m.phone, m.address, m.membership_id, "
+                + "mt.name AS membership_type, m.status "
                 + "FROM members m "
                 + "INNER JOIN membership_types mt "
                 + "ON m.membership_id = mt.id "
@@ -74,6 +75,7 @@ public class MemberDAO
                         rs.getString("name"),
                         rs.getString("email"),
                         rs.getString("phone"),
+                        rs.getString("address"),
                         rs.getInt("membership_id"),
                         rs.getString("membership_type"),
                         rs.getString("status")
@@ -89,17 +91,17 @@ public class MemberDAO
     }
 
     public boolean addMember(String name, String email,
-            String phone, int membershipId)
+            String phone, String address, int membershipId)
     {
-        if (!isValid(name, email, phone, membershipId)
+        if (!isValid(name, email, phone, address, membershipId)
                 || isEmailExists(email, 0))
         {
             return false;
         }
 
         String insertSQL = "INSERT INTO members "
-                + "(name, email, phone, membership_id) "
-                + "VALUES (?, ?, ?, ?)";
+                + "(name, email, phone, address, membership_id) "
+                + "VALUES (?, ?, ?, ?, ?)";
 
         String updateSQL = "UPDATE members SET member_id=? WHERE id=?";
 
@@ -117,7 +119,8 @@ public class MemberDAO
                 insertStatement.setString(1, name.trim());
                 insertStatement.setString(2, email.trim());
                 insertStatement.setString(3, phone.trim());
-                insertStatement.setInt(4, membershipId);
+                insertStatement.setString(4, address.trim());
+                insertStatement.setInt(5, membershipId);
 
                 insertStatement.executeUpdate();
 
@@ -156,16 +159,16 @@ public class MemberDAO
     }
 
     public boolean updateMember(int id, String name, String email,
-            String phone, int membershipId)
+            String phone, String address, int membershipId)
     {
-        if (id <= 0 || !isValid(name, email, phone, membershipId)
+        if (id <= 0 || !isValid(name, email, phone, address, membershipId)
                 || isEmailExists(email, id))
         {
             return false;
         }
 
         String sql = "UPDATE members SET name=?, email=?, "
-                + "phone=?, membership_id=? WHERE id=?";
+                + "phone=?, address=?, membership_id=? WHERE id=?";
 
         Mysqlconnection mysql = new Mysqlconnection();
 
@@ -175,8 +178,9 @@ public class MemberDAO
             statement.setString(1, name.trim());
             statement.setString(2, email.trim());
             statement.setString(3, phone.trim());
-            statement.setInt(4, membershipId);
-            statement.setInt(5, id);
+            statement.setString(4, address.trim());
+            statement.setInt(5, membershipId);
+            statement.setInt(6, id);
 
             return statement.executeUpdate() > 0;
         }
@@ -235,7 +239,7 @@ public class MemberDAO
     }
 
     private boolean isValid(String name, String email,
-            String phone, int membershipId)
+            String phone, String address, int membershipId)
     {
         return name != null
                 && !name.trim().isEmpty()
@@ -246,6 +250,9 @@ public class MemberDAO
                 && email.trim().length() <= 150
                 && phone != null
                 && phone.trim().matches("[0-9+() -]{7,20}")
+                && address != null
+                && !address.trim().isEmpty()
+                && address.trim().length() <= 255
                 && membershipId > 0;
     }
 }

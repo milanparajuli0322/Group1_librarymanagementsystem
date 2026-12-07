@@ -50,7 +50,7 @@ public class MembersController
             DefaultTableModel model = new DefaultTableModel(
                     new Object[]{
                         "ID", "Member ID", "Name", "Email",
-                        "Phone", "Type", "Status"
+                        "Phone", "Address", "Type", "Status"
                     }, 0)
             {
                 @Override
@@ -68,6 +68,7 @@ public class MembersController
                     member.getName(),
                     member.getEmail(),
                     member.getPhone(),
+                    member.getAddress(),
                     member.getMembershipType(),
                     member.getStatus()
                 });
@@ -92,6 +93,8 @@ public class MembersController
         JTextField nameField = new JTextField();
         JTextField emailField = new JTextField();
         JTextField phoneField = new JTextField();
+        JTextField addressField = new JTextField();
+
         JComboBox<Membership> membershipBox = createMembershipComboBox();
 
         if (membershipBox.getItemCount() == 0)
@@ -106,7 +109,8 @@ public class MembersController
         }
 
         JPanel panel = createMemberForm(
-                nameField, emailField, phoneField, membershipBox
+                nameField, emailField, phoneField,
+                addressField, membershipBox
         );
 
         int result = JOptionPane.showConfirmDialog(
@@ -136,6 +140,7 @@ public class MembersController
                     nameField.getText(),
                     emailField.getText(),
                     phoneField.getText(),
+                    addressField.getText(),
                     membership.getId()
             );
 
@@ -199,6 +204,10 @@ public class MembersController
                 table.getValueAt(selectedRow, 4).toString()
         );
 
+        JTextField addressField = new JTextField(
+                table.getValueAt(selectedRow, 5).toString()
+        );
+
         JComboBox<Membership> membershipBox = createMembershipComboBox();
 
         if (membershipBox.getItemCount() == 0)
@@ -212,11 +221,12 @@ public class MembersController
 
         selectMembership(
                 membershipBox,
-                table.getValueAt(selectedRow, 5).toString()
+                table.getValueAt(selectedRow, 6).toString()
         );
 
         JPanel panel = createMemberForm(
-                nameField, emailField, phoneField, membershipBox
+                nameField, emailField, phoneField,
+                addressField, membershipBox
         );
 
         int result = JOptionPane.showConfirmDialog(
@@ -247,6 +257,7 @@ public class MembersController
                     nameField.getText(),
                     emailField.getText(),
                     phoneField.getText(),
+                    addressField.getText(),
                     membership.getId()
             );
 
@@ -387,6 +398,7 @@ public class MembersController
             JTextField nameField,
             JTextField emailField,
             JTextField phoneField,
+            JTextField addressField,
             JComboBox<Membership> membershipBox)
     {
         JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
@@ -399,6 +411,9 @@ public class MembersController
 
         panel.add(new JLabel("Phone:"));
         panel.add(phoneField);
+
+        panel.add(new JLabel("Address:"));
+        panel.add(addressField);
 
         panel.add(new JLabel("Membership Type:"));
         panel.add(membershipBox);

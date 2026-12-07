@@ -7,18 +7,21 @@ public class Member
     private String name;
     private String email;
     private String phone;
+    private String address;
     private int membershipId;
     private String membershipType;
     private String status;
 
     public Member(int id, String memberId, String name, String email,
-            String phone, int membershipId, String membershipType, String status)
+            String phone, String address, int membershipId,
+            String membershipType, String status)
     {
         this.id = id;
         this.memberId = memberId;
         this.name = name;
         this.email = email;
         this.phone = phone;
+        this.address = address;
         this.membershipId = membershipId;
         this.membershipType = membershipType;
         this.status = status;
@@ -47,6 +50,11 @@ public class Member
     public String getPhone()
     {
         return phone;
+    }
+
+    public String getAddress()
+    {
+        return address;
     }
 
     public int getMembershipId()

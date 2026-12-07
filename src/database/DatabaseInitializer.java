@@ -20,17 +20,18 @@ public class DatabaseInitializer
         try
         {
             try (Connection connection = mysql.openConnection("db.url");
-                Statement statement = connection.createStatement())
-                {
-                    statement.executeUpdate("CREATE DATABASE IF NOT EXISTS librarymanagementsystem");
-                }
+                 Statement statement = connection.createStatement())
+            {
+                statement.executeUpdate(
+                    "CREATE DATABASE IF NOT EXISTS librarymanagementsystem"
+                );
+            }
 
             try (Connection connection = mysql.openConnection("db.database"))
             {
                 try (Statement statement = connection.createStatement())
                 {
-                    statement.executeUpdate
-                    (
+                    statement.executeUpdate(
                         "CREATE TABLE IF NOT EXISTS books ("
                         + "id INT PRIMARY KEY AUTO_INCREMENT, "
                         + "title VARCHAR(255) NOT NULL, "
@@ -40,11 +41,37 @@ public class DatabaseInitializer
                         + "publication_date DATE, "
                         + "quantity INT NOT NULL, "
                         + "status VARCHAR(50) DEFAULT 'Available'"
-                        + ")"
+                        + ") ENGINE=InnoDB"
                     );
 
-                    statement.executeUpdate
-                    (
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS membership_types ("
+                        + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                        + "name VARCHAR(100) NOT NULL UNIQUE, "
+                        + "borrow_limit INT NOT NULL, "
+                        + "loan_days INT NOT NULL"
+                        + ") ENGINE=InnoDB"
+                    );
+
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS members ("
+                        + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                        + "member_id VARCHAR(30) UNIQUE, "
+                        + "name VARCHAR(100) NOT NULL, "
+                        + "email VARCHAR(150) NOT NULL UNIQUE, "
+                        + "phone VARCHAR(20) NOT NULL, "
+                        + "address VARCHAR(255) NOT NULL DEFAULT '', "
+                        + "membership_id INT NOT NULL, "
+                        + "status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', "
+                        + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                        + "CONSTRAINT fk_member_membership "
+                        + "FOREIGN KEY (membership_id) "
+                        + "REFERENCES membership_types(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT"
+                        + ") ENGINE=InnoDB"
+                    );
+
+                    statement.executeUpdate(
                         "CREATE TABLE IF NOT EXISTS book_reports ("
                         + "id INT PRIMARY KEY AUTO_INCREMENT, "
                         + "book_id INT NOT NULL, "
@@ -53,11 +80,10 @@ public class DatabaseInitializer
                         + "report_date DATE NOT NULL, "
                         + "description VARCHAR(255), "
                         + "FOREIGN KEY (book_id) REFERENCES books(id)"
-                        + ")"
+                        + ") ENGINE=InnoDB"
                     );
 
-                    statement.executeUpdate
-                    (
+                    statement.executeUpdate(
                         "CREATE TABLE IF NOT EXISTS users ("
                         + "id INT PRIMARY KEY AUTO_INCREMENT, "
                         + "username VARCHAR(100) UNIQUE NOT NULL, "
@@ -65,11 +91,10 @@ public class DatabaseInitializer
                         + "password VARCHAR(255) NOT NULL, "
                         + "role VARCHAR(30) NOT NULL DEFAULT 'LIBRARIAN', "
                         + "status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'"
-                        + ")"
+                        + ") ENGINE=InnoDB"
                     );
 
-                    statement.executeUpdate
-                    (
+                    statement.executeUpdate(
                         "CREATE TABLE IF NOT EXISTS activity_logs ("
                         + "id INT PRIMARY KEY AUTO_INCREMENT, "
                         + "user_id INT NULL, "
@@ -77,38 +102,44 @@ public class DatabaseInitializer
                         + "action VARCHAR(100) NOT NULL, "
                         + "details TEXT, "
                         + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
-                        + ")"
+                        + ") ENGINE=InnoDB"
                     );
                 }
 
-                addColumnIfMissing
-                (
+                addColumnIfMissing(
                     connection,
+                    "users",
                     "role",
                     "ALTER TABLE users ADD COLUMN role "
                     + "VARCHAR(30) NOT NULL DEFAULT 'LIBRARIAN'"
                 );
 
-                addColumnIfMissing
-                (
+                addColumnIfMissing(
                     connection,
+                    "users",
                     "status",
                     "ALTER TABLE users ADD COLUMN status "
                     + "VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'"
                 );
 
+                addColumnIfMissing(
+                    connection,
+                    "members",
+                    "address",
+                    "ALTER TABLE members ADD COLUMN address "
+                    + "VARCHAR(255) NOT NULL DEFAULT ''"
+                );
+
                 try (Statement statement = connection.createStatement())
                 {
-                    statement.executeUpdate
-                    (
-                        "ALTER TABLE users "
-                        + "MODIFY password VARCHAR(255) NOT NULL"
+                    statement.executeUpdate(
+                        "ALTER TABLE users MODIFY password VARCHAR(255) NOT NULL"
                     );
                 }
 
                 Properties props = new Properties();
 
-                try (FileInputStream input =new FileInputStream("db.properties"))
+                try (FileInputStream input = new FileInputStream("db.properties"))
                 {
                     props.load(input);
                 }
@@ -117,9 +148,15 @@ public class DatabaseInitializer
                 String adminEmail = props.getProperty("admin.email");
                 String adminPassword = props.getProperty("admin.password");
 
-                if (adminUsername == null || adminEmail == null|| adminPassword == null|| adminUsername.trim().isEmpty()|| adminEmail.trim().isEmpty()|| adminPassword.trim().isEmpty())
+                if (adminUsername == null || adminEmail == null
+                    || adminPassword == null
+                    || adminUsername.trim().isEmpty()
+                    || adminEmail.trim().isEmpty()
+                    || adminPassword.trim().isEmpty())
                 {
-                    throw new IllegalStateException("Admin configuration is missing in db.properties");
+                    throw new IllegalStateException(
+                        "Admin configuration is missing in db.properties"
+                    );
                 }
 
                 adminUsername = adminUsername.trim();
@@ -127,7 +164,8 @@ public class DatabaseInitializer
 
                 boolean adminExists;
 
-                try (PreparedStatement check = connection.prepareStatement("SELECT id FROM users WHERE username = ?"))
+                try (PreparedStatement check = connection.prepareStatement(
+                    "SELECT id FROM users WHERE username = ?"))
                 {
                     check.setString(1, adminUsername);
 
@@ -140,23 +178,25 @@ public class DatabaseInitializer
                 if (!adminExists)
                 {
                     String sql = "INSERT INTO users "
-                            + "(username, email, password, role, status) "
-                            + "VALUES (?, ?, ?, 'ADMIN', 'ACTIVE')";
+                        + "(username, email, password, role, status) "
+                        + "VALUES (?, ?, ?, 'ADMIN', 'ACTIVE')";
 
                     try (PreparedStatement insert = connection.prepareStatement(sql))
                     {
                         insert.setString(1, adminUsername);
                         insert.setString(2, adminEmail);
-                        insert.setString(3,PasswordUtil.hashPassword(adminPassword));
+                        insert.setString(
+                            3,
+                            PasswordUtil.hashPassword(adminPassword)
+                        );
 
                         insert.executeUpdate();
                     }
                 }
                 else
                 {
-                    try (PreparedStatement update =connection.prepareStatement(
-                        "UPDATE users SET role = 'ADMIN' "
-                        + "WHERE username = ?"))
+                    try (PreparedStatement update = connection.prepareStatement(
+                        "UPDATE users SET role = 'ADMIN' WHERE username = ?"))
                     {
                         update.setString(1, adminUsername);
                         update.executeUpdate();
@@ -172,23 +212,23 @@ public class DatabaseInitializer
         }
     }
 
-    private static void addColumnIfMissing
-    (
+    private static void addColumnIfMissing(
         Connection connection,
+        String tableName,
         String columnName,
         String sql
-    ) 
-    throws SQLException
+    ) throws SQLException
     {
         String checkSql =
             "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
             + "WHERE TABLE_SCHEMA = DATABASE() "
-            + "AND TABLE_NAME = 'users' "
+            + "AND TABLE_NAME = ? "
             + "AND COLUMN_NAME = ?";
 
         try (PreparedStatement check = connection.prepareStatement(checkSql))
         {
-            check.setString(1, columnName);
+            check.setString(1, tableName);
+            check.setString(2, columnName);
 
             try (ResultSet result = check.executeQuery())
             {
