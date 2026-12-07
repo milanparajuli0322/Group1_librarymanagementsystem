@@ -8,6 +8,8 @@ import model.UserSession;
 import view.MembersPanel;
 
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -39,13 +41,80 @@ public class MembersController
         view.editMemberListener(e -> editMember());
         view.deleteMemberListener(e -> deleteMember());
         view.refreshMemberListener(e -> loadMembers());
+
+        view.addFilterChangeListener(e -> loadMembers());
+        view.addSortChangeListener(e -> loadMembers());
+        view.addSearchListener(e -> loadMembers());
+
+        view.addClearListener(e -> {
+            view.clearFilters();
+            loadMembers();
+        });
+
+        view.getMembersTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    int row = view.getMembersTable().rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        view.getMembersTable().setRowSelectionInterval(row, row);
+                        showMemberProfile(row);
+                    }
+                }
+            }
+        });
+    }
+
+    private void showMemberProfile(int selectedRow)
+    {
+        if (!UserSession.isLoggedIn())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please log in to access member profiles.",
+                    "Access Denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        JTable table = view.getMembersTable();
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 8));
+
+        panel.add(new JLabel("Member ID: " + table.getValueAt(row, 1)));
+        panel.add(new JLabel("Full Name: " + table.getValueAt(row, 2)));
+        panel.add(new JLabel("Email: " + table.getValueAt(row, 3)));
+        panel.add(new JLabel("Phone: " + table.getValueAt(row, 4)));
+        panel.add(new JLabel("Address: " + table.getValueAt(row, 5)));
+        panel.add(new JLabel("Membership Type: " + table.getValueAt(row, 6)));
+        panel.add(new JLabel("Account Status: " + table.getValueAt(row, 7)));
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Member Profile",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     private void loadMembers()
     {
         try
         {
-            List<Member> members = memberDAO.getAllMembers();
+            String keyword = view.getSearchText();
+            String filterType = view.getSelectedFilter();
+            String sortBy = view.getSelectedSort();
+
+            List<Member> members = memberDAO.find(
+                    keyword, filterType, sortBy
+            );
 
             DefaultTableModel model = new DefaultTableModel(
                     new Object[]{
@@ -188,24 +257,26 @@ public class MembersController
             return;
         }
 
+        int row = table.convertRowIndexToModel(selectedRow);
+
         int memberId = Integer.parseInt(
-                table.getValueAt(selectedRow, 0).toString()
+                table.getValueAt(row, 0).toString()
         );
 
         JTextField nameField = new JTextField(
-                table.getValueAt(selectedRow, 2).toString()
+                table.getValueAt(row, 2).toString()
         );
 
         JTextField emailField = new JTextField(
-                table.getValueAt(selectedRow, 3).toString()
+                table.getValueAt(row, 3).toString()
         );
 
         JTextField phoneField = new JTextField(
-                table.getValueAt(selectedRow, 4).toString()
+                table.getValueAt(row, 4).toString()
         );
 
         JTextField addressField = new JTextField(
-                table.getValueAt(selectedRow, 5).toString()
+                table.getValueAt(row, 5).toString()
         );
 
         JComboBox<Membership> membershipBox = createMembershipComboBox();
@@ -221,7 +292,7 @@ public class MembersController
 
         selectMembership(
                 membershipBox,
-                table.getValueAt(selectedRow, 6).toString()
+                table.getValueAt(row, 6).toString()
         );
 
         JPanel panel = createMemberForm(
@@ -305,11 +376,13 @@ public class MembersController
             return;
         }
 
+        int row = table.convertRowIndexToModel(selectedRow);
+
         int id = Integer.parseInt(
-                table.getValueAt(selectedRow, 0).toString()
+                table.getValueAt(row, 0).toString()
         );
 
-        String name = table.getValueAt(selectedRow, 2).toString();
+        String name = table.getValueAt(row, 2).toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,

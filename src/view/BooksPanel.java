@@ -26,17 +26,25 @@ public class BooksPanel extends javax.swing.JPanel
 
     public String getSelectedFilter()
     {
-        return (String) booksfiltercombobox.getSelectedItem();
+        Object v = booksfiltercombobox.getSelectedItem();
+        return v == null ? "Filter" : v.toString().trim();
     }
 
     public String getSelectedSort()
     {
-        return (String) bookssortcombobox.getSelectedItem();
+        Object v = bookssortcombobox.getSelectedItem();
+        return v == null ? "Sort" : v.toString().trim();
     }
 
     public void clearSearchField()
     {
         bookssearchfield.setText("");
+    }
+
+    public void resetFilters()
+    {
+        booksfiltercombobox.setSelectedIndex(0);
+        bookssortcombobox.setSelectedIndex(0);
     }
 
     public void addSearchListener(ActionListener listener)

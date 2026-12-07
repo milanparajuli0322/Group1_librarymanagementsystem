@@ -41,6 +41,51 @@ public class MembersPanel extends javax.swing.JPanel
         membersrefreshbutton.addActionListener(listener);
     }
 
+    public String getSelectedFilter()
+    {
+        Object v = membersfiltercombobox.getSelectedItem();
+        return v == null ? "Filter" : v.toString().trim();
+    }
+
+    public String getSelectedSort()
+    {
+        Object v = memberssortcombobox.getSelectedItem();
+        return v == null ? "Sort" : v.toString().trim();
+    }
+
+    public String getSearchText()
+    {
+        return memberssearchtextfield.getText().trim();
+    }
+
+    public void clearFilters()
+    {
+        memberssearchtextfield.setText("");
+        membersfiltercombobox.setSelectedIndex(0);
+        memberssortcombobox.setSelectedIndex(0);
+    }
+
+    public void addFilterChangeListener(ActionListener listener)
+    {
+        membersfiltercombobox.addActionListener(listener);
+    }
+
+    public void addSortChangeListener(ActionListener listener)
+    {
+        memberssortcombobox.addActionListener(listener);
+    }
+
+    public void addSearchListener(ActionListener listener)
+    {
+        memberssearchbutton.addActionListener(listener);
+        memberssearchtextfield.addActionListener(listener);
+    }
+
+    public void addClearListener(ActionListener listener)
+    {
+        membersclearbutton.addActionListener(listener);
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -60,6 +105,8 @@ public class MembersPanel extends javax.swing.JPanel
         membersdescriptionlabel = new javax.swing.JLabel();
         memberslabel = new javax.swing.JLabel();
         membersbottompanel = new javax.swing.JPanel();
+        membersfiltercombobox = new javax.swing.JComboBox<>();
+        memberssortcombobox = new javax.swing.JComboBox<>();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setPreferredSize(new java.awt.Dimension(780, 680));
@@ -115,7 +162,7 @@ public class MembersPanel extends javax.swing.JPanel
         membersrefreshbutton.setText("Refresh");
         membersrefreshbutton.setFocusPainted(false);
         add(membersrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
-        add(memberssearchtextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 150, 550, 30));
+        add(memberssearchtextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(255, 150, 320, 30));
 
         memberdirectorylabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         memberdirectorylabel.setText("Member Directory");
@@ -137,6 +184,12 @@ public class MembersPanel extends javax.swing.JPanel
         membersbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         membersbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
         add(membersbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 760, 480));
+
+        membersfiltercombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Filter", "Membership Type", "Account Status" }));
+        add(membersfiltercombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 100, 30));
+
+        memberssortcombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sort", "Name A-Z", "Name Z-A", "Date Newest", "Date Oldest" }));
+        add(memberssortcombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 150, -1, 30));
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -148,10 +201,12 @@ public class MembersPanel extends javax.swing.JPanel
     private javax.swing.JButton membersdeletebutton;
     private javax.swing.JLabel membersdescriptionlabel;
     private javax.swing.JButton memberseditbutton;
+    private javax.swing.JComboBox<String> membersfiltercombobox;
     private javax.swing.JLabel memberslabel;
     private javax.swing.JButton membersrefreshbutton;
     private javax.swing.JButton memberssearchbutton;
     private javax.swing.JTextField memberssearchtextfield;
+    private javax.swing.JComboBox<String> memberssortcombobox;
     private javax.swing.JButton memberssuspendbutton;
     private javax.swing.JTable memberstable;
     private javax.swing.JPanel memberstoppanel;
