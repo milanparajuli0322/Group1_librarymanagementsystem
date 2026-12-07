@@ -1,14 +1,48 @@
 package view;
 
+import java.awt.event.ActionListener;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
 public class MembershipPanel extends javax.swing.JPanel
 {
-    public MembershipPanel() 
+    public MembershipPanel()
     {
         initComponents();
     }
 
+    public JTable getMembershipTable()
+    {
+        return membershiptable;
+    }
+
+    public void setMembershipTableModel(DefaultTableModel model)
+    {
+        membershiptable.setModel(model);
+    }
+
+    public void addMembershipListener(ActionListener listener)
+    {
+        membershipaddbutton.addActionListener(listener);
+    }
+
+    public void editMembershipListener(ActionListener listener)
+    {
+        membershipeditbutton.addActionListener(listener);
+    }
+
+    public void deleteMembershipListener(ActionListener listener)
+    {
+        membershipdeletebutton.addActionListener(listener);
+    }
+
+    public void refreshMembershipListener(ActionListener listener)
+    {
+        membeshiprefreshbutton.addActionListener(listener);
+    }
+
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">                          
     private void initComponents() {
 
         membershiptoppanel = new javax.swing.JPanel();
@@ -30,7 +64,7 @@ public class MembershipPanel extends javax.swing.JPanel
         membershiptoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         membershiptoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        membershiplabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        membershiplabel.setFont(new java.awt.Font("Liberation Sans", 1, 30));
         membershiplabel.setText("Membership Types");
         membershiptoppanel.add(membershiplabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
@@ -76,15 +110,15 @@ public class MembershipPanel extends javax.swing.JPanel
         membeshiprefreshbutton.setText("Refresh");
         add(membeshiprefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 110, -1, 30));
 
-        membershipplanslabel.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        membershipplanslabel.setFont(new java.awt.Font("Segoe UI", 0, 18));
         membershipplanslabel.setText("Membership Plans");
         add(membershipplanslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, -1, 30));
 
         membershipeditbutton.setText("Edit");
         add(membershipeditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 110, -1, 30));
-    }// </editor-fold>//GEN-END:initComponents
+    }// </editor-fold>                        
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // Variables declaration - do not modify                     
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JButton membershipaddbutton;
     private javax.swing.JPanel membershipbottompanel;
@@ -96,5 +130,5 @@ public class MembershipPanel extends javax.swing.JPanel
     private javax.swing.JTable membershiptable;
     private javax.swing.JPanel membershiptoppanel;
     private javax.swing.JButton membeshiprefreshbutton;
-    // End of variables declaration//GEN-END:variables
+    // End of variables declaration                   
 }
