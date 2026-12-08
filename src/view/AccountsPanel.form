@@ -49,6 +49,12 @@
       <SubComponents>
         <Component class="javax.swing.JButton" name="accountslogoutbutton">
           <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="3b" green="29" red="1e" type="rgb"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="ff" red="ff" type="rgb"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Logout"/>
             <Property name="focusPainted" type="boolean" value="false"/>
           </Properties>
@@ -60,6 +66,12 @@
         </Component>
         <Component class="javax.swing.JButton" name="accountschhangepasswordbutton">
           <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="69" green="55" red="47" type="rgb"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="ff" red="ff" type="rgb"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Change Password"/>
             <Property name="focusPainted" type="boolean" value="false"/>
           </Properties>
@@ -71,6 +83,12 @@
         </Component>
         <Component class="javax.swing.JButton" name="accountsmanageaccountsbutton">
           <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="69" green="55" red="47" type="rgb"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="ff" red="ff" type="rgb"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Manage Accounts"/>
             <Property name="focusPainted" type="boolean" value="false"/>
           </Properties>

@@ -112,6 +112,8 @@ public class MembersPanel extends javax.swing.JPanel
         setPreferredSize(new java.awt.Dimension(780, 680));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        memberssearchbutton.setBackground(new java.awt.Color(71, 85, 105));
+        memberssearchbutton.setForeground(new java.awt.Color(255, 255, 255));
         memberssearchbutton.setText("Search");
         memberssearchbutton.setFocusPainted(false);
         add(memberssearchbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
@@ -139,26 +141,38 @@ public class MembersPanel extends javax.swing.JPanel
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 217, 720, 440));
 
+        membersclearbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membersclearbutton.setForeground(new java.awt.Color(255, 255, 255));
         membersclearbutton.setText("Clear");
         membersclearbutton.setFocusPainted(false);
         add(membersclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 150, 90, 30));
 
+        memberssuspendbutton.setBackground(new java.awt.Color(71, 85, 105));
+        memberssuspendbutton.setForeground(new java.awt.Color(255, 255, 255));
         memberssuspendbutton.setText("Suspend/Reactivate");
         memberssuspendbutton.setFocusPainted(false);
         add(memberssuspendbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 110, 170, 30));
 
+        membersdeletebutton.setBackground(new java.awt.Color(71, 85, 105));
+        membersdeletebutton.setForeground(new java.awt.Color(255, 255, 255));
         membersdeletebutton.setText("Delete");
         membersdeletebutton.setFocusPainted(false);
         add(membersdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 110, 90, 30));
 
+        memberseditbutton.setBackground(new java.awt.Color(71, 85, 105));
+        memberseditbutton.setForeground(new java.awt.Color(255, 255, 255));
         memberseditbutton.setText("Edit");
         memberseditbutton.setFocusPainted(false);
         add(memberseditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 110, 90, 30));
 
+        membersaddbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membersaddbutton.setForeground(new java.awt.Color(255, 255, 255));
         membersaddbutton.setText("+Add");
         membersaddbutton.setFocusPainted(false);
         add(membersaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 110, 90, 30));
 
+        membersrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membersrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         membersrefreshbutton.setText("Refresh");
         membersrefreshbutton.setFocusPainted(false);
         add(membersrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));

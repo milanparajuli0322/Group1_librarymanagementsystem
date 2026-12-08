@@ -42,7 +42,7 @@ public class MembershipPanel extends javax.swing.JPanel
     }
 
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">                          
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         membershiptoppanel = new javax.swing.JPanel();
@@ -64,7 +64,7 @@ public class MembershipPanel extends javax.swing.JPanel
         membershiptoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         membershiptoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        membershiplabel.setFont(new java.awt.Font("Liberation Sans", 1, 30));
+        membershiplabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
         membershiplabel.setText("Membership Types");
         membershiptoppanel.add(membershiplabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
@@ -101,24 +101,32 @@ public class MembershipPanel extends javax.swing.JPanel
 
         add(membershipbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 760, 530));
 
+        membershipdeletebutton.setBackground(new java.awt.Color(71, 85, 105));
+        membershipdeletebutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipdeletebutton.setText("Delete");
         add(membershipdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 110, -1, 30));
 
+        membershipaddbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membershipaddbutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipaddbutton.setText("+Add");
         add(membershipaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 110, -1, 30));
 
+        membeshiprefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membeshiprefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         membeshiprefreshbutton.setText("Refresh");
         add(membeshiprefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 110, -1, 30));
 
-        membershipplanslabel.setFont(new java.awt.Font("Segoe UI", 0, 18));
+        membershipplanslabel.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         membershipplanslabel.setText("Membership Plans");
         add(membershipplanslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, -1, 30));
 
+        membershipeditbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membershipeditbutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipeditbutton.setText("Edit");
         add(membershipeditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 110, -1, 30));
-    }// </editor-fold>                        
+    }// </editor-fold>//GEN-END:initComponents
 
-    // Variables declaration - do not modify                     
+    // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JButton membershipaddbutton;
     private javax.swing.JPanel membershipbottompanel;
@@ -130,5 +138,5 @@ public class MembershipPanel extends javax.swing.JPanel
     private javax.swing.JTable membershiptable;
     private javax.swing.JPanel membershiptoppanel;
     private javax.swing.JButton membeshiprefreshbutton;
-    // End of variables declaration                   
+    // End of variables declaration//GEN-END:variables
 }

@@ -131,22 +131,32 @@ public class BooksPanel extends javax.swing.JPanel
 
         add(bookstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
+        booksreportlostbutton.setBackground(new java.awt.Color(71, 85, 105));
+        booksreportlostbutton.setForeground(new java.awt.Color(255, 255, 255));
         booksreportlostbutton.setText("Report Lost/Damaged");
         booksreportlostbutton.setFocusPainted(false);
         add(booksreportlostbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 110, 180, 30));
 
+        booksdeletebutton.setBackground(new java.awt.Color(71, 85, 105));
+        booksdeletebutton.setForeground(new java.awt.Color(255, 255, 255));
         booksdeletebutton.setText("Delete");
         booksdeletebutton.setFocusPainted(false);
         add(booksdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 110, 90, 30));
 
+        bookseditbutton.setBackground(new java.awt.Color(71, 85, 105));
+        bookseditbutton.setForeground(new java.awt.Color(255, 255, 255));
         bookseditbutton.setText("Edit");
         bookseditbutton.setFocusPainted(false);
         add(bookseditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 110, 90, 30));
 
+        booksaddbutton.setBackground(new java.awt.Color(71, 85, 105));
+        booksaddbutton.setForeground(new java.awt.Color(255, 255, 255));
         booksaddbutton.setText("+Add");
         booksaddbutton.setFocusPainted(false);
         add(booksaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 110, 90, 30));
 
+        bookssearchbutton.setBackground(new java.awt.Color(71, 85, 105));
+        bookssearchbutton.setForeground(new java.awt.Color(255, 255, 255));
         bookssearchbutton.setText("Search");
         bookssearchbutton.setFocusPainted(false);
         add(bookssearchbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
@@ -183,10 +193,14 @@ public class BooksPanel extends javax.swing.JPanel
 
         add(booksbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 760, 480));
 
+        booksclearbutton.setBackground(new java.awt.Color(71, 85, 105));
+        booksclearbutton.setForeground(new java.awt.Color(255, 255, 255));
         booksclearbutton.setText("Clear");
         booksclearbutton.setFocusPainted(false);
         add(booksclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 150, 90, 30));
 
+        booksrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
+        booksrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         booksrefreshbutton.setText("Refresh");
         booksrefreshbutton.setFocusPainted(false);
         add(booksrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));

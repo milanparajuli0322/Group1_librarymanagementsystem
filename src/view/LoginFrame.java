@@ -84,6 +84,7 @@ public class LoginFrame extends javax.swing.JFrame
         librabiglogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Logo.png"))); // NOI18N
         wallpaperpanel.add(librabiglogo, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 70, 590, 210));
 
+        loginboxpanel.setBackground(new java.awt.Color(255, 255, 255));
         loginboxpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         usernamelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -126,7 +127,7 @@ public class LoginFrame extends javax.swing.JFrame
         wallpaperpanel.add(loginboxpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(270, 320, 480, 230));
 
         logiintocontinuelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        logiintocontinuelabel.setForeground(new java.awt.Color(3, 0, 0));
+        logiintocontinuelabel.setForeground(new java.awt.Color(255, 255, 255));
         logiintocontinuelabel.setText("Log in to continue");
         wallpaperpanel.add(logiintocontinuelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 260, 150, 50));
 

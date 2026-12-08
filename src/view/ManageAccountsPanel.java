@@ -98,7 +98,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        manageuseraccountslabel.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        manageuseraccountslabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         manageuseraccountslabel.setText("Manage user accounts");
         add(manageuseraccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 230, -1));
 
@@ -141,18 +141,26 @@ public class ManageAccountsPanel extends javax.swing.JPanel
 
         add(manageaccountsbottomPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 760, 520));
 
+        manageaccountsdeletebutton.setBackground(new java.awt.Color(71, 85, 105));
+        manageaccountsdeletebutton.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountsdeletebutton.setText("Delete");
         manageaccountsdeletebutton.setFocusPainted(false);
         add(manageaccountsdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 110, 90, 30));
 
+        manageaccountseditbutton.setBackground(new java.awt.Color(71, 85, 105));
+        manageaccountseditbutton.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountseditbutton.setText("Edit");
         manageaccountseditbutton.setFocusPainted(false);
         add(manageaccountseditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 110, 90, 30));
 
+        manageaccountsaddbutton.setBackground(new java.awt.Color(71, 85, 105));
+        manageaccountsaddbutton.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountsaddbutton.setText("+Add");
         manageaccountsaddbutton.setFocusPainted(false);
         add(manageaccountsaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 110, 90, 30));
 
+        manageaccountsrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
+        manageaccountsrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountsrefreshbutton.setText("Refresh");
         manageaccountsrefreshbutton.setFocusPainted(false);
         add(manageaccountsrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
