@@ -153,7 +153,7 @@
     <Container class="javax.swing.JPanel" name="dashboardmemberscard">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="33" green="ff" red="33" type="rgb"/>
+          <Color blue="81" green="b9" red="10" type="rgb"/>
         </Property>
       </Properties>
       <Constraints>
@@ -178,7 +178,7 @@
     <Container class="javax.swing.JPanel" name="dashboardbookscard">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="33" green="99" red="ff" type="rgb"/>
+          <Color blue="b" green="9e" red="f5" type="rgb"/>
         </Property>
       </Properties>
       <Constraints>
@@ -203,7 +203,7 @@
     <Container class="javax.swing.JPanel" name="dashboardactiveloanscard">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="33" red="33" type="rgb"/>
+          <Color blue="f1" green="66" red="63" type="rgb"/>
         </Property>
       </Properties>
       <Constraints>
@@ -228,7 +228,7 @@
     <Container class="javax.swing.JPanel" name="dashboardoverduecard">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="0" green="0" red="cc" type="rgb"/>
+          <Color blue="44" green="44" red="ef" type="rgb"/>
         </Property>
       </Properties>
       <Constraints>

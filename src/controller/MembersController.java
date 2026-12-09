@@ -44,7 +44,7 @@ public class MembersController
 
         view.addFilterChangeListener(e -> loadMembers());
         view.addSortChangeListener(e -> loadMembers());
-        view.addSearchListener(e -> loadMembers());
+        view.addSearchListener(e -> searchMembers());
 
         view.addClearListener(e -> {
             view.clearFilters();
@@ -56,7 +56,7 @@ public class MembersController
             @Override
             public void mouseClicked(MouseEvent e)
             {
-                if (e.getClickCount() == 2)
+                if (e.getClickCount() == 1)
                 {
                     int row = view.getMembersTable().rowAtPoint(e.getPoint());
 
@@ -68,6 +68,11 @@ public class MembersController
                 }
             }
         });
+    }
+
+    private void searchMembers()
+    {
+        loadMembers(true);
     }
 
     private void showMemberProfile(int selectedRow)
@@ -105,6 +110,11 @@ public class MembersController
     }
 
     private void loadMembers()
+    {
+        loadMembers(false);
+    }
+
+    private void loadMembers(boolean showNoResults)
     {
         try
         {
@@ -144,6 +154,18 @@ public class MembersController
             }
 
             view.setMembersTableModel(model);
+
+            if (showNoResults
+                    && !keyword.isEmpty()
+                    && members.isEmpty())
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "No results found. Please try another search.",
+                        "Search Results",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
         }
         catch (RuntimeException e)
         {

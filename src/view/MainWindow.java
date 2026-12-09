@@ -157,6 +157,7 @@ public class MainWindow extends javax.swing.JFrame
         contentpanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         sidebarpanel.setBackground(new java.awt.Color(30, 41, 59));
