@@ -42,12 +42,21 @@ public class MembersController
         view.deleteMemberListener(e -> deleteMember());
         view.refreshMemberListener(e -> loadMembers());
 
+        view.addFilterChangeListener(e -> loadMembers());
+        view.addSortChangeListener(e -> loadMembers());
+        view.addSearchListener(e -> searchMembers());
+
+        view.addClearListener(e -> {
+            view.clearFilters();
+            loadMembers();
+        });
+
         view.getMembersTable().addMouseListener(new MouseAdapter()
         {
             @Override
             public void mouseClicked(MouseEvent e)
             {
-                if (e.getClickCount() == 2)
+                if (e.getClickCount() == 1)
                 {
                     int row = view.getMembersTable().rowAtPoint(e.getPoint());
 
@@ -59,6 +68,11 @@ public class MembersController
                 }
             }
         });
+    }
+
+    private void searchMembers()
+    {
+        loadMembers(true);
     }
 
     private void showMemberProfile(int selectedRow)
@@ -97,9 +111,20 @@ public class MembersController
 
     private void loadMembers()
     {
+        loadMembers(false);
+    }
+
+    private void loadMembers(boolean showNoResults)
+    {
         try
         {
-            List<Member> members = memberDAO.getAllMembers();
+            String keyword = view.getSearchText();
+            String filterType = view.getSelectedFilter();
+            String sortBy = view.getSelectedSort();
+
+            List<Member> members = memberDAO.find(
+                    keyword, filterType, sortBy
+            );
 
             DefaultTableModel model = new DefaultTableModel(
                     new Object[]{
@@ -129,6 +154,18 @@ public class MembersController
             }
 
             view.setMembersTableModel(model);
+
+            if (showNoResults
+                    && !keyword.isEmpty()
+                    && members.isEmpty())
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "No results found. Please try another search.",
+                        "Search Results",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
         }
         catch (RuntimeException e)
         {
