@@ -5,12 +5,13 @@ import model.Membership;
 import model.UserSession;
 import view.MembershipPanel;
 
+import java.awt.GridLayout;
 import java.util.List;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.JPanel;
-import javax.swing.JLabel;
 import javax.swing.table.DefaultTableModel;
 
 public class MembershipController
@@ -64,12 +65,7 @@ public class MembershipController
         }
         catch (RuntimeException e)
         {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Failed to load membership types.\n" + e.getMessage(),
-                    "Database Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            showDatabaseError("Failed to load membership types.", e);
         }
     }
 
@@ -85,14 +81,11 @@ public class MembershipController
         JTextField borrowLimitField = new JTextField("3");
         JTextField loanDaysField = new JTextField("7");
 
-        JPanel panel = new JPanel(new java.awt.GridLayout(0, 1, 5, 5));
-
-        panel.add(new JLabel("Membership Type:"));
-        panel.add(nameField);
-        panel.add(new JLabel("Borrow Limit:"));
-        panel.add(borrowLimitField);
-        panel.add(new JLabel("Loan Days:"));
-        panel.add(loanDaysField);
+        JPanel panel = createMembershipForm(
+                nameField,
+                borrowLimitField,
+                loanDaysField
+        );
 
         int result = JOptionPane.showConfirmDialog(
                 view,
@@ -116,12 +109,7 @@ public class MembershipController
 
             if (name.isEmpty() || borrowLimit <= 0 || loanDays <= 0)
             {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "Enter a valid name, borrow limit, and loan period.",
-                        "Invalid Input",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                showInvalidInputMessage();
                 return;
             }
 
@@ -138,20 +126,18 @@ public class MembershipController
 
             loadMemberships();
 
-            JOptionPane.showMessageDialog(view, "Membership type added successfully.");
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Membership type added successfully."
+            );
         }
         catch (NumberFormatException e)
         {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Borrow limit and loan days must be valid numbers.",
-                    "Invalid Input",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            showNumberFormatMessage();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            showDatabaseError("Failed to add membership type.", e);
         }
     }
 
@@ -168,26 +154,30 @@ public class MembershipController
 
         if (selectedRow == -1)
         {
-            JOptionPane.showMessageDialog(view, "Please select a membership type to edit.");
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a membership type to edit."
+            );
             return;
         }
 
         String oldName = table.getValueAt(selectedRow, 0).toString();
-        int borrowLimit = Integer.parseInt(table.getValueAt(selectedRow, 1).toString());
-        int loanDays = Integer.parseInt(table.getValueAt(selectedRow, 2).toString());
+        int borrowLimit = Integer.parseInt(
+                table.getValueAt(selectedRow, 1).toString()
+        );
+        int loanDays = Integer.parseInt(
+                table.getValueAt(selectedRow, 2).toString()
+        );
 
         JTextField nameField = new JTextField(oldName);
         JTextField borrowLimitField = new JTextField(String.valueOf(borrowLimit));
         JTextField loanDaysField = new JTextField(String.valueOf(loanDays));
 
-        JPanel panel = new JPanel(new java.awt.GridLayout(0, 1, 5, 5));
-
-        panel.add(new JLabel("Membership Type:"));
-        panel.add(nameField);
-        panel.add(new JLabel("Borrow Limit:"));
-        panel.add(borrowLimitField);
-        panel.add(new JLabel("Loan Days:"));
-        panel.add(loanDaysField);
+        JPanel panel = createMembershipForm(
+                nameField,
+                borrowLimitField,
+                loanDaysField
+        );
 
         int result = JOptionPane.showConfirmDialog(
                 view,
@@ -211,12 +201,7 @@ public class MembershipController
 
             if (newName.isEmpty() || newBorrowLimit <= 0 || newLoanDays <= 0)
             {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "Enter a valid name, borrow limit, and loan period.",
-                        "Invalid Input",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                showInvalidInputMessage();
                 return;
             }
 
@@ -224,7 +209,10 @@ public class MembershipController
 
             if (membershipId <= 0)
             {
-                JOptionPane.showMessageDialog(view, "Membership type could not be found.");
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Membership type could not be found."
+                );
                 return;
             }
 
@@ -245,20 +233,18 @@ public class MembershipController
 
             loadMemberships();
 
-            JOptionPane.showMessageDialog(view, "Membership type updated successfully.");
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Membership type updated successfully."
+            );
         }
         catch (NumberFormatException e)
         {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Borrow limit and loan days must be valid numbers.",
-                    "Invalid Input",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            showNumberFormatMessage();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            showDatabaseError("Failed to update membership type.", e);
         }
     }
 
@@ -275,7 +261,10 @@ public class MembershipController
 
         if (selectedRow == -1)
         {
-            JOptionPane.showMessageDialog(view, "Please select a membership type to delete.");
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a membership type to delete."
+            );
             return;
         }
 
@@ -311,12 +300,32 @@ public class MembershipController
 
             loadMemberships();
 
-            JOptionPane.showMessageDialog(view, "Membership type deleted successfully.");
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Membership type deleted successfully."
+            );
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            showDatabaseError("Failed to delete membership type.", e);
         }
+    }
+
+    private JPanel createMembershipForm(
+            JTextField nameField,
+            JTextField borrowLimitField,
+            JTextField loanDaysField)
+    {
+        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
+
+        panel.add(new JLabel("Membership Type:"));
+        panel.add(nameField);
+        panel.add(new JLabel("Borrow Limit:"));
+        panel.add(borrowLimitField);
+        panel.add(new JLabel("Loan Days:"));
+        panel.add(loanDaysField);
+
+        return panel;
     }
 
     private int findMembershipId(String name)
@@ -334,6 +343,26 @@ public class MembershipController
         return -1;
     }
 
+    private void showInvalidInputMessage()
+    {
+        JOptionPane.showMessageDialog(
+                view,
+                "Enter a valid name, borrow limit, and loan period.",
+                "Invalid Input",
+                JOptionPane.WARNING_MESSAGE
+        );
+    }
+
+    private void showNumberFormatMessage()
+    {
+        JOptionPane.showMessageDialog(
+                view,
+                "Borrow limit and loan days must be valid numbers.",
+                "Invalid Input",
+                JOptionPane.WARNING_MESSAGE
+        );
+    }
+
     private void showAdminOnlyMessage()
     {
         JOptionPane.showMessageDialog(
@@ -344,11 +373,11 @@ public class MembershipController
         );
     }
 
-    private void showDatabaseError(RuntimeException e)
+    private void showDatabaseError(String message, RuntimeException e)
     {
         JOptionPane.showMessageDialog(
                 view,
-                "Database operation failed.\n" + e.getMessage(),
+                message + "\n" + e.getMessage(),
                 "Database Error",
                 JOptionPane.ERROR_MESSAGE
         );

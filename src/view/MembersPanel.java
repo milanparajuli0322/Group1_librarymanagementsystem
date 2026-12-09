@@ -1,6 +1,7 @@
 package view;
 
 import java.awt.event.ActionListener;
+import java.awt.event.MouseListener;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
@@ -41,30 +42,6 @@ public class MembersPanel extends javax.swing.JPanel
         membersrefreshbutton.addActionListener(listener);
     }
 
-    public String getSelectedFilter()
-    {
-        Object v = membersfiltercombobox.getSelectedItem();
-        return v == null ? "Filter" : v.toString().trim();
-    }
-
-    public String getSelectedSort()
-    {
-        Object v = memberssortcombobox.getSelectedItem();
-        return v == null ? "Sort" : v.toString().trim();
-    }
-
-    public String getSearchText()
-    {
-        return memberssearchtextfield.getText().trim();
-    }
-
-    public void clearFilters()
-    {
-        memberssearchtextfield.setText("");
-        membersfiltercombobox.setSelectedIndex(0);
-        memberssortcombobox.setSelectedIndex(0);
-    }
-
     public void addFilterChangeListener(ActionListener listener)
     {
         membersfiltercombobox.addActionListener(listener);
@@ -86,10 +63,39 @@ public class MembersPanel extends javax.swing.JPanel
         membersclearbutton.addActionListener(listener);
     }
 
+    public void addMemberTableListener(MouseListener listener)
+    {
+        memberstable.addMouseListener(listener);
+    }
+
+    public String getSelectedFilter()
+    {
+        Object value = membersfiltercombobox.getSelectedItem();
+        return value == null ? "Filter" : value.toString().trim();
+    }
+
+    public String getSelectedSort()
+    {
+        Object value = memberssortcombobox.getSelectedItem();
+        return value == null ? "Sort" : value.toString().trim();
+    }
+
+    public String getSearchText()
+    {
+        return memberssearchtextfield.getText().trim();
+    }
+
+    public void clearFilters()
+    {
+        memberssearchtextfield.setText("");
+        membersfiltercombobox.setSelectedIndex(0);
+        memberssortcombobox.setSelectedIndex(0);
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
+    private void initComponents()
+    {
         memberssearchbutton = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         memberstable = new javax.swing.JTable();
@@ -133,8 +139,9 @@ public class MembersPanel extends javax.swing.JPanel
                 false, false, false, true, false, false, false, false
             };
 
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
+            public boolean isCellEditable(int rowIndex, int columnIndex)
+            {
+                return canEdit[columnIndex];
             }
         });
         jScrollPane1.setViewportView(memberstable);
@@ -176,9 +183,10 @@ public class MembersPanel extends javax.swing.JPanel
         membersrefreshbutton.setText("Refresh");
         membersrefreshbutton.setFocusPainted(false);
         add(membersrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
+
         add(memberssearchtextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(255, 150, 320, 30));
 
-        memberdirectorylabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        memberdirectorylabel.setFont(new java.awt.Font("Liberation Sans", 0, 18));
         memberdirectorylabel.setText("Member Directory");
         add(memberdirectorylabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, -1, 30));
 
@@ -189,7 +197,7 @@ public class MembersPanel extends javax.swing.JPanel
         memberstoppanel.add(membersdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 
         memberslabel.setBackground(new java.awt.Color(204, 204, 204));
-        memberslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        memberslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30));
         memberslabel.setText("Members");
         memberstoppanel.add(memberslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 150, 30));
 
@@ -199,10 +207,14 @@ public class MembersPanel extends javax.swing.JPanel
         membersbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
         add(membersbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 760, 480));
 
-        membersfiltercombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Filter", "Membership Type", "Account Status" }));
+        membersfiltercombobox.setModel(new javax.swing.DefaultComboBoxModel<>(
+            new String[] {"Filter", "Membership Type", "Account Status"}
+        ));
         add(membersfiltercombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 100, 30));
 
-        memberssortcombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sort", "Name A-Z", "Name Z-A", "Date Newest", "Date Oldest" }));
+        memberssortcombobox.setModel(new javax.swing.DefaultComboBoxModel<>(
+            new String[] {"Sort", "Name A-Z", "Name Z-A", "Date Newest", "Date Oldest"}
+        ));
         add(memberssortcombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 150, -1, 30));
     }// </editor-fold>//GEN-END:initComponents
 

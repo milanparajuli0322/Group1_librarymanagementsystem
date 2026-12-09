@@ -1,7 +1,6 @@
 package view;
 
 import java.awt.event.ActionListener;
-import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 public class MembershipPanel extends javax.swing.JPanel
@@ -11,7 +10,7 @@ public class MembershipPanel extends javax.swing.JPanel
         initComponents();
     }
 
-    public JTable getMembershipTable()
+    public javax.swing.JTable getMembershipTable()
     {
         return membershiptable;
     }

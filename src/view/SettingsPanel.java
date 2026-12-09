@@ -1,82 +1,90 @@
 package view;
 
-import javax.swing.*;
-import java.awt.*;
 import java.awt.event.ActionListener;
 
-public class SettingsPanel extends JPanel
+public class SettingsPanel extends javax.swing.JPanel
 {
-    private final JSpinner timeoutSpinner;
-    private final JButton saveButton;
-
     public SettingsPanel()
     {
-        setLayout(new GridBagLayout());
-        setBackground(Color.WHITE);
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10);
-        gbc.anchor = GridBagConstraints.WEST;
-
-        JLabel titleLabel = new JLabel("Application Settings");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 26));
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        add(titleLabel, gbc);
-
-        JLabel timeoutLabel = new JLabel("Session Timeout (minutes):");
-        timeoutLabel.setFont(new Font("Arial", Font.PLAIN, 15));
-
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.gridwidth = 1;
-        add(timeoutLabel, gbc);
-
-        timeoutSpinner = new JSpinner(
-                new SpinnerNumberModel(5, 2, 1440, 1)
-        );
-
-        timeoutSpinner.setPreferredSize(new Dimension(100, 30));
-
-        gbc.gridx = 1;
-        gbc.gridy = 1;
-        add(timeoutSpinner, gbc);
-
-        JLabel warningLabel = new JLabel(
-                "Users will receive a warning 1 minute before automatic logout."
-        );
-        warningLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        warningLabel.setForeground(Color.GRAY);
-
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.gridwidth = 2;
-        add(warningLabel, gbc);
-
-        saveButton = new JButton("Save Settings");
-        saveButton.setFocusPainted(false);
-
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.gridwidth = 2;
-        gbc.anchor = GridBagConstraints.CENTER;
-        add(saveButton, gbc);
+        initComponents();
     }
 
     public int getTimeoutMinutes()
     {
-        return (Integer) timeoutSpinner.getValue();
+        return Integer.parseInt(
+                sessiontimeoutcombobox.getSelectedItem().toString()
+        );
     }
 
     public void setTimeoutMinutes(int minutes)
     {
-        timeoutSpinner.setValue(minutes);
+        sessiontimeoutcombobox.setSelectedItem(String.valueOf(minutes));
     }
 
     public void addSaveListener(ActionListener listener)
     {
-        saveButton.addActionListener(listener);
+        settingssavesettingbutton.addActionListener(listener);
     }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        settingstoppanel = new javax.swing.JPanel();
+        settingslabel = new javax.swing.JLabel();
+        settingsdescriptionlabel = new javax.swing.JLabel();
+        settingsbottompanel = new javax.swing.JPanel();
+        sessiontimeoutlabel = new javax.swing.JLabel();
+        sessiontimeoutcombobox = new javax.swing.JComboBox<>();
+        sessiontimeoutwarninglabel = new javax.swing.JLabel();
+        settingssavesettingbutton = new javax.swing.JButton();
+
+        setBackground(new java.awt.Color(255, 255, 255));
+        setPreferredSize(new java.awt.Dimension(780, 680));
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        settingstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        settingstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        settingslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        settingslabel.setText("Settings");
+        settingstoppanel.add(settingslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
+
+        settingsdescriptionlabel.setText("Configure settings for session timeout.");
+        settingstoppanel.add(settingsdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
+
+        add(settingstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
+
+        settingsbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        settingsbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        sessiontimeoutlabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        sessiontimeoutlabel.setText("Session Timeout (minutes) :");
+        settingsbottompanel.add(sessiontimeoutlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, -1, -1));
+
+        sessiontimeoutcombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "30", "25", "20", "15", "10", "5", "2" }));
+        sessiontimeoutcombobox.setSelectedIndex(5);
+        sessiontimeoutcombobox.setToolTipText("");
+        settingsbottompanel.add(sessiontimeoutcombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 50, 130, -1));
+
+        sessiontimeoutwarninglabel.setText("Users will receive a warning 1 minute before automatic logout.");
+        settingsbottompanel.add(sessiontimeoutwarninglabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, -1, -1));
+
+        settingssavesettingbutton.setText("Save Settings");
+        settingssavesettingbutton.setFocusPainted(false);
+        settingsbottompanel.add(settingssavesettingbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 100, 130, 30));
+
+        add(settingsbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 320, 450, 230));
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<String> sessiontimeoutcombobox;
+    private javax.swing.JLabel sessiontimeoutlabel;
+    private javax.swing.JLabel sessiontimeoutwarninglabel;
+    private javax.swing.JPanel settingsbottompanel;
+    private javax.swing.JLabel settingsdescriptionlabel;
+    private javax.swing.JLabel settingslabel;
+    private javax.swing.JButton settingssavesettingbutton;
+    private javax.swing.JPanel settingstoppanel;
+    // End of variables declaration//GEN-END:variables
 }

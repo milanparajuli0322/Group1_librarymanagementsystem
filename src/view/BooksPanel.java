@@ -1,17 +1,13 @@
 package view;
 
-import controller.BookController;
 import java.awt.event.ActionListener;
 import javax.swing.JTable;
 
 public class BooksPanel extends javax.swing.JPanel
 {
-    private final BookController controller;
-
     public BooksPanel()
     {
         initComponents();
-        controller = new BookController(this);
     }
 
     public JTable getBooksTable()

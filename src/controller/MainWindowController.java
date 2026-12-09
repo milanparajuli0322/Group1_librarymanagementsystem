@@ -1,9 +1,11 @@
 package controller;
 
 import view.MainWindow;
+import view.BooksPanel;
 import view.AccountsPanel;
 import view.MembershipPanel;
 import view.MembersPanel;
+import view.SettingsPanel;
 import javax.swing.JPanel;
 import javax.swing.JLabel;
 import javax.swing.SwingConstants;
@@ -13,9 +15,11 @@ public class MainWindowController
 {
     private final MainWindow view;
     private final UserController userController;
+    private final BookController bookController;
     private final AccountController accountController;
     private final MembershipController membershipController;
     private final MembersController membersController;
+    private final SettingsController settingsController;
 
     public MainWindowController(MainWindow view)
     {
@@ -23,6 +27,10 @@ public class MainWindowController
         userController = new UserController();
 
         initializePages();
+
+        BooksPanel booksPanel = new BooksPanel();
+        view.getContentPanel().add(booksPanel, "BOOKS");
+        bookController = new BookController(booksPanel);
 
         AccountsPanel accountsOptions = new AccountsPanel();
         view.getContentPanel().add(accountsOptions, "ACCOUNTS");
@@ -39,7 +47,20 @@ public class MainWindowController
 
         membersController = new MembersController(membersPanel);
 
+        SettingsPanel settingsPanel = new SettingsPanel();
+        view.getContentPanel().add(settingsPanel, "SETTINGS");
+
+        settingsController = new SettingsController(settingsPanel);
+
+        view.setSettingsButtonVisible(userController.isAdministrator());
+
         initializeListeners();
+
+        SessionTimeoutManager sessionTimeoutManager =
+                new SessionTimeoutManager(view);
+
+        view.setSessionTimeoutManager(sessionTimeoutManager);
+        sessionTimeoutManager.start();
     }
 
     private void initializePages()
@@ -49,7 +70,6 @@ public class MainWindowController
         JPanel contentPanel = view.getContentPanel();
 
         contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
-        contentPanel.add(new view.BooksPanel(), "BOOKS");
         contentPanel.add(createPlaceholder("Borrowing"), "BORROWING");
         contentPanel.add(createPlaceholder("Overdue"), "OVERDUE");
         contentPanel.add(createPlaceholder("Reservations"), "RESERVATIONS");
@@ -86,5 +106,6 @@ public class MainWindowController
         view.addFinesListener(e -> view.showPage("FINES"));
         view.addReportsListener(e -> view.showPage("REPORTS"));
         view.addAccountsListener(e -> view.showPage("ACCOUNTS"));
+        view.addSettingsListener(e -> view.showPage("SETTINGS"));
     }
 }

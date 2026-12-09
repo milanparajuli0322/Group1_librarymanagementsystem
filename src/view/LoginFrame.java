@@ -1,16 +1,12 @@
 package view;
 
-import controller.LoginController;
 import java.awt.event.ActionListener;
 
 public class LoginFrame extends javax.swing.JFrame
 {
-    private final LoginController loginController;
-
     public LoginFrame()
     {
         initComponents();
-        loginController = new LoginController(this);
     }
 
     public String getUsername()
@@ -22,7 +18,7 @@ public class LoginFrame extends javax.swing.JFrame
     {
         return new String(passwordfieldbox.getPassword());
     }
- 
+
     public void clearFields()
     {
         usernamefieldbox.setText("");
@@ -53,7 +49,7 @@ public class LoginFrame extends javax.swing.JFrame
     {
         passwordfieldbox.addActionListener(listener);
     }
-    
+
     public void focusPassword()
     {
         passwordfieldbox.requestFocusInWindow();
@@ -137,10 +133,6 @@ public class LoginFrame extends javax.swing.JFrame
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    public static void main(String args[])
-    {
-        java.awt.EventQueue.invokeLater(() -> new LoginFrame().setVisible(true));
-    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton clearbutton;
     private javax.swing.JButton forgotpasswordbutton;

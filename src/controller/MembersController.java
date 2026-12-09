@@ -51,7 +51,7 @@ public class MembersController
             loadMembers();
         });
 
-        view.getMembersTable().addMouseListener(new MouseAdapter()
+        view.addMemberTableListener(new MouseAdapter()
         {
             @Override
             public void mouseClicked(MouseEvent e)
@@ -123,14 +123,24 @@ public class MembersController
             String sortBy = view.getSelectedSort();
 
             List<Member> members = memberDAO.find(
-                    keyword, filterType, sortBy
+                    keyword,
+                    filterType,
+                    sortBy
             );
 
             DefaultTableModel model = new DefaultTableModel(
                     new Object[]{
-                        "ID", "Member ID", "Name", "Email",
-                        "Phone", "Address", "Type", "Status"
-                    }, 0)
+                        "ID",
+                        "Member ID",
+                        "Name",
+                        "Email",
+                        "Phone",
+                        "Address",
+                        "Type",
+                        "Status"
+                    },
+                    0
+            )
             {
                 @Override
                 public boolean isCellEditable(int row, int column)
@@ -155,9 +165,7 @@ public class MembersController
 
             view.setMembersTableModel(model);
 
-            if (showNoResults
-                    && !keyword.isEmpty()
-                    && members.isEmpty())
+            if (showNoResults && !keyword.isEmpty() && members.isEmpty())
             {
                 JOptionPane.showMessageDialog(
                         view,
@@ -200,8 +208,11 @@ public class MembersController
         }
 
         JPanel panel = createMemberForm(
-                nameField, emailField, phoneField,
-                addressField, membershipBox
+                nameField,
+                emailField,
+                phoneField,
+                addressField,
+                membershipBox
         );
 
         int result = JOptionPane.showConfirmDialog(
@@ -318,8 +329,11 @@ public class MembersController
         );
 
         JPanel panel = createMemberForm(
-                nameField, emailField, phoneField,
-                addressField, membershipBox
+                nameField,
+                emailField,
+                phoneField,
+                addressField,
+                membershipBox
         );
 
         int result = JOptionPane.showConfirmDialog(
@@ -475,7 +489,8 @@ public class MembersController
     }
 
     private void selectMembership(
-            JComboBox<Membership> comboBox, String membershipName)
+            JComboBox<Membership> comboBox,
+            String membershipName)
     {
         for (int i = 0; i < comboBox.getItemCount(); i++)
         {

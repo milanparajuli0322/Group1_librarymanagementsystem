@@ -40,7 +40,7 @@ public class LoginController
         String username = view.getUsername();
         String password = view.getPassword();
 
-        if(username.isEmpty() || password.isEmpty())
+        if (username.isEmpty() || password.isEmpty())
         {
             JOptionPane.showMessageDialog(
                     view,
@@ -49,21 +49,25 @@ public class LoginController
             return;
         }
 
-        if(isAccountLocked(username))
+        if (isAccountLocked(username))
         {
             showLockedMessage(username);
             return;
         }
 
-        if(login(username, password))
+        if (login(username, password))
         {
             JOptionPane.showMessageDialog(view, "Login successful!");
 
             MainWindow mainWindow = new MainWindow(authenticatedUser);
+
+            MainWindowController mainWindowController =
+                    new MainWindowController(mainWindow);
+
             mainWindow.setVisible(true);
             view.dispose();
         }
-        else if(isAccountLocked(username))
+        else if (isAccountLocked(username))
         {
             showLockedMessage(username);
         }
@@ -99,7 +103,7 @@ public class LoginController
 
     public boolean login(String username, String password)
     {
-        if(username == null || username.trim().isEmpty()
+        if (username == null || username.trim().isEmpty()
                 || password == null || password.isEmpty())
         {
             return false;
@@ -107,7 +111,7 @@ public class LoginController
 
         String cleanUsername = username.trim();
 
-        if(securityManager.isLocked(cleanUsername))
+        if (securityManager.isLocked(cleanUsername))
         {
             activityLogDAO.logActivity(
                     null,
@@ -121,11 +125,11 @@ public class LoginController
 
         boolean loginSuccessful = userDAO.findUser(cleanUsername, password);
 
-        if(loginSuccessful)
+        if (loginSuccessful)
         {
             authenticatedUser = UserSession.getCurrentUser();
 
-            if(authenticatedUser == null)
+            if (authenticatedUser == null)
             {
                 return false;
             }

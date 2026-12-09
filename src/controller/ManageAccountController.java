@@ -1,0 +1,363 @@
+package controller;
+
+import model.User;
+import view.MainWindow;
+import view.ManageAccountsPanel;
+
+import javax.swing.JDialog;
+import javax.swing.JOptionPane;
+import javax.swing.JPasswordField;
+import javax.swing.JComboBox;
+import javax.swing.JPanel;
+import javax.swing.JLabel;
+import javax.swing.JTextField;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
+public class ManageAccountController
+{
+    private final MainWindow parent;
+    private final UserController userController;
+
+    private JDialog manageAccountsDialog;
+    private ManageAccountsPanel manageAccountsPanel;
+
+    public ManageAccountController(
+            MainWindow parent,
+            UserController userController)
+    {
+        this.parent = parent;
+        this.userController = userController;
+    }
+
+    public void openManageAccounts()
+    {
+        if (!userController.isAdministrator())
+        {
+            JOptionPane.showMessageDialog(
+                    parent,
+                    "Access denied. Administrator access required.",
+                    "Permission Denied",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        if (manageAccountsDialog != null
+                && manageAccountsDialog.isShowing())
+        {
+            manageAccountsDialog.toFront();
+            return;
+        }
+
+        manageAccountsPanel = new ManageAccountsPanel();
+
+        manageAccountsPanel.addAddListener(e -> addAccount());
+        manageAccountsPanel.addEditListener(e -> editAccount());
+        manageAccountsPanel.addDeleteListener(e -> deleteAccount());
+        manageAccountsPanel.addRefreshListener(e -> loadAccounts());
+
+        initializeTable();
+        loadAccounts();
+
+        manageAccountsDialog = new JDialog(
+                parent,
+                "Manage Accounts",
+                true
+        );
+
+        manageAccountsDialog.setDefaultCloseOperation(
+                JDialog.DISPOSE_ON_CLOSE
+        );
+
+        manageAccountsDialog.setContentPane(manageAccountsPanel);
+        manageAccountsDialog.setSize(820, 740);
+        manageAccountsDialog.setLocationRelativeTo(parent);
+
+        manageAccountsDialog.addWindowListener(new WindowAdapter()
+        {
+            @Override
+            public void windowClosed(WindowEvent e)
+            {
+                manageAccountsDialog = null;
+                manageAccountsPanel = null;
+            }
+        });
+
+        manageAccountsDialog.setVisible(true);
+    }
+
+    private void initializeTable()
+    {
+        DefaultTableModel tableModel = new DefaultTableModel(
+                new Object[][]{},
+                new String[]{"ID", "Username", "Email", "Role", "Status"}
+        )
+        {
+            @Override
+            public boolean isCellEditable(int row, int column)
+            {
+                return false;
+            }
+        };
+
+        manageAccountsPanel.getAccountsTable().setModel(tableModel);
+    }
+
+    private void loadAccounts()
+    {
+        if (manageAccountsPanel == null)
+        {
+            return;
+        }
+
+        if (!userController.isAdministrator())
+        {
+            JOptionPane.showMessageDialog(
+                    parent,
+                    "Access denied.",
+                    "Permission Denied",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        DefaultTableModel tableModel =
+                (DefaultTableModel) manageAccountsPanel
+                        .getAccountsTable()
+                        .getModel();
+
+        tableModel.setRowCount(0);
+
+        for (User user : userController.getAllUsers())
+        {
+            tableModel.addRow(new Object[]
+            {
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getRole(),
+                user.getStatus()
+            });
+        }
+    }
+
+    private User getSelectedUser()
+    {
+        JTable table = manageAccountsPanel.getAccountsTable();
+
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            return null;
+        }
+
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        return new User(
+                Integer.parseInt(table.getModel().getValueAt(modelRow, 0).toString()),
+                table.getModel().getValueAt(modelRow, 1).toString(),
+                table.getModel().getValueAt(modelRow, 2).toString(),
+                "",
+                table.getModel().getValueAt(modelRow, 3).toString(),
+                table.getModel().getValueAt(modelRow, 4).toString()
+        );
+    }
+
+    private void addAccount()
+    {
+        JTextField usernameField = new JTextField();
+        JTextField emailField = new JTextField();
+        JPasswordField passwordField = new JPasswordField();
+
+        JComboBox<String> roleBox = new JComboBox<>(
+                new String[]{"LIBRARIAN", "ADMIN"}
+        );
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        panel.add(new JLabel("Username:"));
+        panel.add(usernameField);
+        panel.add(new JLabel("Email:"));
+        panel.add(emailField);
+        panel.add(new JLabel("Password:"));
+        panel.add(passwordField);
+        panel.add(new JLabel("Role:"));
+        panel.add(roleBox);
+
+        int result = JOptionPane.showConfirmDialog(
+                manageAccountsPanel,
+                panel,
+                "Add Account",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        String username = usernameField.getText().trim();
+        String email = emailField.getText().trim();
+        String password = new String(passwordField.getPassword());
+        String role = (String) roleBox.getSelectedItem();
+
+        if (!userController.isValidUsername(username))
+        {
+            showMessage("Username must contain 3–20 letters, numbers, or underscores.");
+            return;
+        }
+
+        if (!userController.isValidEmail(email))
+        {
+            showMessage("Please enter a valid email address.");
+            return;
+        }
+
+        if (!userController.isValidPassword(password))
+        {
+            showMessage("Password must be at least 8 characters and contain uppercase, lowercase, and a number.");
+            return;
+        }
+
+        User user = new User(
+                0,
+                username,
+                email,
+                password,
+                role
+        );
+
+        if (userController.addUser(user))
+        {
+            showMessage("Account added successfully.");
+            loadAccounts();
+        }
+        else
+        {
+            showMessage("Could not add account. Username or email may already exist.");
+        }
+    }
+
+    private void editAccount()
+    {
+        User selectedUser = getSelectedUser();
+
+        if (selectedUser == null)
+        {
+            showMessage("Please select an account first.");
+            return;
+        }
+
+        JTextField usernameField = new JTextField(selectedUser.getUsername());
+        JTextField emailField = new JTextField(selectedUser.getEmail());
+
+        JComboBox<String> statusBox = new JComboBox<>(
+                new String[]{"ACTIVE", "INACTIVE"}
+        );
+
+        statusBox.setSelectedItem(selectedUser.getStatus());
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        panel.add(new JLabel("Username:"));
+        panel.add(usernameField);
+        panel.add(new JLabel("Email:"));
+        panel.add(emailField);
+        panel.add(new JLabel("Status:"));
+        panel.add(statusBox);
+
+        int result = JOptionPane.showConfirmDialog(
+                manageAccountsPanel,
+                panel,
+                "Edit Account",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        String username = usernameField.getText().trim();
+        String email = emailField.getText().trim();
+        String status = (String) statusBox.getSelectedItem();
+
+        if (!userController.isValidUsername(username))
+        {
+            showMessage("Username must contain 3–20 letters, numbers, or underscores.");
+            return;
+        }
+
+        if (!userController.isValidEmail(email))
+        {
+            showMessage("Please enter a valid email address.");
+            return;
+        }
+
+        selectedUser.setUsername(username);
+        selectedUser.setEmail(email);
+        selectedUser.setStatus(status);
+
+        if (userController.updateUser(selectedUser))
+        {
+            showMessage("Account updated successfully.");
+            loadAccounts();
+        }
+        else
+        {
+            showMessage("Could not update account. You cannot deactivate your own account or the last active administrator.");
+        }
+    }
+
+    private void deleteAccount()
+    {
+        User selectedUser = getSelectedUser();
+
+        if (selectedUser == null)
+        {
+            showMessage("Please select an account first.");
+            return;
+        }
+
+        int result = JOptionPane.showConfirmDialog(
+                manageAccountsPanel,
+                "Are you sure you want to delete account: "
+                        + selectedUser.getUsername() + "?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (result != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        if (userController.deleteUser(selectedUser.getId()))
+        {
+            showMessage("Account deleted successfully.");
+            loadAccounts();
+        }
+        else
+        {
+            showMessage("Could not delete account. You cannot delete your own account or the last active administrator.");
+        }
+    }
+
+    private void showMessage(String message)
+    {
+        JOptionPane.showMessageDialog(
+                parent,
+                message,
+                "Account Management",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+}
