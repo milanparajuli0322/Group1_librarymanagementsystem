@@ -73,7 +73,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminOnlyMessage();
+            showAdminAccessRequired();
             return;
         }
 
@@ -145,7 +145,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminOnlyMessage();
+            showAdminAccessRequired();
             return;
         }
 
@@ -252,7 +252,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminOnlyMessage();
+            showAdminAccessRequired();
             return;
         }
 
@@ -363,12 +363,12 @@ public class MembershipController
         );
     }
 
-    private void showAdminOnlyMessage()
+    private void showAdminAccessRequired()
     {
         JOptionPane.showMessageDialog(
                 view,
-                "Only administrators can manage membership types.",
-                "Access Denied",
+                "Access denied. Administrator access required.",
+                "Permission Denied",
                 JOptionPane.WARNING_MESSAGE
         );
     }

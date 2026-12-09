@@ -8,6 +8,7 @@ import view.MembersPanel;
 import view.SettingsPanel;
 import javax.swing.JPanel;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import java.awt.Font;
 
@@ -52,7 +53,7 @@ public class MainWindowController
 
         settingsController = new SettingsController(settingsPanel);
 
-        view.setSettingsButtonVisible(userController.isAdministrator());
+        view.setSettingsButtonVisible(true);
 
         initializeListeners();
 
@@ -99,13 +100,46 @@ public class MainWindowController
         view.addDashboardListener(e -> view.showPage("DASHBOARD"));
         view.addBooksListener(e -> view.showPage("BOOKS"));
         view.addMembersListener(e -> view.showPage("MEMBERS"));
-        view.addMembershipListener(e -> view.showPage("MEMBERSHIP"));
+
+        view.addMembershipListener(e ->
+        {
+            if (userController.isAdministrator())
+            {
+                view.showPage("MEMBERSHIP");
+            }
+            else
+            {
+                showAdminAccessRequired();
+            }
+        });
+
         view.addBorrowingListener(e -> view.showPage("BORROWING"));
         view.addOverdueListener(e -> view.showPage("OVERDUE"));
         view.addReservationsListener(e -> view.showPage("RESERVATIONS"));
         view.addFinesListener(e -> view.showPage("FINES"));
         view.addReportsListener(e -> view.showPage("REPORTS"));
         view.addAccountsListener(e -> view.showPage("ACCOUNTS"));
-        view.addSettingsListener(e -> view.showPage("SETTINGS"));
+
+        view.addSettingsListener(e ->
+        {
+            if (userController.isAdministrator())
+            {
+                view.showPage("SETTINGS");
+            }
+            else
+            {
+                showAdminAccessRequired();
+            }
+        });
+    }
+
+    private void showAdminAccessRequired()
+    {
+        JOptionPane.showMessageDialog(
+                view,
+                "Access denied. Administrator access required.",
+                "Permission Denied",
+                JOptionPane.WARNING_MESSAGE
+        );
     }
 }

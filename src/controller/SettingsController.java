@@ -15,14 +15,12 @@ public class SettingsController
         this.view = view;
         settingsDAO = new ApplicationSettingsDAO();
 
-        if (!UserSession.isAdmin())
-        {
-            return;
-        }
-
-        loadSettings();
-
         view.addSaveListener(e -> saveSettings());
+
+        if (UserSession.isAdmin())
+        {
+            loadSettings();
+        }
     }
 
     private void loadSettings()
@@ -47,12 +45,7 @@ public class SettingsController
     {
         if (!UserSession.isAdmin())
         {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Only administrators can modify application settings.",
-                    "Access Denied",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            showAdminAccessRequired();
             return;
         }
 
@@ -78,5 +71,15 @@ public class SettingsController
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    private void showAdminAccessRequired()
+    {
+        JOptionPane.showMessageDialog(
+                view,
+                "Access denied. Administrator access required.",
+                "Permission Denied",
+                JOptionPane.WARNING_MESSAGE
+        );
     }
 }
