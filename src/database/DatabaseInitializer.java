@@ -104,6 +104,22 @@ public class DatabaseInitializer
                         + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                         + ") ENGINE=InnoDB"
                     );
+
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS application_settings ("
+                        + "setting_key VARCHAR(100) PRIMARY KEY, "
+                        + "setting_value VARCHAR(255) NOT NULL"
+                        + ") ENGINE=InnoDB"
+                    );
+                }
+
+                try (PreparedStatement insert = connection.prepareStatement(
+                    "INSERT IGNORE INTO application_settings "
+                    + "(setting_key, setting_value) VALUES (?, ?)"))
+                {
+                    insert.setString(1, "session_timeout_minutes");
+                    insert.setString(2, "5");
+                    insert.executeUpdate();
                 }
 
                 addColumnIfMissing(
