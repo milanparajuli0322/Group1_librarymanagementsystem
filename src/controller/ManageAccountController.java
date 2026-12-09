@@ -33,7 +33,7 @@ public class ManageAccountController
         this.userController = userController;
     }
 
-    public void openManageAccounts()
+    private boolean requireAdmin()
     {
         if (!userController.isAdministrator())
         {
@@ -41,8 +41,19 @@ public class ManageAccountController
                     parent,
                     "Access denied. Administrator access required.",
                     "Permission Denied",
-                    JOptionPane.ERROR_MESSAGE
+                    JOptionPane.WARNING_MESSAGE
             );
+
+            return false;
+        }
+
+        return true;
+    }
+
+    public void openManageAccounts()
+    {
+        if (!requireAdmin())
+        {
             return;
         }
 
@@ -109,19 +120,13 @@ public class ManageAccountController
 
     private void loadAccounts()
     {
-        if (manageAccountsPanel == null)
+        if (!requireAdmin())
         {
             return;
         }
 
-        if (!userController.isAdministrator())
+        if (manageAccountsPanel == null)
         {
-            JOptionPane.showMessageDialog(
-                    parent,
-                    "Access denied.",
-                    "Permission Denied",
-                    JOptionPane.ERROR_MESSAGE
-            );
             return;
         }
 
@@ -170,6 +175,11 @@ public class ManageAccountController
 
     private void addAccount()
     {
+        if (!requireAdmin())
+        {
+            return;
+        }
+
         JTextField usernameField = new JTextField();
         JTextField emailField = new JTextField();
         JPasswordField passwordField = new JPasswordField();
@@ -246,6 +256,11 @@ public class ManageAccountController
 
     private void editAccount()
     {
+        if (!requireAdmin())
+        {
+            return;
+        }
+
         User selectedUser = getSelectedUser();
 
         if (selectedUser == null)
@@ -318,6 +333,11 @@ public class ManageAccountController
 
     private void deleteAccount()
     {
+        if (!requireAdmin())
+        {
+            return;
+        }
+
         User selectedUser = getSelectedUser();
 
         if (selectedUser == null)

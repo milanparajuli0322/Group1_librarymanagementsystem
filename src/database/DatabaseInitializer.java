@@ -111,6 +111,14 @@ public class DatabaseInitializer
                         + "setting_value VARCHAR(255) NOT NULL"
                         + ") ENGINE=InnoDB"
                     );
+
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS login_attempts ("
+                        + "lock_key VARCHAR(255) PRIMARY KEY, "
+                        + "failed_attempts INT NOT NULL DEFAULT 0, "
+                        + "lock_until BIGINT NOT NULL DEFAULT 0"
+                        + ") ENGINE=InnoDB"
+                    );
                 }
 
                 try (PreparedStatement insert = connection.prepareStatement(

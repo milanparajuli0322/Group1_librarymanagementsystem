@@ -133,6 +133,8 @@ public class AccountController
         parent.dispose();
 
         LoginFrame loginFrame = new LoginFrame();
+        new LoginController(loginFrame);
+
         loginFrame.setLocationRelativeTo(null);
         loginFrame.setVisible(true);
     }
