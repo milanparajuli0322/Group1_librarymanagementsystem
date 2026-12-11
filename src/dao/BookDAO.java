@@ -20,56 +20,52 @@ public class BookDAO
     public List<Book> searchBooks(String keyword, String filterType, String sortBy)
     {
         List<Book> books = new ArrayList<>();
-
-        StringBuilder sql = new StringBuilder(
-                "SELECT * FROM books WHERE "
-                + "(title LIKE ? OR author LIKE ? OR isbn LIKE ? OR category LIKE ?)"
-        );
+        StringBuilder sql = new StringBuilder("SELECT * FROM books WHERE ");
 
         if ("Category".equals(filterType))
         {
-            sql = new StringBuilder(
-                    "SELECT * FROM books WHERE category LIKE ?"
-            );
+            sql.append("category LIKE ?");
         }
         else if ("Author".equals(filterType))
         {
-            sql = new StringBuilder(
-                    "SELECT * FROM books WHERE author LIKE ?"
-            );
+            sql.append("author LIKE ?");
+        }
+        else if ("Shelf".equals(filterType))
+        {
+            sql.append("shelf LIKE ?");
+        }
+        else if ("Rack".equals(filterType))
+        {
+            sql.append("rack LIKE ?");
+        }
+        else if ("Section".equals(filterType))
+        {
+            sql.append("section LIKE ?");
+        }
+        else
+        {
+            sql.append("(title LIKE ? OR author LIKE ? OR isbn LIKE ? OR category LIKE ? "
+                    + "OR shelf LIKE ? OR rack LIKE ? OR section LIKE ?)");
         }
 
-        if ("Title A-Z".equals(sortBy))
-        {
-            sql.append(" ORDER BY title ASC");
-        }
-        else if ("Title Z-A".equals(sortBy))
-        {
-            sql.append(" ORDER BY title DESC");
-        }
-        else if ("Date Newest".equals(sortBy))
-        {
-            sql.append(" ORDER BY publication_date DESC");
-        }
-        else if ("Date Oldest".equals(sortBy))
-        {
-            sql.append(" ORDER BY publication_date ASC");
-        }
+        appendSort(sql, sortBy);
 
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql.toString()))
         {
-            String searchValue = "%" + keyword.trim() + "%";
+            String searchValue = "%" + (keyword == null ? "" : keyword.trim()) + "%";
 
-            if ("Category".equals(filterType) || "Author".equals(filterType))
+            if ("Category".equals(filterType) || "Author".equals(filterType)
+                    || "Shelf".equals(filterType) || "Rack".equals(filterType)
+                    || "Section".equals(filterType))
             {
                 statement.setString(1, searchValue);
             }
             else
             {
-                for (int i = 1; i <= 4; i++)
+                for (int i = 1; i <= 7; i++)
                 {
                     statement.setString(i, searchValue);
                 }
@@ -91,30 +87,11 @@ public class BookDAO
         return books;
     }
 
-    public List<Book> getFilteredAndSortedBooks(
-            String filterType,
-            String sortBy)
+    public List<Book> getFilteredAndSortedBooks(String filterType, String sortBy)
     {
         List<Book> books = new ArrayList<>();
-
         StringBuilder sql = new StringBuilder("SELECT * FROM books");
-
-        if ("Title A-Z".equals(sortBy))
-        {
-            sql.append(" ORDER BY title ASC");
-        }
-        else if ("Title Z-A".equals(sortBy))
-        {
-            sql.append(" ORDER BY title DESC");
-        }
-        else if ("Date Newest".equals(sortBy))
-        {
-            sql.append(" ORDER BY publication_date DESC");
-        }
-        else if ("Date Oldest".equals(sortBy))
-        {
-            sql.append(" ORDER BY publication_date ASC");
-        }
+        appendSort(sql, sortBy);
 
         Mysqlconnection mysql = new Mysqlconnection();
 
@@ -135,6 +112,26 @@ public class BookDAO
         return books;
     }
 
+    private void appendSort(StringBuilder sql, String sortBy)
+    {
+        if ("Title A-Z".equals(sortBy))
+        {
+            sql.append(" ORDER BY title ASC");
+        }
+        else if ("Title Z-A".equals(sortBy))
+        {
+            sql.append(" ORDER BY title DESC");
+        }
+        else if ("Date Newest".equals(sortBy))
+        {
+            sql.append(" ORDER BY publication_date DESC");
+        }
+        else if ("Date Oldest".equals(sortBy))
+        {
+            sql.append(" ORDER BY publication_date ASC");
+        }
+    }
+
     public Book getBookById(int id)
     {
         if (id <= 0)
@@ -143,7 +140,6 @@ public class BookDAO
         }
 
         String sql = "SELECT * FROM books WHERE id=?";
-
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -177,14 +173,12 @@ public class BookDAO
         String sql = "SELECT id FROM books WHERE "
                 + "REPLACE(REPLACE(UPPER(isbn), '-', ''), ' ', '') = ? "
                 + "AND id <> ? LIMIT 1";
-
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql))
         {
             String normalizedIsbn = isbn.replaceAll("[\\s-]", "").toUpperCase();
-
             statement.setString(1, normalizedIsbn);
             statement.setInt(2, excludedBookId);
 
@@ -212,9 +206,8 @@ public class BookDAO
         }
 
         String sql = "INSERT INTO books "
-                + "(title, author, isbn, category, publication_date, quantity) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
-
+                + "(title, author, isbn, category, publication_date, quantity, shelf, rack, section) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -226,6 +219,9 @@ public class BookDAO
             statement.setString(4, book.getCategory());
             statement.setString(5, book.getPublicationDate());
             statement.setInt(6, book.getQuantity());
+            statement.setString(7, book.getShelf());
+            statement.setString(8, book.getRack());
+            statement.setString(9, book.getSection());
 
             return statement.executeUpdate() > 0;
         }
@@ -247,9 +243,8 @@ public class BookDAO
             return false;
         }
 
-        String sql = "UPDATE books SET title=?, author=?, isbn=?, "
-                + "category=?, publication_date=?, quantity=? WHERE id=?";
-
+        String sql = "UPDATE books SET title=?, author=?, isbn=?, category=?, "
+                + "publication_date=?, quantity=?, shelf=?, rack=?, section=? WHERE id=?";
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -261,7 +256,10 @@ public class BookDAO
             statement.setString(4, book.getCategory());
             statement.setString(5, book.getPublicationDate());
             statement.setInt(6, book.getQuantity());
-            statement.setInt(7, book.getId());
+            statement.setString(7, book.getShelf());
+            statement.setString(8, book.getRack());
+            statement.setString(9, book.getSection());
+            statement.setInt(10, book.getId());
 
             return statement.executeUpdate() > 0;
         }
@@ -279,14 +277,12 @@ public class BookDAO
         }
 
         String sql = "DELETE FROM books WHERE id=?";
-
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql))
         {
             statement.setInt(1, id);
-
             return statement.executeUpdate() > 0;
         }
         catch (SQLException e)
@@ -304,7 +300,10 @@ public class BookDAO
                 rs.getString("isbn"),
                 rs.getString("category"),
                 rs.getString("publication_date"),
-                rs.getInt("quantity")
+                rs.getInt("quantity"),
+                rs.getString("shelf"),
+                rs.getString("rack"),
+                rs.getString("section")
         );
     }
 }
