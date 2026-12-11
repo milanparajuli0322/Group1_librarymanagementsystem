@@ -5,7 +5,6 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-
 import java.util.Properties;
 import java.io.FileInputStream;
 
@@ -22,9 +21,7 @@ public class DatabaseInitializer
             try (Connection connection = mysql.openConnection("db.url");
                  Statement statement = connection.createStatement())
             {
-                statement.executeUpdate(
-                    "CREATE DATABASE IF NOT EXISTS librarymanagementsystem"
-                );
+                statement.executeUpdate("CREATE DATABASE IF NOT EXISTS librarymanagementsystem");
             }
 
             try (Connection connection = mysql.openConnection("db.database"))
@@ -40,7 +37,10 @@ public class DatabaseInitializer
                         + "category VARCHAR(100) NOT NULL, "
                         + "publication_date DATE, "
                         + "quantity INT NOT NULL, "
-                        + "status VARCHAR(50) DEFAULT 'Available'"
+                        + "status VARCHAR(50) DEFAULT 'Available', "
+                        + "shelf VARCHAR(50) NOT NULL DEFAULT '', "
+                        + "rack VARCHAR(50) NOT NULL DEFAULT '', "
+                        + "section VARCHAR(50) NOT NULL DEFAULT ''"
                         + ") ENGINE=InnoDB"
                     );
 
@@ -130,35 +130,27 @@ public class DatabaseInitializer
                     insert.executeUpdate();
                 }
 
-                addColumnIfMissing(
-                    connection,
-                    "users",
-                    "role",
-                    "ALTER TABLE users ADD COLUMN role "
-                    + "VARCHAR(30) NOT NULL DEFAULT 'LIBRARIAN'"
-                );
+                addColumnIfMissing(connection, "users", "role",
+                    "ALTER TABLE users ADD COLUMN role VARCHAR(30) NOT NULL DEFAULT 'LIBRARIAN'");
 
-                addColumnIfMissing(
-                    connection,
-                    "users",
-                    "status",
-                    "ALTER TABLE users ADD COLUMN status "
-                    + "VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'"
-                );
+                addColumnIfMissing(connection, "users", "status",
+                    "ALTER TABLE users ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'");
 
-                addColumnIfMissing(
-                    connection,
-                    "members",
-                    "address",
-                    "ALTER TABLE members ADD COLUMN address "
-                    + "VARCHAR(255) NOT NULL DEFAULT ''"
-                );
+                addColumnIfMissing(connection, "members", "address",
+                    "ALTER TABLE members ADD COLUMN address VARCHAR(255) NOT NULL DEFAULT ''");
+
+                addColumnIfMissing(connection, "books", "shelf",
+                    "ALTER TABLE books ADD COLUMN shelf VARCHAR(50) NOT NULL DEFAULT ''");
+
+                addColumnIfMissing(connection, "books", "rack",
+                    "ALTER TABLE books ADD COLUMN rack VARCHAR(50) NOT NULL DEFAULT ''");
+
+                addColumnIfMissing(connection, "books", "section",
+                    "ALTER TABLE books ADD COLUMN section VARCHAR(50) NOT NULL DEFAULT ''");
 
                 try (Statement statement = connection.createStatement())
                 {
-                    statement.executeUpdate(
-                        "ALTER TABLE users MODIFY password VARCHAR(255) NOT NULL"
-                    );
+                    statement.executeUpdate("ALTER TABLE users MODIFY password VARCHAR(255) NOT NULL");
                 }
 
                 Properties props = new Properties();
@@ -172,15 +164,11 @@ public class DatabaseInitializer
                 String adminEmail = props.getProperty("admin.email");
                 String adminPassword = props.getProperty("admin.password");
 
-                if (adminUsername == null || adminEmail == null
-                    || adminPassword == null
-                    || adminUsername.trim().isEmpty()
-                    || adminEmail.trim().isEmpty()
+                if (adminUsername == null || adminEmail == null || adminPassword == null
+                    || adminUsername.trim().isEmpty() || adminEmail.trim().isEmpty()
                     || adminPassword.trim().isEmpty())
                 {
-                    throw new IllegalStateException(
-                        "Admin configuration is missing in db.properties"
-                    );
+                    throw new IllegalStateException("Admin configuration is missing in db.properties");
                 }
 
                 adminUsername = adminUsername.trim();
@@ -209,11 +197,7 @@ public class DatabaseInitializer
                     {
                         insert.setString(1, adminUsername);
                         insert.setString(2, adminEmail);
-                        insert.setString(
-                            3,
-                            PasswordUtil.hashPassword(adminPassword)
-                        );
-
+                        insert.setString(3, PasswordUtil.hashPassword(adminPassword));
                         insert.executeUpdate();
                     }
                 }
@@ -243,11 +227,8 @@ public class DatabaseInitializer
         String sql
     ) throws SQLException
     {
-        String checkSql =
-            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
-            + "WHERE TABLE_SCHEMA = DATABASE() "
-            + "AND TABLE_NAME = ? "
-            + "AND COLUMN_NAME = ?";
+        String checkSql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
+                + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?";
 
         try (PreparedStatement check = connection.prepareStatement(checkSql))
         {
