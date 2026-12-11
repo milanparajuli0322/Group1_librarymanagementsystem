@@ -1,10 +1,43 @@
 package view;
 
+import java.awt.event.ActionListener;
+import javax.swing.table.DefaultTableModel;
+
 public class MembershipPanel extends javax.swing.JPanel
 {
-    public MembershipPanel() 
+    public MembershipPanel()
     {
         initComponents();
+    }
+
+    public javax.swing.JTable getMembershipTable()
+    {
+        return membershiptable;
+    }
+
+    public void setMembershipTableModel(DefaultTableModel model)
+    {
+        membershiptable.setModel(model);
+    }
+
+    public void addMembershipListener(ActionListener listener)
+    {
+        membershipaddbutton.addActionListener(listener);
+    }
+
+    public void editMembershipListener(ActionListener listener)
+    {
+        membershipeditbutton.addActionListener(listener);
+    }
+
+    public void deleteMembershipListener(ActionListener listener)
+    {
+        membershipdeletebutton.addActionListener(listener);
+    }
+
+    public void refreshMembershipListener(ActionListener listener)
+    {
+        membeshiprefreshbutton.addActionListener(listener);
     }
 
     @SuppressWarnings("unchecked")
@@ -67,12 +100,18 @@ public class MembershipPanel extends javax.swing.JPanel
 
         add(membershipbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 760, 530));
 
+        membershipdeletebutton.setBackground(new java.awt.Color(71, 85, 105));
+        membershipdeletebutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipdeletebutton.setText("Delete");
         add(membershipdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 110, -1, 30));
 
+        membershipaddbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membershipaddbutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipaddbutton.setText("+Add");
         add(membershipaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 110, -1, 30));
 
+        membeshiprefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membeshiprefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         membeshiprefreshbutton.setText("Refresh");
         add(membeshiprefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 110, -1, 30));
 
@@ -80,6 +119,8 @@ public class MembershipPanel extends javax.swing.JPanel
         membershipplanslabel.setText("Membership Plans");
         add(membershipplanslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, -1, 30));
 
+        membershipeditbutton.setBackground(new java.awt.Color(71, 85, 105));
+        membershipeditbutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipeditbutton.setText("Edit");
         add(membershipeditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 110, -1, 30));
     }// </editor-fold>//GEN-END:initComponents

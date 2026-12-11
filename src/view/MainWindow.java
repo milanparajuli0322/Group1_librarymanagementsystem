@@ -1,13 +1,13 @@
 package view;
 
-import controller.MainWindowController;
+import controller.SessionTimeoutManager;
 import java.awt.CardLayout;
 import java.awt.event.ActionListener;
 
 public class MainWindow extends javax.swing.JFrame
 {
     private final CardLayout cardLayout = new CardLayout();
-    private final MainWindowController mainWindowController;
+    private SessionTimeoutManager sessionTimeoutManager;
 
     public MainWindow()
     {
@@ -22,9 +22,6 @@ public class MainWindow extends javax.swing.JFrame
         }
 
         initComponents();
-
-        mainWindowController = new MainWindowController(this);
-
         setLocationRelativeTo(null);
     }
 
@@ -75,7 +72,12 @@ public class MainWindow extends javax.swing.JFrame
 
     public void addAccountsListener(ActionListener listener)
     {
-        sidebaraccountsbutton8.addActionListener(listener);
+        sidebaraccountsbutton9.addActionListener(listener);
+    }
+
+    public void addSettingsListener(ActionListener listener)
+    {
+        sidebarsettingsbutton.addActionListener(listener);
     }
 
     public void showPage(String page)
@@ -95,7 +97,25 @@ public class MainWindow extends javax.swing.JFrame
 
     public void setAccountsButtonVisible(boolean visible)
     {
-        sidebaraccountsbutton8.setVisible(visible);
+        sidebaraccountsbutton9.setVisible(visible);
+    }
+
+    public void setSettingsButtonVisible(boolean visible)
+    {
+        sidebarsettingsbutton.setVisible(visible);
+    }
+
+    public void setSessionTimeoutManager(SessionTimeoutManager manager)
+    {
+        sessionTimeoutManager = manager;
+    }
+
+    public void stopSessionTimeout()
+    {
+        if (sessionTimeoutManager != null)
+        {
+            sessionTimeoutManager.stop();
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -104,6 +124,7 @@ public class MainWindow extends javax.swing.JFrame
     {
         sidebarpanel = new javax.swing.JPanel();
         smalllibralogo = new javax.swing.JLabel();
+        sidebardashboardbutton = new javax.swing.JButton();
         sidebarbooksbutton = new javax.swing.JButton();
         sidebarmembersbutton = new javax.swing.JButton();
         sidebarmembershipbutton = new javax.swing.JButton();
@@ -112,146 +133,132 @@ public class MainWindow extends javax.swing.JFrame
         sidebarreservationsbutton = new javax.swing.JButton();
         sidebarfinesbutton = new javax.swing.JButton();
         sidebarreportsbutton7 = new javax.swing.JButton();
-        sidebaraccountsbutton8 = new javax.swing.JButton();
-        sidebardashboardbutton = new javax.swing.JButton();
+        sidebarsettingsbutton = new javax.swing.JButton();
+        sidebaraccountsbutton9 = new javax.swing.JButton();
         contentpanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        sidebarpanel.setBackground(new java.awt.Color(30, 41, 59));
         sidebarpanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        sidebarpanel.setForeground(new java.awt.Color(255, 255, 255));
         sidebarpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        smalllibralogo.setIcon(
-                new javax.swing.ImageIcon(
-                        getClass().getResource("/images/Small logo.png")
-                )
-        );
+        smalllibralogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Small logo.png")));
+        sidebarpanel.add(smalllibralogo, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 170, 60));
 
-        sidebarpanel.add(
-                smalllibralogo,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 170, 60)
-        );
-
+        sidebardashboardbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebardashboardbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebardashboardbutton.setForeground(new java.awt.Color(255, 255, 255));
         sidebardashboardbutton.setText("Dashboard");
+        sidebardashboardbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebardashboardbutton.setFocusPainted(false);
         sidebardashboardbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebardashboardbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 120, 210, 40));
 
-        sidebarpanel.add(
-                sidebardashboardbutton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 120, 210, 40)
-        );
-
+        sidebarbooksbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarbooksbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebarbooksbutton.setForeground(new java.awt.Color(255, 255, 255));
         sidebarbooksbutton.setText("Books");
+        sidebarbooksbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarbooksbutton.setFocusPainted(false);
         sidebarbooksbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebarbooksbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 160, 210, 40));
 
-        sidebarpanel.add(
-                sidebarbooksbutton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 160, 210, 40)
-        );
-
+        sidebarmembersbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarmembersbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebarmembersbutton.setForeground(new java.awt.Color(255, 255, 255));
         sidebarmembersbutton.setText("Members");
+        sidebarmembersbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarmembersbutton.setFocusPainted(false);
         sidebarmembersbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebarmembersbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 200, 210, 40));
 
-        sidebarpanel.add(
-                sidebarmembersbutton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 200, 210, 40)
-        );
-
+        sidebarmembershipbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarmembershipbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebarmembershipbutton.setForeground(new java.awt.Color(255, 255, 255));
         sidebarmembershipbutton.setText("Membership Types");
+        sidebarmembershipbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarmembershipbutton.setFocusPainted(false);
         sidebarmembershipbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebarmembershipbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 240, 210, 40));
 
-        sidebarpanel.add(
-                sidebarmembershipbutton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 240, 210, 40)
-        );
-
+        sidebarborrowingbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarborrowingbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebarborrowingbutton.setForeground(new java.awt.Color(255, 255, 255));
         sidebarborrowingbutton.setText("Borrowing");
+        sidebarborrowingbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarborrowingbutton.setFocusPainted(false);
         sidebarborrowingbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebarborrowingbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 280, 210, 40));
 
-        sidebarpanel.add(
-                sidebarborrowingbutton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 280, 210, 40)
-        );
-
+        sidebaroverduebutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebaroverduebutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebaroverduebutton.setForeground(new java.awt.Color(255, 255, 255));
         sidebaroverduebutton.setText("Overdue");
+        sidebaroverduebutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebaroverduebutton.setFocusPainted(false);
         sidebaroverduebutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebaroverduebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 320, 210, 40));
 
-        sidebarpanel.add(
-                sidebaroverduebutton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 320, 210, 40)
-        );
-
+        sidebarreservationsbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarreservationsbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebarreservationsbutton.setForeground(new java.awt.Color(255, 255, 255));
         sidebarreservationsbutton.setText("Reservations");
+        sidebarreservationsbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarreservationsbutton.setFocusPainted(false);
         sidebarreservationsbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebarreservationsbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 360, 210, 40));
 
-        sidebarpanel.add(
-                sidebarreservationsbutton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 360, 210, 40)
-        );
-
+        sidebarfinesbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarfinesbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebarfinesbutton.setForeground(new java.awt.Color(255, 255, 255));
         sidebarfinesbutton.setText("Fines");
+        sidebarfinesbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarfinesbutton.setFocusPainted(false);
         sidebarfinesbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebarfinesbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 400, 210, 40));
 
-        sidebarpanel.add(
-                sidebarfinesbutton,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 400, 210, 40)
-        );
-
+        sidebarreportsbutton7.setBackground(new java.awt.Color(30, 41, 59));
         sidebarreportsbutton7.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebarreportsbutton7.setForeground(new java.awt.Color(255, 255, 255));
         sidebarreportsbutton7.setText("Reports");
+        sidebarreportsbutton7.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarreportsbutton7.setFocusPainted(false);
         sidebarreportsbutton7.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebarreportsbutton7, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 440, 210, 40));
 
-        sidebarpanel.add(
-                sidebarreportsbutton7,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 440, 210, 40)
-        );
+        sidebarsettingsbutton.setBackground(new java.awt.Color(30, 41, 59));
+        sidebarsettingsbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebarsettingsbutton.setForeground(new java.awt.Color(255, 255, 255));
+        sidebarsettingsbutton.setText("Settings");
+        sidebarsettingsbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
+        sidebarsettingsbutton.setFocusPainted(false);
+        sidebarsettingsbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebarsettingsbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 610, 210, 40));
 
-        sidebaraccountsbutton8.setFont(new java.awt.Font("Liberation Sans", 0, 18));
-        sidebaraccountsbutton8.setText("Accounts");
-        sidebaraccountsbutton8.setFocusPainted(false);
-        sidebaraccountsbutton8.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebaraccountsbutton9.setBackground(new java.awt.Color(30, 41, 59));
+        sidebaraccountsbutton9.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        sidebaraccountsbutton9.setForeground(new java.awt.Color(255, 255, 255));
+        sidebaraccountsbutton9.setText("Accounts");
+        sidebaraccountsbutton9.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
+        sidebaraccountsbutton9.setFocusPainted(false);
+        sidebaraccountsbutton9.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        sidebarpanel.add(sidebaraccountsbutton9, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 650, 210, 40));
 
-        sidebarpanel.add(
-                sidebaraccountsbutton8,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 660, 210, 40)
-        );
-
-        getContentPane().add(
-                sidebarpanel,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 700)
-        );
+        getContentPane().add(sidebarpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 700));
 
         contentpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        getContentPane().add(
-                contentpanel,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(216, 0, 800, 700)
-        );
+        getContentPane().add(contentpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(216, 0, 800, 700));
 
         pack();
-    }
-    // </editor-fold>//GEN-END:initComponents
+    }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel contentpanel;
-    private javax.swing.JButton sidebaraccountsbutton8;
+    private javax.swing.JButton sidebaraccountsbutton9;
     private javax.swing.JButton sidebarbooksbutton;
     private javax.swing.JButton sidebarborrowingbutton;
     private javax.swing.JButton sidebardashboardbutton;
@@ -259,9 +266,10 @@ public class MainWindow extends javax.swing.JFrame
     private javax.swing.JButton sidebarmembersbutton;
     private javax.swing.JButton sidebarmembershipbutton;
     private javax.swing.JButton sidebaroverduebutton;
+    private javax.swing.JPanel sidebarpanel;
     private javax.swing.JButton sidebarreportsbutton7;
     private javax.swing.JButton sidebarreservationsbutton;
-    private javax.swing.JPanel sidebarpanel;
+    private javax.swing.JButton sidebarsettingsbutton;
     private javax.swing.JLabel smalllibralogo;
     // End of variables declaration//GEN-END:variables
 }

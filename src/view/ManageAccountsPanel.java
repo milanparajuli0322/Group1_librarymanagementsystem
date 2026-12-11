@@ -1,9 +1,7 @@
 package view;
 
-import model.User;
-import java.util.List;
 import java.awt.event.ActionListener;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.JTable;
 
 public class ManageAccountsPanel extends javax.swing.JPanel
 {
@@ -32,58 +30,15 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         manageaccountsrefreshbutton.addActionListener(listener);
     }
 
-    public void setUsers(List<User> users)
+    public JTable getAccountsTable()
     {
-        DefaultTableModel model =
-                (DefaultTableModel) manageaccountstable.getModel();
-
-        model.setRowCount(0);
-
-        for (User user : users)
-        {
-            model.addRow(new Object[]
-            {
-                user.getId(),
-                user.getUsername(),
-                user.getEmail(),
-                user.getRole(),
-                user.getStatus()
-            });
-        }
-    }
-
-    public User getSelectedUser()
-    {
-        int selectedRow = manageaccountstable.getSelectedRow();
-
-        if (selectedRow == -1)
-        {
-            return null;
-        }
-
-        int modelRow = manageaccountstable.convertRowIndexToModel(selectedRow);
-
-        return new User(
-                Integer.parseInt(manageaccountstable.getModel().getValueAt(modelRow, 0).toString()),
-                manageaccountstable.getModel().getValueAt(modelRow, 1).toString(),
-                manageaccountstable.getModel().getValueAt(modelRow, 2).toString(),
-                "",
-                manageaccountstable.getModel().getValueAt(modelRow, 3).toString(),
-                manageaccountstable.getModel().getValueAt(modelRow, 4).toString()
-        );
-    }
-
-    public int getSelectedUserId()
-    {
-        User user = getSelectedUser();
-
-        return user == null ? -1 : user.getId();
+        return manageaccountstable;
     }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
+    private void initComponents()
+    {
         manageuseraccountslabel = new javax.swing.JLabel();
         manageaccountstoppanel = new javax.swing.JPanel();
         manageaccountslabel = new javax.swing.JLabel();
@@ -98,7 +53,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        manageuseraccountslabel.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        manageuseraccountslabel.setFont(new java.awt.Font("Liberation Sans", 0, 18));
         manageuseraccountslabel.setText("Manage user accounts");
         add(manageuseraccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 230, -1));
 
@@ -106,7 +61,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         manageaccountstoppanel.setPreferredSize(new java.awt.Dimension(780, 46));
         manageaccountstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        manageaccountslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        manageaccountslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30));
         manageaccountslabel.setText("Manage Accounts");
         manageaccountstoppanel.add(manageaccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
@@ -126,33 +81,33 @@ public class ManageAccountsPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Username", "Email", "Role", "Status"
             }
-        ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
-            };
-
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
-            }
-        });
+        ));
         jScrollPane1.setViewportView(manageaccountstable);
 
         manageaccountsbottomPanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 480));
 
         add(manageaccountsbottomPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 760, 520));
 
+        manageaccountsdeletebutton.setBackground(new java.awt.Color(71, 85, 105));
+        manageaccountsdeletebutton.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountsdeletebutton.setText("Delete");
         manageaccountsdeletebutton.setFocusPainted(false);
         add(manageaccountsdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 110, 90, 30));
 
+        manageaccountseditbutton.setBackground(new java.awt.Color(71, 85, 105));
+        manageaccountseditbutton.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountseditbutton.setText("Edit");
         manageaccountseditbutton.setFocusPainted(false);
         add(manageaccountseditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 110, 90, 30));
 
+        manageaccountsaddbutton.setBackground(new java.awt.Color(71, 85, 105));
+        manageaccountsaddbutton.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountsaddbutton.setText("+Add");
         manageaccountsaddbutton.setFocusPainted(false);
         add(manageaccountsaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 110, 90, 30));
 
+        manageaccountsrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
+        manageaccountsrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountsrefreshbutton.setText("Refresh");
         manageaccountsrefreshbutton.setFocusPainted(false);
         add(manageaccountsrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));

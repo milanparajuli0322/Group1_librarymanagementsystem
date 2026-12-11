@@ -1,0 +1,584 @@
+package controller;
+
+import dao.MemberDAO;
+import dao.MembershipDAO;
+import model.Member;
+import model.Membership;
+import model.UserSession;
+import view.MembersPanel;
+
+import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.List;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
+public class MembersController
+{
+    private final MembersPanel view;
+    private final MemberDAO memberDAO;
+    private final MembershipDAO membershipDAO;
+
+    public MembersController(MembersPanel view)
+    {
+        this.view = view;
+        memberDAO = new MemberDAO();
+        membershipDAO = new MembershipDAO();
+
+        initializeListeners();
+        loadMembers();
+    }
+
+    private void initializeListeners()
+    {
+        view.addMemberListener(e -> addMember());
+        view.editMemberListener(e -> editMember());
+        view.deleteMemberListener(e -> deleteMember());
+        view.refreshMemberListener(e -> loadMembers());
+
+        view.addFilterChangeListener(e -> loadMembers());
+        view.addSortChangeListener(e -> loadMembers());
+        view.addSearchListener(e -> searchMembers());
+
+        view.addClearListener(e -> {
+            view.clearFilters();
+            loadMembers();
+        });
+
+        view.addMemberTableListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    int row = view.getMembersTable().rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        view.getMembersTable().setRowSelectionInterval(row, row);
+                        showMemberProfile(row);
+                    }
+                }
+            }
+        });
+    }
+
+    private void searchMembers()
+    {
+        loadMembers(true);
+    }
+
+    private void showMemberProfile(int selectedRow)
+    {
+        if (!UserSession.isLoggedIn())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please log in to access member profiles.",
+                    "Access Denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        JTable table = view.getMembersTable();
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 8));
+
+        panel.add(new JLabel("Member ID: " + table.getValueAt(row, 1)));
+        panel.add(new JLabel("Full Name: " + table.getValueAt(row, 2)));
+        panel.add(new JLabel("Email: " + table.getValueAt(row, 3)));
+        panel.add(new JLabel("Phone: " + table.getValueAt(row, 4)));
+        panel.add(new JLabel("Address: " + table.getValueAt(row, 5)));
+        panel.add(new JLabel("Membership Type: " + table.getValueAt(row, 6)));
+        panel.add(new JLabel("Account Status: " + table.getValueAt(row, 7)));
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Member Profile",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void loadMembers()
+    {
+        loadMembers(false);
+    }
+
+    private void loadMembers(boolean showNoResults)
+    {
+        try
+        {
+            String keyword = view.getSearchText();
+            String filterType = view.getSelectedFilter();
+            String sortBy = view.getSelectedSort();
+
+            List<Member> members = memberDAO.find(
+                    keyword,
+                    filterType,
+                    sortBy
+            );
+
+            DefaultTableModel model = new DefaultTableModel(
+                    new Object[]{
+                        "ID",
+                        "Member ID",
+                        "Name",
+                        "Email",
+                        "Phone",
+                        "Address",
+                        "Type",
+                        "Status"
+                    },
+                    0
+            )
+            {
+                @Override
+                public boolean isCellEditable(int row, int column)
+                {
+                    return false;
+                }
+            };
+
+            for (Member member : members)
+            {
+                model.addRow(new Object[]{
+                    member.getId(),
+                    member.getMemberId(),
+                    member.getName(),
+                    member.getEmail(),
+                    member.getPhone(),
+                    member.getAddress(),
+                    member.getMembershipType(),
+                    member.getStatus()
+                });
+            }
+
+            view.setMembersTableModel(model);
+
+            if (showNoResults && !keyword.isEmpty() && members.isEmpty())
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "No results found. Please try another search.",
+                        "Search Results",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
+    }
+
+    private void addMember()
+    {
+        if (!UserSession.isAdmin())
+        {
+            showAdminOnlyMessage();
+            return;
+        }
+
+        JTextField nameField = new JTextField();
+        JTextField emailField = new JTextField();
+        JTextField phoneField = new JTextField();
+        JTextField addressField = new JTextField();
+
+        JComboBox<Membership> membershipBox = createMembershipComboBox();
+
+        if (membershipBox.getItemCount() == 0)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please create a membership type before registering members.",
+                    "No Membership Types",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        JPanel panel = createMemberForm(
+                nameField,
+                emailField,
+                phoneField,
+                addressField,
+                membershipBox
+        );
+
+        int result = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                "Register Member",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        Membership membership =
+                (Membership) membershipBox.getSelectedItem();
+
+        if (membership == null)
+        {
+            return;
+        }
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to register this member?",
+                "Confirm Registration",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        try
+        {
+            boolean success = memberDAO.addMember(
+                    nameField.getText(),
+                    emailField.getText(),
+                    phoneField.getText(),
+                    addressField.getText(),
+                    membership.getId()
+            );
+
+            if (!success)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Invalid information or email address already registered.",
+                        "Registration Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            loadMembers();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Member registered successfully."
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
+    }
+
+    private void editMember()
+    {
+        if (!UserSession.isAdmin())
+        {
+            showAdminOnlyMessage();
+            return;
+        }
+
+        JTable table = view.getMembersTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a member to edit."
+            );
+            return;
+        }
+
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        int memberId = Integer.parseInt(
+                table.getValueAt(row, 0).toString()
+        );
+
+        JTextField nameField = new JTextField(
+                table.getValueAt(row, 2).toString()
+        );
+
+        JTextField emailField = new JTextField(
+                table.getValueAt(row, 3).toString()
+        );
+
+        JTextField phoneField = new JTextField(
+                table.getValueAt(row, 4).toString()
+        );
+
+        JTextField addressField = new JTextField(
+                table.getValueAt(row, 5).toString()
+        );
+
+        JComboBox<Membership> membershipBox = createMembershipComboBox();
+
+        if (membershipBox.getItemCount() == 0)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "No membership types are available."
+            );
+            return;
+        }
+
+        selectMembership(
+                membershipBox,
+                table.getValueAt(row, 6).toString()
+        );
+
+        JPanel panel = createMemberForm(
+                nameField,
+                emailField,
+                phoneField,
+                addressField,
+                membershipBox
+        );
+
+        int result = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                "Edit Member",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        Membership membership =
+                (Membership) membershipBox.getSelectedItem();
+
+        if (membership == null)
+        {
+            return;
+        }
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to save these changes?",
+                "Confirm Update",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        try
+        {
+            boolean success = memberDAO.updateMember(
+                    memberId,
+                    nameField.getText(),
+                    emailField.getText(),
+                    phoneField.getText(),
+                    addressField.getText(),
+                    membership.getId()
+            );
+
+            if (!success)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Invalid information or email address already registered.",
+                        "Update Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            loadMembers();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Member updated successfully."
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
+    }
+
+    private void deleteMember()
+    {
+        if (!UserSession.isAdmin())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Access denied. Only administrators can delete members.",
+                    "Permission Denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        JTable table = view.getMembersTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a member to delete."
+            );
+            return;
+        }
+
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        int id = Integer.parseInt(
+                table.getValueAt(row, 0).toString()
+        );
+
+        String name = table.getValueAt(row, 2).toString();
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to delete member '" + name + "'?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!memberDAO.deleteMember(id))
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Failed to delete member."
+                );
+                return;
+            }
+
+            loadMembers();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Member deleted successfully."
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
+    }
+
+    private JComboBox<Membership> createMembershipComboBox()
+    {
+        JComboBox<Membership> comboBox = new JComboBox<>();
+
+        List<Membership> memberships =
+                membershipDAO.getAllMemberships();
+
+        for (Membership membership : memberships)
+        {
+            comboBox.addItem(membership);
+        }
+
+        comboBox.setRenderer((list, value, index, isSelected, cellHasFocus) ->
+        {
+            JLabel label = new JLabel(
+                    value == null ? "" : value.getTypeName()
+            );
+
+            if (isSelected)
+            {
+                label.setOpaque(true);
+                label.setBackground(list.getSelectionBackground());
+                label.setForeground(list.getSelectionForeground());
+            }
+
+            return label;
+        });
+
+        return comboBox;
+    }
+
+    private void selectMembership(
+            JComboBox<Membership> comboBox,
+            String membershipName)
+    {
+        for (int i = 0; i < comboBox.getItemCount(); i++)
+        {
+            Membership membership = comboBox.getItemAt(i);
+
+            if (membership.getTypeName().equalsIgnoreCase(membershipName))
+            {
+                comboBox.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private JPanel createMemberForm(
+            JTextField nameField,
+            JTextField emailField,
+            JTextField phoneField,
+            JTextField addressField,
+            JComboBox<Membership> membershipBox)
+    {
+        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
+
+        panel.add(new JLabel("Full Name:"));
+        panel.add(nameField);
+
+        panel.add(new JLabel("Email:"));
+        panel.add(emailField);
+
+        panel.add(new JLabel("Phone:"));
+        panel.add(phoneField);
+
+        panel.add(new JLabel("Address:"));
+        panel.add(addressField);
+
+        panel.add(new JLabel("Membership Type:"));
+        panel.add(membershipBox);
+
+        return panel;
+    }
+
+    private void showAdminOnlyMessage()
+    {
+        JOptionPane.showMessageDialog(
+                view,
+                "Only administrators can manage members.",
+                "Access Denied",
+                JOptionPane.WARNING_MESSAGE
+        );
+    }
+
+    private void showDatabaseError(RuntimeException e)
+    {
+        JOptionPane.showMessageDialog(
+                view,
+                "Database operation failed.\n" + e.getMessage(),
+                "Database Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+    }
+}

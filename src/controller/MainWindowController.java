@@ -1,9 +1,14 @@
 package controller;
 
 import view.MainWindow;
+import view.BooksPanel;
 import view.AccountsPanel;
+import view.MembershipPanel;
+import view.MembersPanel;
+import view.SettingsPanel;
 import javax.swing.JPanel;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import java.awt.Font;
 
@@ -11,7 +16,11 @@ public class MainWindowController
 {
     private final MainWindow view;
     private final UserController userController;
+    private final BookController bookController;
     private final AccountController accountController;
+    private final MembershipController membershipController;
+    private final MembersController membersController;
+    private final SettingsController settingsController;
 
     public MainWindowController(MainWindow view)
     {
@@ -20,12 +29,43 @@ public class MainWindowController
 
         initializePages();
 
+        BooksPanel booksPanel = new BooksPanel();
+        view.getContentPanel().add(booksPanel, "BOOKS");
+        bookController = new BookController(booksPanel);
+
         AccountsPanel accountsOptions = new AccountsPanel();
         view.getContentPanel().add(accountsOptions, "ACCOUNTS");
 
         accountController = new AccountController(view, accountsOptions);
 
+        MembershipPanel membershipPanel = new MembershipPanel();
+        view.getContentPanel().add(membershipPanel, "MEMBERSHIP");
+
+        membershipController = new MembershipController(membershipPanel);
+
+        MembersPanel membersPanel = new MembersPanel();
+        view.getContentPanel().add(membersPanel, "MEMBERS");
+
+        membersController = new MembersController(membersPanel);
+
+        SettingsPanel settingsPanel = new SettingsPanel();
+        view.getContentPanel().add(settingsPanel, "SETTINGS");
+
+        SessionTimeoutManager sessionTimeoutManager =
+                new SessionTimeoutManager(view);
+
+        view.setSessionTimeoutManager(sessionTimeoutManager);
+
+        settingsController = new SettingsController(
+                settingsPanel,
+                sessionTimeoutManager
+        );
+
+        view.setSettingsButtonVisible(true);
+
         initializeListeners();
+
+        sessionTimeoutManager.start();
     }
 
     private void initializePages()
@@ -35,9 +75,6 @@ public class MainWindowController
         JPanel contentPanel = view.getContentPanel();
 
         contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
-        contentPanel.add(new view.BooksPanel(), "BOOKS");
-        contentPanel.add(new view.MembersPanel(), "MEMBERS");
-        contentPanel.add(new view.MembershipPanel(), "MEMBERSHIP");
         contentPanel.add(createPlaceholder("Borrowing"), "BORROWING");
         contentPanel.add(createPlaceholder("Overdue"), "OVERDUE");
         contentPanel.add(createPlaceholder("Reservations"), "RESERVATIONS");
@@ -67,12 +104,46 @@ public class MainWindowController
         view.addDashboardListener(e -> view.showPage("DASHBOARD"));
         view.addBooksListener(e -> view.showPage("BOOKS"));
         view.addMembersListener(e -> view.showPage("MEMBERS"));
-        view.addMembershipListener(e -> view.showPage("MEMBERSHIP"));
+
+        view.addMembershipListener(e ->
+        {
+            if (userController.isAdministrator())
+            {
+                view.showPage("MEMBERSHIP");
+            }
+            else
+            {
+                showAdminAccessRequired();
+            }
+        });
+
         view.addBorrowingListener(e -> view.showPage("BORROWING"));
         view.addOverdueListener(e -> view.showPage("OVERDUE"));
         view.addReservationsListener(e -> view.showPage("RESERVATIONS"));
         view.addFinesListener(e -> view.showPage("FINES"));
         view.addReportsListener(e -> view.showPage("REPORTS"));
         view.addAccountsListener(e -> view.showPage("ACCOUNTS"));
+
+        view.addSettingsListener(e ->
+        {
+            if (userController.isAdministrator())
+            {
+                view.showPage("SETTINGS");
+            }
+            else
+            {
+                showAdminAccessRequired();
+            }
+        });
+    }
+
+    private void showAdminAccessRequired()
+    {
+        JOptionPane.showMessageDialog(
+                view,
+                "Access denied. Administrator access required.",
+                "Permission Denied",
+                JOptionPane.WARNING_MESSAGE
+        );
     }
 }

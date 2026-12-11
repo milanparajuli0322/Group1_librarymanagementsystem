@@ -6,6 +6,7 @@ import model.User;
 import model.UserSession;
 import view.LoginFrame;
 import view.MainWindow;
+
 import javax.swing.JOptionPane;
 
 public class LoginController
@@ -13,7 +14,6 @@ public class LoginController
     private final LoginFrame view;
     private final UserDAO userDAO;
     private final ActivityLogDAO activityLogDAO;
-    private final LoginSecurityManager securityManager;
 
     private User authenticatedUser;
 
@@ -22,7 +22,6 @@ public class LoginController
         this.view = view;
         userDAO = new UserDAO();
         activityLogDAO = new ActivityLogDAO();
-        securityManager = new LoginSecurityManager();
 
         initializeListeners();
     }
@@ -40,7 +39,7 @@ public class LoginController
         String username = view.getUsername();
         String password = view.getPassword();
 
-        if(username.isEmpty() || password.isEmpty())
+        if (username.isEmpty() || password.isEmpty())
         {
             JOptionPane.showMessageDialog(
                     view,
@@ -49,21 +48,25 @@ public class LoginController
             return;
         }
 
-        if(isAccountLocked(username))
+        if (isAccountLocked(username))
         {
             showLockedMessage(username);
             return;
         }
 
-        if(login(username, password))
+        if (login(username, password))
         {
             JOptionPane.showMessageDialog(view, "Login successful!");
 
             MainWindow mainWindow = new MainWindow(authenticatedUser);
+
+            MainWindowController mainWindowController =
+                    new MainWindowController(mainWindow);
+
             mainWindow.setVisible(true);
             view.dispose();
         }
-        else if(isAccountLocked(username))
+        else if (isAccountLocked(username))
         {
             showLockedMessage(username);
         }
@@ -80,7 +83,8 @@ public class LoginController
 
     private void showLockedMessage(String username)
     {
-        long remaining = getRemainingLockTime(username);
+        long remaining =
+                getRemainingLockTime(username);
 
         JOptionPane.showMessageDialog(
                 view,
@@ -99,7 +103,7 @@ public class LoginController
 
     public boolean login(String username, String password)
     {
-        if(username == null || username.trim().isEmpty()
+        if (username == null || username.trim().isEmpty()
                 || password == null || password.isEmpty())
         {
             return false;
@@ -107,7 +111,7 @@ public class LoginController
 
         String cleanUsername = username.trim();
 
-        if(securityManager.isLocked(cleanUsername))
+        if (userDAO.isLoginLocked(cleanUsername))
         {
             activityLogDAO.logActivity(
                     null,
@@ -119,18 +123,19 @@ public class LoginController
             return false;
         }
 
-        boolean loginSuccessful = userDAO.findUser(cleanUsername, password);
+        boolean loginSuccessful =
+                userDAO.findUser(cleanUsername, password);
 
-        if(loginSuccessful)
+        if (loginSuccessful)
         {
             authenticatedUser = UserSession.getCurrentUser();
 
-            if(authenticatedUser == null)
+            if (authenticatedUser == null)
             {
                 return false;
             }
 
-            securityManager.recordSuccessfulLogin(cleanUsername);
+            userDAO.clearLoginAttempts(cleanUsername);
 
             activityLogDAO.logActivity(
                     authenticatedUser.getId(),
@@ -142,14 +147,26 @@ public class LoginController
             return true;
         }
 
-        securityManager.recordFailedAttempt(cleanUsername);
+        userDAO.recordFailedLoginAttempt(cleanUsername);
 
-        activityLogDAO.logActivity(
-                null,
-                cleanUsername,
-                "FAILED_LOGIN",
-                "Incorrect username or password"
-        );
+        if (userDAO.isLoginLocked(cleanUsername))
+        {
+            activityLogDAO.logActivity(
+                    null,
+                    cleanUsername,
+                    "ACCOUNT_LOCKED",
+                    "Account locked after repeated failed login attempts"
+            );
+        }
+        else
+        {
+            activityLogDAO.logActivity(
+                    null,
+                    cleanUsername,
+                    "FAILED_LOGIN",
+                    "Incorrect username or password"
+            );
+        }
 
         return false;
     }
@@ -161,11 +178,11 @@ public class LoginController
 
     public boolean isAccountLocked(String username)
     {
-        return securityManager.isLocked(username);
+        return userDAO.isLoginLocked(username);
     }
 
     public long getRemainingLockTime(String username)
     {
-        return securityManager.getRemainingLockTime(username);
+        return userDAO.getLoginLockRemainingSeconds(username);
     }
 }

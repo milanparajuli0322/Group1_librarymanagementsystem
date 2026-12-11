@@ -2,10 +2,13 @@ package controller;
 
 import dao.BookDAO;
 import model.Book;
+import model.UserSession;
 import view.BooksPanel;
 
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -36,8 +39,30 @@ public class BookController
         view.addEditBookListener((ActionEvent e) -> editBook());
         view.addDeleteBookListener((ActionEvent e) -> deleteBook());
         view.addRefreshListener((ActionEvent e) -> loadBooks());
+        view.addSearchListener((ActionEvent e) -> searchBooks());
+        view.addClearListener((ActionEvent e) -> clearSearch());
+
         view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
         view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
+
+        view.getBooksTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    JTable table = view.getBooksTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showBookDetails();
+                    }
+                }
+            }
+        });
     }
 
     private void loadBooks()
@@ -45,42 +70,163 @@ public class BookController
         applyFiltersAndLoad();
     }
 
+    private void searchBooks()
+    {
+        applyFiltersAndLoad();
+    }
+
+    private void clearSearch()
+    {
+        view.clearSearchField();
+        view.resetFilters();
+        applyFiltersAndLoad();
+    }
+
     private void applyFiltersAndLoad()
     {
+        String keyword = view.getSearchText();
         String filterType = view.getSelectedFilter();
         String sortBy = view.getSelectedSort();
 
         try
         {
-            displayBooks(bookDAO.getFilteredAndSortedBooks(
-                    filterType,
-                    sortBy
-            ));
+            List<Book> books;
+
+            if (keyword == null || keyword.trim().isEmpty())
+            {
+                books = bookDAO.getFilteredAndSortedBooks(filterType, sortBy);
+            }
+            else
+            {
+                books = bookDAO.searchBooks(keyword, filterType, sortBy);
+            }
+
+            displayBooks(books);
+
+            if (keyword != null && !keyword.trim().isEmpty() && books.isEmpty())
+            {
+                showMessage("No results found.");
+            }
         }
         catch (RuntimeException e)
         {
-            showMessage("Unable to load books.");
+            showMessage("Unable to load books. Please check your database connection.");
         }
     }
 
     private void displayBooks(List<Book> books)
     {
-        DefaultTableModel tableModel =
-                (DefaultTableModel) view.getBooksTable().getModel();
-
+        DefaultTableModel tableModel = (DefaultTableModel) view.getBooksTable().getModel();
         tableModel.setRowCount(0);
 
         for (Book book : books)
         {
+            String status = book.getQuantity() > 0 ? "Available" : "Unavailable";
+
             tableModel.addRow(new Object[]{
                 book.getId(),
                 book.getTitle(),
                 book.getAuthor(),
                 book.getIsbn(),
                 book.getCategory(),
-                book.getQuantity()
+                formatLocation(book),
+                book.getQuantity(),
+                status
             });
         }
+    }
+
+    private String formatLocation(Book book)
+    {
+        String shelf = book.getShelf();
+        String rack = book.getRack();
+        String section = book.getSection();
+
+        boolean noLocation =
+                (shelf == null || shelf.trim().isEmpty())
+                && (rack == null || rack.trim().isEmpty())
+                && (section == null || section.trim().isEmpty());
+
+        if (noLocation)
+        {
+            return "Not assigned";
+        }
+
+        return formatLocationPart("Shelf", shelf)
+                + " | "
+                + formatLocationPart("Rack", rack)
+                + " | "
+                + formatLocationPart("Section", section);
+    }
+
+    private String formatLocationPart(String label, String value)
+    {
+        if (value == null || value.trim().isEmpty())
+        {
+            return label + " Not assigned";
+        }
+
+        String trimmedValue = value.trim();
+
+        if (trimmedValue.toLowerCase().startsWith(label.toLowerCase()))
+        {
+            return trimmedValue;
+        }
+
+        return label + " " + trimmedValue;
+    }
+
+    private void showBookDetails()
+    {
+        JTable table = view.getBooksTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            return;
+        }
+
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+        int bookId = Integer.parseInt(table.getModel().getValueAt(modelRow, 0).toString());
+
+        try
+        {
+            Book book = bookDAO.getBookById(bookId);
+
+            if (book == null)
+            {
+                showMessage("Book not found.");
+                loadBooks();
+                return;
+            }
+
+            JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+            addDetail(panel, "Book ID:", String.valueOf(book.getId()));
+            addDetail(panel, "Title:", book.getTitle());
+            addDetail(panel, "Author:", book.getAuthor());
+            addDetail(panel, "ISBN:", book.getIsbn());
+            addDetail(panel, "Category:", book.getCategory());
+            addDetail(panel, "Publication Date:", book.getPublicationDate());
+            addDetail(panel, "Quantity:", String.valueOf(book.getQuantity()));
+            addDetail(panel, "Shelf:", displayPart(book.getShelf()));
+            addDetail(panel, "Rack:", displayPart(book.getRack()));
+            addDetail(panel, "Section:", displayPart(book.getSection()));
+            addDetail(panel, "Location:", formatLocation(book));
+            addDetail(panel, "Status:", book.getQuantity() > 0 ? "Available" : "Unavailable");
+
+            JOptionPane.showMessageDialog(view, panel, "Book Details", JOptionPane.INFORMATION_MESSAGE);
+        }
+        catch (RuntimeException e)
+        {
+            showMessage("Unable to retrieve book details. Please check your database connection.");
+        }
+    }
+
+    private void addDetail(JPanel panel, String label, String value)
+    {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
     }
 
     private void addBook()
@@ -99,6 +245,19 @@ public class BookController
             if (bookDAO.isIsbnExists(book.getIsbn(), 0))
             {
                 showMessage("A book with this ISBN already exists.");
+                return;
+            }
+
+            int confirmation = JOptionPane.showConfirmDialog(
+                    view,
+                    "Are you sure you want to add this book?",
+                    "Confirm Add Book",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+
+            if (confirmation != JOptionPane.YES_OPTION)
+            {
                 return;
             }
 
@@ -158,6 +317,19 @@ public class BookController
                 return;
             }
 
+            int confirmation = JOptionPane.showConfirmDialog(
+                    view,
+                    "Are you sure you want to save these changes?",
+                    "Confirm Edit Book",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+
+            if (confirmation != JOptionPane.YES_OPTION)
+            {
+                return;
+            }
+
             if (bookDAO.updateBook(updatedBook))
             {
                 showMessage("Book updated successfully.");
@@ -180,6 +352,17 @@ public class BookController
 
     private void deleteBook()
     {
+        if (!UserSession.isAdmin())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Access denied. Only administrators can delete books.",
+                    "Permission Denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         Integer selectedId = getSelectedBookId();
 
         if (selectedId == null)
@@ -201,8 +384,7 @@ public class BookController
 
             int confirmation = JOptionPane.showConfirmDialog(
                     view,
-                    "Are you sure you want to delete \""
-                    + selectedBook.getTitle() + "\"?",
+                    "Are you sure you want to delete \"" + selectedBook.getTitle() + "\"?",
                     "Confirm Delete",
                     JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE
@@ -240,57 +422,32 @@ public class BookController
         }
 
         int modelRow = table.convertRowIndexToModel(selectedRow);
-
-        return Integer.parseInt(
-                table.getModel().getValueAt(modelRow, 0).toString()
-        );
+        return Integer.parseInt(table.getModel().getValueAt(modelRow, 0).toString());
     }
 
     private String[] promptBookDetails(Book book)
     {
-        JTextField titleField = new JTextField(
-                book == null ? "" : book.getTitle()
-        );
-
-        JTextField authorField = new JTextField(
-                book == null ? "" : book.getAuthor()
-        );
-
-        JTextField isbnField = new JTextField(
-                book == null ? "" : book.getIsbn()
-        );
-
-        JTextField categoryField = new JTextField(
-                book == null ? "" : book.getCategory()
-        );
-
-        JTextField dateField = new JTextField(
-                book == null ? "" : book.getPublicationDate()
-        );
-
-        JTextField quantityField = new JTextField(
-                book == null ? "0" : String.valueOf(book.getQuantity())
-        );
+        JTextField titleField = new JTextField(book == null ? "" : book.getTitle());
+        JTextField authorField = new JTextField(book == null ? "" : book.getAuthor());
+        JTextField isbnField = new JTextField(book == null ? "" : book.getIsbn());
+        JTextField categoryField = new JTextField(book == null ? "" : book.getCategory());
+        JTextField dateField = new JTextField(book == null ? "" : book.getPublicationDate());
+        JTextField quantityField = new JTextField(book == null ? "0" : String.valueOf(book.getQuantity()));
+        JTextField shelfField = new JTextField(book == null ? "" : book.getShelf());
+        JTextField rackField = new JTextField(book == null ? "" : book.getRack());
+        JTextField sectionField = new JTextField(book == null ? "" : book.getSection());
 
         JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
 
-        panel.add(new JLabel("Book Title:"));
-        panel.add(titleField);
-
-        panel.add(new JLabel("Author:"));
-        panel.add(authorField);
-
-        panel.add(new JLabel("ISBN:"));
-        panel.add(isbnField);
-
-        panel.add(new JLabel("Category:"));
-        panel.add(categoryField);
-
-        panel.add(new JLabel("Publication Date (YYYY-MM-DD):"));
-        panel.add(dateField);
-
-        panel.add(new JLabel("Quantity:"));
-        panel.add(quantityField);
+        addInput(panel, "Book Title:", titleField);
+        addInput(panel, "Author:", authorField);
+        addInput(panel, "ISBN:", isbnField);
+        addInput(panel, "Category:", categoryField);
+        addInput(panel, "Publication Date (YYYY-MM-DD):", dateField);
+        addInput(panel, "Quantity:", quantityField);
+        addInput(panel, "Shelf:", shelfField);
+        addInput(panel, "Rack:", rackField);
+        addInput(panel, "Section:", sectionField);
 
         int result = JOptionPane.showConfirmDialog(
                 view,
@@ -311,8 +468,17 @@ public class BookController
             isbnField.getText().trim(),
             categoryField.getText().trim(),
             dateField.getText().trim(),
-            quantityField.getText().trim()
+            quantityField.getText().trim(),
+            shelfField.getText().trim(),
+            rackField.getText().trim(),
+            sectionField.getText().trim()
         };
+    }
+
+    private void addInput(JPanel panel, String label, JTextField field)
+    {
+        panel.add(new JLabel(label));
+        panel.add(field);
     }
 
     private Book createBook(int id, String[] details)
@@ -322,44 +488,47 @@ public class BookController
         String isbn = details[2].trim();
         String category = details[3].trim();
         String publicationDate = details[4].trim();
+        String shelf = details[6].trim();
+        String rack = details[7].trim();
+        String section = details[8].trim();
 
-        if (title.isEmpty()
-                || author.isEmpty()
-                || isbn.isEmpty()
-                || category.isEmpty()
-                || publicationDate.isEmpty()
+        if (title.isEmpty() || author.isEmpty() || isbn.isEmpty()
+                || category.isEmpty() || publicationDate.isEmpty()
                 || details[5].trim().isEmpty())
         {
             throw new IllegalArgumentException("All book fields are required.");
         }
 
+        if (shelf.isEmpty() || rack.isEmpty() || section.isEmpty())
+        {
+            throw new IllegalArgumentException(
+                    "Shelf, Rack and Section are all required. None of these fields can be empty."
+            );
+        }
+
+        validateLocationField("Shelf", shelf);
+        validateLocationField("Rack", rack);
+        validateLocationField("Section", section);
+
         String normalizedIsbn = normalizeISBN(isbn);
 
         if (!isValidISBN(normalizedIsbn))
         {
-            throw new IllegalArgumentException(
-                    "Enter a valid ISBN-10 or ISBN-13."
-            );
+            throw new IllegalArgumentException("Enter a valid ISBN-10 or ISBN-13.");
         }
-
-        LocalDate date;
 
         try
         {
-            date = LocalDate.parse(publicationDate);
+            LocalDate date = LocalDate.parse(publicationDate);
+
+            if (date.isAfter(LocalDate.now()))
+            {
+                throw new IllegalArgumentException("Publication date cannot be in the future.");
+            }
         }
         catch (DateTimeParseException e)
         {
-            throw new IllegalArgumentException(
-                    "Publication date must be a valid date in YYYY-MM-DD format."
-            );
-        }
-
-        if (date.isAfter(LocalDate.now()))
-        {
-            throw new IllegalArgumentException(
-                    "Publication date cannot be in the future."
-            );
+            throw new IllegalArgumentException("Publication date must be a valid date in YYYY-MM-DD format.");
         }
 
         int quantity;
@@ -370,36 +539,38 @@ public class BookController
         }
         catch (NumberFormatException e)
         {
-            throw new IllegalArgumentException(
-                    "Quantity must be a valid whole number."
-            );
+            throw new IllegalArgumentException("Quantity must be a valid whole number.");
         }
 
         if (quantity < 0)
         {
+            throw new IllegalArgumentException("Quantity cannot be negative.");
+        }
+
+        return new Book(id, title, author, normalizedIsbn, category, publicationDate,
+                quantity, shelf, rack, section);
+    }
+
+    private void validateLocationField(String fieldName, String value)
+    {
+        if (!value.matches("[A-Za-z0-9]+"))
+        {
             throw new IllegalArgumentException(
-                    "Quantity cannot be negative."
+                    fieldName + " can contain only letters and numbers. Spaces and special characters are not allowed."
             );
         }
 
-        return new Book(
-                id,
-                title,
-                author,
-                normalizedIsbn,
-                category,
-                publicationDate,
-                quantity
-        );
+        if (value.matches("0+"))
+        {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot be zero. Enter letters, a positive number, or a combination of both."
+            );
+        }
     }
 
     private String normalizeISBN(String isbn)
     {
-        String value = isbn.trim().replaceFirst(
-                "(?i)^ISBN(?:-1[03])?\\s*:?\\s*",
-                ""
-        );
-
+        String value = isbn.trim().replaceFirst("(?i)^ISBN(?:-1[03])?\\s*:?\\s*", "");
         return value.replaceAll("[\\s\\-‐-‒–—.()]", "").toUpperCase();
     }
 
@@ -418,10 +589,7 @@ public class BookController
 
             for (int i = 0; i < 10; i++)
             {
-                int digit = value.charAt(i) == 'X'
-                        ? 10
-                        : Character.getNumericValue(value.charAt(i));
-
+                int digit = value.charAt(i) == 'X' ? 10 : Character.getNumericValue(value.charAt(i));
                 sum += digit * (10 - i);
             }
 
@@ -439,11 +607,15 @@ public class BookController
             }
 
             int checkDigit = (10 - (sum % 10)) % 10;
-
             return checkDigit == Character.getNumericValue(value.charAt(12));
         }
 
         return false;
+    }
+
+    private String displayPart(String value)
+    {
+        return value == null || value.trim().isEmpty() ? "Not assigned" : value;
     }
 
     private void showMessage(String message)

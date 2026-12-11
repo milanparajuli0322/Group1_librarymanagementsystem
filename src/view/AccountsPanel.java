@@ -44,14 +44,20 @@ public class AccountsPanel extends javax.swing.JPanel
         accountsbottompanel.setForeground(new java.awt.Color(204, 204, 204));
         accountsbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        accountslogoutbutton.setBackground(new java.awt.Color(30, 41, 59));
+        accountslogoutbutton.setForeground(new java.awt.Color(255, 255, 255));
         accountslogoutbutton.setText("Logout");
         accountslogoutbutton.setFocusPainted(false);
         accountsbottompanel.add(accountslogoutbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 40, 160, 30));
 
+        accountschhangepasswordbutton.setBackground(new java.awt.Color(71, 85, 105));
+        accountschhangepasswordbutton.setForeground(new java.awt.Color(255, 255, 255));
         accountschhangepasswordbutton.setText("Change Password");
         accountschhangepasswordbutton.setFocusPainted(false);
         accountsbottompanel.add(accountschhangepasswordbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, 160, 30));
 
+        accountsmanageaccountsbutton.setBackground(new java.awt.Color(71, 85, 105));
+        accountsmanageaccountsbutton.setForeground(new java.awt.Color(255, 255, 255));
         accountsmanageaccountsbutton.setText("Manage Accounts");
         accountsmanageaccountsbutton.setFocusPainted(false);
         accountsbottompanel.add(accountsmanageaccountsbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 40, 160, 30));
