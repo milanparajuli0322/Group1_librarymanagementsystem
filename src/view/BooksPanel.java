@@ -2,12 +2,38 @@ package view;
 
 import java.awt.event.ActionListener;
 import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
 
 public class BooksPanel extends javax.swing.JPanel
 {
     public BooksPanel()
     {
         initComponents();
+        configureBooksTable();
+        configureLocationFilters();
+    }
+
+    private void configureBooksTable()
+    {
+        bookstable.setModel(new DefaultTableModel(
+            new Object[][]{},
+            new String[]{
+                "ID", "Title", "Author", "ISBN", "Category", "Qty", "Location", "Status"
+            }
+        ) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex)
+            {
+                return false;
+            }
+        });
+    }
+
+    private void configureLocationFilters()
+    {
+        booksfiltercombobox.setModel(new javax.swing.DefaultComboBoxModel<>(
+            new String[]{"Filter", "Category", "Author", "Shelf", "Rack", "Section"}
+        ));
     }
 
     public JTable getBooksTable()
