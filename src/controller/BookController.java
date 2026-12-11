@@ -2,6 +2,7 @@ package controller;
 
 import dao.BookDAO;
 import model.Book;
+import model.UserSession;
 import view.BooksPanel;
 
 import java.awt.GridLayout;
@@ -247,6 +248,19 @@ public class BookController
                 return;
             }
 
+            int confirmation = JOptionPane.showConfirmDialog(
+                    view,
+                    "Are you sure you want to add this book?",
+                    "Confirm Add Book",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+
+            if (confirmation != JOptionPane.YES_OPTION)
+            {
+                return;
+            }
+
             if (bookDAO.addBook(book))
             {
                 showMessage("Book added successfully.");
@@ -303,6 +317,19 @@ public class BookController
                 return;
             }
 
+            int confirmation = JOptionPane.showConfirmDialog(
+                    view,
+                    "Are you sure you want to save these changes?",
+                    "Confirm Edit Book",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+
+            if (confirmation != JOptionPane.YES_OPTION)
+            {
+                return;
+            }
+
             if (bookDAO.updateBook(updatedBook))
             {
                 showMessage("Book updated successfully.");
@@ -325,6 +352,17 @@ public class BookController
 
     private void deleteBook()
     {
+        if (!UserSession.isAdmin())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Access denied. Only administrators can delete books.",
+                    "Permission Denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         Integer selectedId = getSelectedBookId();
 
         if (selectedId == null)

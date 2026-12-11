@@ -422,7 +422,12 @@ public class MembersController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminOnlyMessage();
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Access denied. Only administrators can delete members.",
+                    "Permission Denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
             return;
         }
 
