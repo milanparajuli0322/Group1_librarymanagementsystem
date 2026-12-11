@@ -27,25 +27,26 @@ public class SessionTimeoutManager
     private JDialog warningDialog;
     private WindowAdapter windowLifecycleListener;
     private boolean active;
-    private final int timeoutMinutes;
+    private int timeoutMinutes;
 
     public SessionTimeoutManager(MainWindow mainWindow)
     {
         this.mainWindow = mainWindow;
 
-        int configuredTimeout;
-
         try
         {
-            configuredTimeout = new ApplicationSettingsDAO()
+            timeoutMinutes = new ApplicationSettingsDAO()
                     .getSessionTimeoutMinutes();
+
+            if (timeoutMinutes < 2 || timeoutMinutes > 1440)
+            {
+                timeoutMinutes = 5;
+            }
         }
         catch (RuntimeException e)
         {
-            configuredTimeout = 5;
+            timeoutMinutes = 5;
         }
-
-        timeoutMinutes = configuredTimeout;
 
         idleTimer = new Timer(
                 timeoutMinutes * 60 * 1000,
@@ -105,6 +106,34 @@ public class SessionTimeoutManager
         if (mainWindow.isShowing())
         {
             activate();
+        }
+    }
+
+    public void updateTimeoutMinutes(int minutes)
+    {
+        if (minutes < 2 || minutes > 1440)
+        {
+            throw new IllegalArgumentException(
+                    "Session timeout must be between 2 and 1440 minutes."
+            );
+        }
+
+        timeoutMinutes = minutes;
+
+        idleTimer.setInitialDelay(timeoutMinutes * 60 * 1000);
+        idleTimer.setDelay(timeoutMinutes * 60 * 1000);
+
+        warningTimer.setInitialDelay(
+                (timeoutMinutes - 1) * 60 * 1000
+        );
+
+        warningTimer.setDelay(
+                (timeoutMinutes - 1) * 60 * 1000
+        );
+
+        if (active)
+        {
+            resetTimers();
         }
     }
 
@@ -250,6 +279,9 @@ public class SessionTimeoutManager
         mainWindow.dispose();
 
         LoginFrame loginFrame = new LoginFrame();
+
+        new LoginController(loginFrame);
+
         loginFrame.setLocationRelativeTo(null);
         loginFrame.setVisible(true);
     }

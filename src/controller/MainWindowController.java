@@ -51,16 +51,20 @@ public class MainWindowController
         SettingsPanel settingsPanel = new SettingsPanel();
         view.getContentPanel().add(settingsPanel, "SETTINGS");
 
-        settingsController = new SettingsController(settingsPanel);
+        SessionTimeoutManager sessionTimeoutManager =
+                new SessionTimeoutManager(view);
+
+        view.setSessionTimeoutManager(sessionTimeoutManager);
+
+        settingsController = new SettingsController(
+                settingsPanel,
+                sessionTimeoutManager
+        );
 
         view.setSettingsButtonVisible(true);
 
         initializeListeners();
 
-        SessionTimeoutManager sessionTimeoutManager =
-                new SessionTimeoutManager(view);
-
-        view.setSessionTimeoutManager(sessionTimeoutManager);
         sessionTimeoutManager.start();
     }
 

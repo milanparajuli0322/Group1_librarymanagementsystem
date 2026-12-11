@@ -9,10 +9,15 @@ public class SettingsController
 {
     private final SettingsPanel view;
     private final ApplicationSettingsDAO settingsDAO;
+    private final SessionTimeoutManager sessionTimeoutManager;
 
-    public SettingsController(SettingsPanel view)
+    public SettingsController(
+            SettingsPanel view,
+            SessionTimeoutManager sessionTimeoutManager
+    )
     {
         this.view = view;
+        this.sessionTimeoutManager = sessionTimeoutManager;
         settingsDAO = new ApplicationSettingsDAO();
 
         view.addSaveListener(e -> saveSettings());
@@ -54,6 +59,8 @@ public class SettingsController
             int timeoutMinutes = view.getTimeoutMinutes();
 
             settingsDAO.updateSessionTimeoutMinutes(timeoutMinutes);
+
+            sessionTimeoutManager.updateTimeoutMinutes(timeoutMinutes);
 
             JOptionPane.showMessageDialog(
                     view,
