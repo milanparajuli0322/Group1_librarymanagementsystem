@@ -458,16 +458,19 @@ public class BookController
                 || category.isEmpty() || publicationDate.isEmpty()
                 || details[5].trim().isEmpty())
         {
-            throw new IllegalArgumentException("All book fields except shelf location are required.");
+            throw new IllegalArgumentException("All book fields are required.");
         }
 
-        boolean noLocation = shelf.isEmpty() && rack.isEmpty() && section.isEmpty();
-        boolean completeLocation = !shelf.isEmpty() && !rack.isEmpty() && !section.isEmpty();
-
-        if (!noLocation && !completeLocation)
+        if (shelf.isEmpty() || rack.isEmpty() || section.isEmpty())
         {
-            throw new IllegalArgumentException("Enter all three location fields: shelf, rack and section, or leave all three empty.");
+            throw new IllegalArgumentException(
+                    "Shelf, Rack and Section are all required. None of these fields can be empty."
+            );
         }
+
+        validateLocationField("Shelf", shelf);
+        validateLocationField("Rack", rack);
+        validateLocationField("Section", section);
 
         String normalizedIsbn = normalizeISBN(isbn);
 
@@ -508,6 +511,23 @@ public class BookController
 
         return new Book(id, title, author, normalizedIsbn, category, publicationDate,
                 quantity, shelf, rack, section);
+    }
+
+    private void validateLocationField(String fieldName, String value)
+    {
+        if (!value.matches("[A-Za-z0-9]+"))
+        {
+            throw new IllegalArgumentException(
+                    fieldName + " can contain only letters and numbers. Spaces and special characters are not allowed."
+            );
+        }
+
+        if (value.matches("0+"))
+        {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot be zero. Enter letters, a positive number, or a combination of both."
+            );
+        }
     }
 
     private String normalizeISBN(String isbn)
