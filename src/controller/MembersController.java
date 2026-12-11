@@ -56,7 +56,7 @@ public class MembersController
             @Override
             public void mouseClicked(MouseEvent e)
             {
-                if (e.getClickCount() == 1)
+                if (e.getClickCount() == 2)
                 {
                     int row = view.getMembersTable().rowAtPoint(e.getPoint());
 
@@ -236,6 +236,19 @@ public class MembersController
             return;
         }
 
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to register this member?",
+                "Confirm Registration",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
         try
         {
             boolean success = memberDAO.addMember(
@@ -353,6 +366,19 @@ public class MembersController
                 (Membership) membershipBox.getSelectedItem();
 
         if (membership == null)
+        {
+            return;
+        }
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to save these changes?",
+                "Confirm Update",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
         {
             return;
         }

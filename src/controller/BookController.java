@@ -128,11 +128,51 @@ public class BookController
                 book.getAuthor(),
                 book.getIsbn(),
                 book.getCategory(),
+                formatLocation(book),
                 book.getQuantity(),
-                book.getLocation(),
                 status
             });
         }
+    }
+
+    private String formatLocation(Book book)
+    {
+        String shelf = book.getShelf();
+        String rack = book.getRack();
+        String section = book.getSection();
+
+        boolean noLocation =
+                (shelf == null || shelf.trim().isEmpty())
+                && (rack == null || rack.trim().isEmpty())
+                && (section == null || section.trim().isEmpty());
+
+        if (noLocation)
+        {
+            return "Not assigned";
+        }
+
+        return formatLocationPart("Shelf", shelf)
+                + " | "
+                + formatLocationPart("Rack", rack)
+                + " | "
+                + formatLocationPart("Section", section);
+    }
+
+    private String formatLocationPart(String label, String value)
+    {
+        if (value == null || value.trim().isEmpty())
+        {
+            return label + " Not assigned";
+        }
+
+        String trimmedValue = value.trim();
+
+        if (trimmedValue.toLowerCase().startsWith(label.toLowerCase()))
+        {
+            return trimmedValue;
+        }
+
+        return label + " " + trimmedValue;
     }
 
     private void showBookDetails()
@@ -171,7 +211,7 @@ public class BookController
             addDetail(panel, "Shelf:", displayPart(book.getShelf()));
             addDetail(panel, "Rack:", displayPart(book.getRack()));
             addDetail(panel, "Section:", displayPart(book.getSection()));
-            addDetail(panel, "Location:", book.getLocation());
+            addDetail(panel, "Location:", formatLocation(book));
             addDetail(panel, "Status:", book.getQuantity() > 0 ? "Available" : "Unavailable");
 
             JOptionPane.showMessageDialog(view, panel, "Book Details", JOptionPane.INFORMATION_MESSAGE);

@@ -2,31 +2,13 @@ package view;
 
 import java.awt.event.ActionListener;
 import javax.swing.JTable;
-import javax.swing.table.DefaultTableModel;
 
 public class BooksPanel extends javax.swing.JPanel
 {
     public BooksPanel()
     {
         initComponents();
-        configureBooksTable();
         configureLocationFilters();
-    }
-
-    private void configureBooksTable()
-    {
-        bookstable.setModel(new DefaultTableModel(
-            new Object[][]{},
-            new String[]{
-                "ID", "Title", "Author", "ISBN", "Category", "Qty", "Location", "Status"
-            }
-        ) {
-            @Override
-            public boolean isCellEditable(int rowIndex, int columnIndex)
-            {
-                return false;
-            }
-        });
     }
 
     private void configureLocationFilters()
@@ -114,7 +96,7 @@ public class BooksPanel extends javax.swing.JPanel
     {
         bookssortcombobox.addActionListener(listener);
     }
-   
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -144,7 +126,7 @@ public class BooksPanel extends javax.swing.JPanel
         bookstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         bookstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        bookslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        bookslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30));
         bookslabel.setText("Books");
         bookstoppanel.add(bookslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
@@ -183,7 +165,7 @@ public class BooksPanel extends javax.swing.JPanel
         bookssearchbutton.setFocusPainted(false);
         add(bookssearchbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
 
-        bookcataloguelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        bookcataloguelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18));
         bookcataloguelabel.setText("Book Catalogue");
         add(bookcataloguelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 140, 30));
 
@@ -191,22 +173,17 @@ public class BooksPanel extends javax.swing.JPanel
         booksbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         bookstable.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null}
-            },
+            new Object [][] {},
             new String [] {
-                "ID", "Title", "Author", "ISBN", "Category", "Qty", "Status"
+                "ID", "Title", "Author", "ISBN", "Category", "Location", "Qty", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false, false
+                false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
+                return canEdit[columnIndex];
             }
         });
         jScrollPane1.setViewportView(bookstable);
@@ -226,12 +203,17 @@ public class BooksPanel extends javax.swing.JPanel
         booksrefreshbutton.setText("Refresh");
         booksrefreshbutton.setFocusPainted(false);
         add(booksrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
+
         add(bookssearchfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 150, 320, 30));
 
-        booksfiltercombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Filter", "Category", "Author" }));
+        booksfiltercombobox.setModel(new javax.swing.DefaultComboBoxModel<>(
+            new String[]{"Filter", "Category", "Author"}
+        ));
         add(booksfiltercombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 100, 30));
 
-        bookssortcombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Sort", "Title A-Z", "Title Z-A", "Date Newest", "Date Oldest" }));
+        bookssortcombobox.setModel(new javax.swing.DefaultComboBoxModel<>(
+            new String[]{"Sort", "Title A-Z", "Title Z-A", "Date Newest", "Date Oldest"}
+        ));
         add(bookssortcombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 150, -1, 30));
     }// </editor-fold>//GEN-END:initComponents
 
