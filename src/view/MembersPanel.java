@@ -91,6 +91,11 @@ public class MembersPanel extends javax.swing.JPanel
         membersfiltercombobox.setSelectedIndex(0);
         memberssortcombobox.setSelectedIndex(0);
     }
+    
+    public void addSuspendReactivateListener(ActionListener listener)
+    {
+        memberssuspendbutton.addActionListener(listener);
+    }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
