@@ -51,7 +51,7 @@ public class MembersController
             loadMembers();
         });
 
-        view.addSuspendReactivateListener(e -> openSuspendReactivate());
+        view.addSuspendReactivateListener(e -> suspendOrReactivateMember());
 
         view.addMemberTableListener(new MouseAdapter()
         {
@@ -72,7 +72,7 @@ public class MembersController
         });
     }
 
-    private void openSuspendReactivate()
+    private void suspendOrReactivateMember()
     {
         if (!UserSession.isAdmin())
         {
@@ -85,12 +85,179 @@ public class MembersController
             return;
         }
 
-        JOptionPane.showMessageDialog(
-                view,
-                "Administrator access granted. Suspend/Reactivate functionality will be implemented later.",
-                "Administrator Access",
-                JOptionPane.INFORMATION_MESSAGE
+        JTable table = view.getMembersTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a member first.",
+                    "No Member Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        int memberId = Integer.parseInt(
+                table.getModel().getValueAt(row, 0).toString()
         );
+
+        String memberName = table.getModel().getValueAt(row, 2).toString();
+        String currentStatus = table.getModel().getValueAt(row, 7).toString();
+
+        if ("ACTIVE".equalsIgnoreCase(currentStatus))
+        {
+            suspendMember(memberId, memberName);
+        }
+        else if ("INACTIVE".equalsIgnoreCase(currentStatus))
+        {
+            reactivateMember(memberId, memberName);
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The selected member has an invalid account status.",
+                    "Invalid Status",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void suspendMember(int memberId, String memberName)
+    {
+        JTextField reasonField = new JTextField();
+
+        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
+        panel.add(new JLabel("Suspend member: " + memberName));
+        panel.add(new JLabel("Reason for suspension:"));
+        panel.add(reasonField);
+
+        int result = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                "Suspend Member",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        String reason = reasonField.getText().trim();
+
+        if (reason.isEmpty())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please enter a reason for suspension.",
+                    "Reason Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (reason.length() > 255)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The reason cannot exceed 255 characters.",
+                    "Invalid Reason",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to suspend " + memberName + "?",
+                "Confirm Suspension",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        changeMemberStatus(
+                memberId,
+                "INACTIVE",
+                reason,
+                "Member suspended successfully."
+        );
+    }
+
+    private void reactivateMember(int memberId, String memberName)
+    {
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to reactivate " + memberName + "?",
+                "Confirm Reactivation",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        changeMemberStatus(
+                memberId,
+                "ACTIVE",
+                "",
+                "Member reactivated successfully."
+        );
+    }
+
+    private void changeMemberStatus(
+            int memberId,
+            String status,
+            String reason,
+            String successMessage)
+    {
+        try
+        {
+            boolean success = memberDAO.changeMemberStatus(
+                    memberId,
+                    status,
+                    reason
+            );
+
+            if (!success)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The member's status could not be changed. "
+                        + "The member may already have this status.",
+                        "Status Update Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                loadMembers();
+                return;
+            }
+
+            loadMembers();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    successMessage,
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
     }
 
     private void searchMembers()
@@ -116,13 +283,13 @@ public class MembersController
 
         JPanel panel = new JPanel(new GridLayout(0, 1, 5, 8));
 
-        panel.add(new JLabel("Member ID: " + table.getValueAt(row, 1)));
-        panel.add(new JLabel("Full Name: " + table.getValueAt(row, 2)));
-        panel.add(new JLabel("Email: " + table.getValueAt(row, 3)));
-        panel.add(new JLabel("Phone: " + table.getValueAt(row, 4)));
-        panel.add(new JLabel("Address: " + table.getValueAt(row, 5)));
-        panel.add(new JLabel("Membership Type: " + table.getValueAt(row, 6)));
-        panel.add(new JLabel("Account Status: " + table.getValueAt(row, 7)));
+        panel.add(new JLabel("Member ID: " + table.getModel().getValueAt(row, 1)));
+        panel.add(new JLabel("Full Name: " + table.getModel().getValueAt(row, 2)));
+        panel.add(new JLabel("Email: " + table.getModel().getValueAt(row, 3)));
+        panel.add(new JLabel("Phone: " + table.getModel().getValueAt(row, 4)));
+        panel.add(new JLabel("Address: " + table.getModel().getValueAt(row, 5)));
+        panel.add(new JLabel("Membership Type: " + table.getModel().getValueAt(row, 6)));
+        panel.add(new JLabel("Account Status: " + table.getModel().getValueAt(row, 7)));
 
         JOptionPane.showMessageDialog(
                 view,
@@ -329,23 +496,23 @@ public class MembersController
         int row = table.convertRowIndexToModel(selectedRow);
 
         int memberId = Integer.parseInt(
-                table.getValueAt(row, 0).toString()
+                table.getModel().getValueAt(row, 0).toString()
         );
 
         JTextField nameField = new JTextField(
-                table.getValueAt(row, 2).toString()
+                table.getModel().getValueAt(row, 2).toString()
         );
 
         JTextField emailField = new JTextField(
-                table.getValueAt(row, 3).toString()
+                table.getModel().getValueAt(row, 3).toString()
         );
 
         JTextField phoneField = new JTextField(
-                table.getValueAt(row, 4).toString()
+                table.getModel().getValueAt(row, 4).toString()
         );
 
         JTextField addressField = new JTextField(
-                table.getValueAt(row, 5).toString()
+                table.getModel().getValueAt(row, 5).toString()
         );
 
         JComboBox<Membership> membershipBox = createMembershipComboBox();
@@ -361,7 +528,7 @@ public class MembersController
 
         selectMembership(
                 membershipBox,
-                table.getValueAt(row, 6).toString()
+                table.getModel().getValueAt(row, 6).toString()
         );
 
         JPanel panel = createMemberForm(
@@ -469,10 +636,10 @@ public class MembersController
         int row = table.convertRowIndexToModel(selectedRow);
 
         int id = Integer.parseInt(
-                table.getValueAt(row, 0).toString()
+                table.getModel().getValueAt(row, 0).toString()
         );
 
-        String name = table.getValueAt(row, 2).toString();
+        String name = table.getModel().getValueAt(row, 2).toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
