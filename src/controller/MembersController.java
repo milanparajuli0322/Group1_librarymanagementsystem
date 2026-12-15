@@ -41,6 +41,7 @@ public class MembersController
         view.editMemberListener(e -> editMember());
         view.deleteMemberListener(e -> deleteMember());
         view.refreshMemberListener(e -> loadMembers());
+        view.addSuspendReactivateListener(e -> suspendOrReactivateMember());
 
         view.addFilterChangeListener(e -> loadMembers());
         view.addSortChangeListener(e -> loadMembers());
@@ -68,6 +69,180 @@ public class MembersController
                 }
             }
         });
+    }
+
+    private void suspendOrReactivateMember()
+    {
+        if (!UserSession.isAdmin())
+        {
+            showAdminOnlyMessage();
+            return;
+        }
+
+        JTable table = view.getMembersTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a member first.",
+                    "No Member Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        int memberId = Integer.parseInt(
+                table.getValueAt(row, 0).toString()
+        );
+
+        String memberName = table.getValueAt(row, 2).toString();
+        String currentStatus = table.getValueAt(row, 7).toString();
+
+        if ("ACTIVE".equalsIgnoreCase(currentStatus))
+        {
+            suspendMember(memberId, memberName);
+        }
+        else if ("INACTIVE".equalsIgnoreCase(currentStatus))
+        {
+            reactivateMember(memberId, memberName);
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The selected member has an invalid account status.",
+                    "Invalid Status",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void suspendMember(int memberId, String memberName)
+    {
+        JTextField reasonField = new JTextField();
+
+        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
+        panel.add(new JLabel("Suspend member: " + memberName));
+        panel.add(new JLabel("Reason for suspension:"));
+        panel.add(reasonField);
+
+        int result = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                "Suspend Member",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        String reason = reasonField.getText().trim();
+
+        if (reason.isEmpty())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please enter a reason for suspension.",
+                    "Reason Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (reason.length() > 255)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The reason cannot exceed 255 characters.",
+                    "Invalid Reason",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to suspend " + memberName + "?",
+                "Confirm Suspension",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        changeMemberStatus(memberId, "INACTIVE", reason,
+                "Member suspended successfully.");
+    }
+
+    private void reactivateMember(int memberId, String memberName)
+    {
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to reactivate " + memberName + "?",
+                "Confirm Reactivation",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        changeMemberStatus(memberId, "ACTIVE", "",
+                "Member reactivated successfully.");
+    }
+
+    private void changeMemberStatus(
+            int memberId,
+            String status,
+            String reason,
+            String successMessage)
+    {
+        try
+        {
+            boolean success = memberDAO.changeMemberStatus(
+                    memberId,
+                    status,
+                    reason
+            );
+
+            if (!success)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The member's status could not be changed. "
+                        + "The member may already have this status.",
+                        "Status Update Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                loadMembers();
+                return;
+            }
+
+            loadMembers();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    successMessage,
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
     }
 
     private void searchMembers()

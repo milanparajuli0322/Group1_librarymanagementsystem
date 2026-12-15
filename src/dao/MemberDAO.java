@@ -20,7 +20,7 @@ public class MemberDAO
 
     private void createTableIfNotExists()
     {
-        String sql = "CREATE TABLE IF NOT EXISTS members ("
+        String membersSQL = "CREATE TABLE IF NOT EXISTS members ("
                 + "id INT AUTO_INCREMENT PRIMARY KEY, "
                 + "member_id VARCHAR(30) UNIQUE, "
                 + "name VARCHAR(100) NOT NULL, "
@@ -36,16 +36,27 @@ public class MemberDAO
                 + "ON UPDATE CASCADE ON DELETE RESTRICT"
                 + ") ENGINE=InnoDB";
 
+        String historySQL = "CREATE TABLE IF NOT EXISTS member_status_history ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "member_id INT NOT NULL, "
+                + "action VARCHAR(20) NOT NULL, "
+                + "reason VARCHAR(255) NOT NULL DEFAULT '', "
+                + "changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                + "FOREIGN KEY (member_id) REFERENCES members(id) "
+                + "ON DELETE CASCADE"
+                + ") ENGINE=InnoDB";
+
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
              Statement statement = connection.createStatement())
         {
-            statement.executeUpdate(sql);
+            statement.executeUpdate(membersSQL);
+            statement.executeUpdate(historySQL);
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to create members table.", e);
+            throw new RuntimeException("Failed to initialize member tables.", e);
         }
     }
 
@@ -152,6 +163,108 @@ public class MemberDAO
         }
 
         return members;
+    }
+
+    public boolean changeMemberStatus(int id, String newStatus, String reason)
+    {
+        if (id <= 0 || newStatus == null)
+        {
+            return false;
+        }
+
+        String status = newStatus.trim().toUpperCase();
+
+        if (!status.equals("ACTIVE") && !status.equals("INACTIVE"))
+        {
+            return false;
+        }
+
+        String trimmedReason = reason == null ? "" : reason.trim();
+
+        if (status.equals("INACTIVE")
+                && (trimmedReason.isEmpty() || trimmedReason.length() > 255))
+        {
+            return false;
+        }
+
+        String selectSQL = "SELECT status FROM members WHERE id=? FOR UPDATE";
+        String updateSQL = "UPDATE members SET status=? WHERE id=?";
+        String historySQL = "INSERT INTO member_status_history "
+                + "(member_id, action, reason) VALUES (?, ?, ?)";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection())
+        {
+            connection.setAutoCommit(false);
+
+            try
+            {
+                String currentStatus;
+
+                try (PreparedStatement selectStatement =
+                        connection.prepareStatement(selectSQL))
+                {
+                    selectStatement.setInt(1, id);
+
+                    try (ResultSet rs = selectStatement.executeQuery())
+                    {
+                        if (!rs.next())
+                        {
+                            connection.rollback();
+                            return false;
+                        }
+
+                        currentStatus = rs.getString("status");
+                    }
+                }
+
+                if (currentStatus != null
+                        && currentStatus.equalsIgnoreCase(status))
+                {
+                    connection.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement updateStatement =
+                        connection.prepareStatement(updateSQL))
+                {
+                    updateStatement.setString(1, status);
+                    updateStatement.setInt(2, id);
+
+                    if (updateStatement.executeUpdate() == 0)
+                    {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                String action = status.equals("INACTIVE")
+                        ? "SUSPENDED"
+                        : "REACTIVATED";
+
+                try (PreparedStatement historyStatement =
+                        connection.prepareStatement(historySQL))
+                {
+                    historyStatement.setInt(1, id);
+                    historyStatement.setString(2, action);
+                    historyStatement.setString(3, trimmedReason);
+                    historyStatement.executeUpdate();
+                }
+
+                connection.commit();
+                return true;
+            }
+            catch (SQLException e)
+            {
+                connection.rollback();
+                throw e;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to change member status.", e);
+        }
     }
 
     public boolean addMember(String name, String email,
