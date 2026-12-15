@@ -4,6 +4,7 @@ import database.Mysqlconnection;
 import model.Book;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -266,6 +267,96 @@ public class BookDAO
         catch (SQLException e)
         {
             throw new RuntimeException("Failed to update book.", e);
+        }
+    }
+
+    public boolean recordBookReport(int bookId, String reportType, int quantity,
+            Date reportDate, String description)
+    {
+        if (bookId <= 0 || quantity <= 0 || reportDate == null
+                || reportType == null
+                || (!"LOST".equals(reportType) && !"DAMAGED".equals(reportType)))
+        {
+            return false;
+        }
+
+        String selectSql = "SELECT quantity FROM books WHERE id=? FOR UPDATE";
+        String insertSql = "INSERT INTO book_reports "
+                + "(book_id, report_type, quantity, report_date, description) "
+                + "VALUES (?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE books SET quantity=quantity-? WHERE id=?";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection())
+        {
+            connection.setAutoCommit(false);
+
+            try
+            {
+                int availableQuantity;
+
+                try (PreparedStatement selectStatement = connection.prepareStatement(selectSql))
+                {
+                    selectStatement.setInt(1, bookId);
+
+                    try (ResultSet rs = selectStatement.executeQuery())
+                    {
+                        if (!rs.next())
+                        {
+                            connection.rollback();
+                            return false;
+                        }
+
+                        availableQuantity = rs.getInt("quantity");
+                    }
+                }
+
+                if (quantity > availableQuantity)
+                {
+                    connection.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement insertStatement = connection.prepareStatement(insertSql))
+                {
+                    insertStatement.setInt(1, bookId);
+                    insertStatement.setString(2, reportType);
+                    insertStatement.setInt(3, quantity);
+                    insertStatement.setDate(4, reportDate);
+                    insertStatement.setString(5, description);
+
+                    if (insertStatement.executeUpdate() <= 0)
+                    {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                try (PreparedStatement updateStatement = connection.prepareStatement(updateSql))
+                {
+                    updateStatement.setInt(1, quantity);
+                    updateStatement.setInt(2, bookId);
+
+                    if (updateStatement.executeUpdate() <= 0)
+                    {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                connection.commit();
+                return true;
+            }
+            catch (SQLException e)
+            {
+                connection.rollback();
+                throw e;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to record book report.", e);
         }
     }
 

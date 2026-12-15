@@ -9,12 +9,16 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
@@ -41,6 +45,7 @@ public class BookController
         view.addRefreshListener((ActionEvent e) -> loadBooks());
         view.addSearchListener((ActionEvent e) -> searchBooks());
         view.addClearListener((ActionEvent e) -> clearSearch());
+        view.addReportLostListener((ActionEvent e) -> reportLostOrDamagedBook());
 
         view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
         view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
@@ -408,6 +413,166 @@ public class BookController
         catch (RuntimeException e)
         {
             showMessage("Unable to delete book. It may be referenced by another record.");
+        }
+    }
+
+    private void reportLostOrDamagedBook()
+    {
+        Integer selectedId = getSelectedBookId();
+
+        if (selectedId == null)
+        {
+            showMessage("Please select a book to report.");
+            return;
+        }
+
+        try
+        {
+            Book book = bookDAO.getBookById(selectedId);
+
+            if (book == null)
+            {
+                showMessage("Book not found.");
+                loadBooks();
+                return;
+            }
+
+            if (book.getQuantity() <= 0)
+            {
+                showMessage("There are no available copies of this book to report.");
+                return;
+            }
+
+            JComboBox<String> reportTypeField = new JComboBox<>(
+                    new String[]{"LOST", "DAMAGED"}
+            );
+
+            JTextField quantityField = new JTextField("1");
+            JTextField dateField = new JTextField(LocalDate.now().toString());
+            JTextArea descriptionField = new JTextArea(4, 20);
+            descriptionField.setLineWrap(true);
+            descriptionField.setWrapStyleWord(true);
+
+            JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+            panel.add(new JLabel("Book:"));
+            panel.add(new JLabel(book.getTitle()));
+
+            panel.add(new JLabel("Available Quantity:"));
+            panel.add(new JLabel(String.valueOf(book.getQuantity())));
+
+            panel.add(new JLabel("Report Type:"));
+            panel.add(reportTypeField);
+
+            panel.add(new JLabel("Quantity:"));
+            panel.add(quantityField);
+
+            panel.add(new JLabel("Report Date (YYYY-MM-DD):"));
+            panel.add(dateField);
+
+            panel.add(new JLabel("Description:"));
+            panel.add(new JScrollPane(descriptionField));
+
+            int result = JOptionPane.showConfirmDialog(
+                    view,
+                    panel,
+                    "Report Lost/Damaged Book",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            if (result != JOptionPane.OK_OPTION)
+            {
+                return;
+            }
+
+            int quantity;
+
+            try
+            {
+                quantity = Integer.parseInt(quantityField.getText().trim());
+            }
+            catch (NumberFormatException e)
+            {
+                showMessage("Quantity must be a valid whole number.");
+                return;
+            }
+
+            if (quantity <= 0)
+            {
+                showMessage("Quantity must be greater than zero.");
+                return;
+            }
+
+            if (quantity > book.getQuantity())
+            {
+                showMessage("Reported quantity cannot exceed the available quantity.");
+                return;
+            }
+
+            LocalDate reportDate;
+
+            try
+            {
+                reportDate = LocalDate.parse(dateField.getText().trim());
+            }
+            catch (DateTimeParseException e)
+            {
+                showMessage("Enter a valid report date in YYYY-MM-DD format.");
+                return;
+            }
+
+            if (reportDate.isAfter(LocalDate.now()))
+            {
+                showMessage("Report date cannot be in the future.");
+                return;
+            }
+
+            String reportType = reportTypeField.getSelectedItem().toString();
+            String description = descriptionField.getText().trim();
+
+            int confirmation = JOptionPane.showConfirmDialog(
+                    view,
+                    "Confirm the following report?\n\n"
+                    + "Book: " + book.getTitle() + "\n"
+                    + "Type: " + reportType + "\n"
+                    + "Quantity: " + quantity + "\n"
+                    + "Date: " + reportDate + "\n\n"
+                    + "The reported quantity will be deducted from available inventory.",
+                    "Confirm Book Report",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            if (confirmation != JOptionPane.YES_OPTION)
+            {
+                return;
+            }
+
+            boolean recorded = bookDAO.recordBookReport(
+                    selectedId,
+                    reportType,
+                    quantity,
+                    Date.valueOf(reportDate),
+                    description
+            );
+
+            if (recorded)
+            {
+                showMessage("Book report recorded successfully.");
+                loadBooks();
+            }
+            else
+            {
+                showMessage(
+                        "Unable to record the report. The book may no longer have enough available copies."
+                );
+                loadBooks();
+            }
+        }
+        catch (RuntimeException e)
+        {
+            showMessage("Unable to record the book report. Please check your database connection.");
         }
     }
 
