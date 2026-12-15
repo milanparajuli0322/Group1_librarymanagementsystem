@@ -119,6 +119,24 @@ public class DatabaseInitializer
                         + "lock_until BIGINT NOT NULL DEFAULT 0"
                         + ") ENGINE=InnoDB"
                     );
+
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS reservations ("
+                        + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                        + "member_id INT NOT NULL, "
+                        + "book_id INT NOT NULL, "
+                        + "reserved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                        + "status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', "
+                        + "CONSTRAINT fk_reservation_member "
+                        + "FOREIGN KEY (member_id) REFERENCES members(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "CONSTRAINT fk_reservation_book "
+                        + "FOREIGN KEY (book_id) REFERENCES books(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "INDEX idx_reservation_member_book_status "
+                        + "(member_id, book_id, status)"
+                        + ") ENGINE=InnoDB"
+                    );
                 }
 
                 try (PreparedStatement insert = connection.prepareStatement(
