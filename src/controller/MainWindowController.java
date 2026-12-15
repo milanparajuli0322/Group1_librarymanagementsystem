@@ -6,10 +6,13 @@ import view.AccountsPanel;
 import view.MembershipPanel;
 import view.MembersPanel;
 import view.SettingsPanel;
+import view.ReservationsPanel;
+
 import javax.swing.JPanel;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
+
 import java.awt.Font;
 
 public class MainWindowController
@@ -21,6 +24,7 @@ public class MainWindowController
     private final MembershipController membershipController;
     private final MembersController membersController;
     private final SettingsController settingsController;
+    private final ReservationController reservationController;
 
     public MainWindowController(MainWindow view)
     {
@@ -51,6 +55,10 @@ public class MainWindowController
         SettingsPanel settingsPanel = new SettingsPanel();
         view.getContentPanel().add(settingsPanel, "SETTINGS");
 
+        ReservationsPanel reservationsPanel = new ReservationsPanel();
+        view.getContentPanel().add(reservationsPanel, "RESERVATIONS");
+        reservationController = new ReservationController(reservationsPanel);
+
         SessionTimeoutManager sessionTimeoutManager =
                 new SessionTimeoutManager(view);
 
@@ -77,7 +85,6 @@ public class MainWindowController
         contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
         contentPanel.add(createPlaceholder("Borrowing"), "BORROWING");
         contentPanel.add(createPlaceholder("Overdue"), "OVERDUE");
-        contentPanel.add(createPlaceholder("Reservations"), "RESERVATIONS");
         contentPanel.add(createPlaceholder("Fines"), "FINES");
         contentPanel.add(new view.ReportsPanel(), "REPORTS");
 
