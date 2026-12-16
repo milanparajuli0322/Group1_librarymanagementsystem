@@ -27,7 +27,9 @@ import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.print.DocFlavor;
 import javax.print.PrintService;
@@ -71,6 +73,8 @@ public class ReportsController
     private JFreeChart mostActiveChart;
 
     private final List<ReportActivity> currentActivities = new ArrayList<>();
+    private final Map<String, Integer> bookNameToId = new HashMap<>();
+    private final Map<String, Integer> memberNameToId = new HashMap<>();
 
     private static final Color BAR_COLOR = Color.decode("#F2F2F2");
     private static final Color BAR_BORDER_COLOR = Color.decode("#1E293B");
@@ -249,15 +253,21 @@ public class ReportsController
     {
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
 
+        Map<String, Integer> idMap = isBookChart ? bookNameToId : memberNameToId;
+        idMap.clear();
+
         for (ReportStatistic statistic : statistics)
         {
-            String prefix = isBookChart ? "Book: " : "Member: ";
+            String name = statistic.getLabel();
 
-            String category = prefix
-                    + statistic.getLabel()
-                    + " [" + statistic.getId() + "]";
+            if (dataset.getColumnKeys().contains(name))
+            {
+                name = name + " #" + statistic.getId();
+            }
 
-            dataset.addValue(statistic.getCount(), "Borrowings", category);
+            idMap.put(name, statistic.getId());
+
+            dataset.addValue(statistic.getCount(), "Borrowings", name);
         }
 
         String chartTitle = statistics.isEmpty()
@@ -365,7 +375,16 @@ public class ReportsController
                 }
 
                 CategoryItemEntity item = (CategoryItemEntity) entity;
-                Integer id = extractId(item.getColumnKey());
+
+                if (item.getColumnKey() == null)
+                {
+                    return;
+                }
+
+                String name = item.getColumnKey().toString();
+                Map<String, Integer> idMap =
+                        isBookChart ? bookNameToId : memberNameToId;
+                Integer id = idMap.get(name);
 
                 if (id == null)
                 {
@@ -391,33 +410,6 @@ public class ReportsController
         container.add(chartPanel, BorderLayout.CENTER);
         container.revalidate();
         container.repaint();
-    }
-
-    private Integer extractId(Comparable categoryKey)
-    {
-        if (categoryKey == null)
-        {
-            return null;
-        }
-
-        String category = categoryKey.toString();
-        int openingBracket = category.lastIndexOf(" [");
-
-        if (openingBracket < 0 || !category.endsWith("]"))
-        {
-            return null;
-        }
-
-        try
-        {
-            return Integer.parseInt(
-                    category.substring(openingBracket + 2, category.length() - 1)
-            );
-        }
-        catch (NumberFormatException e)
-        {
-            return null;
-        }
     }
 
     private void openBookDetails(int bookId)
