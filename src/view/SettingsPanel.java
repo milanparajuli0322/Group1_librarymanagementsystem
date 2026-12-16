@@ -70,6 +70,8 @@ public class SettingsPanel extends javax.swing.JPanel
         sessiontimeoutwarninglabel.setText("Users will receive a warning 1 minute before automatic logout.");
         settingsbottompanel.add(sessiontimeoutwarninglabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, -1, -1));
 
+        settingssavesettingbutton.setBackground(new java.awt.Color(71, 85, 105));
+        settingssavesettingbutton.setForeground(new java.awt.Color(255, 255, 255));
         settingssavesettingbutton.setText("Save Settings");
         settingssavesettingbutton.setFocusPainted(false);
         settingsbottompanel.add(settingssavesettingbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 100, 130, 30));

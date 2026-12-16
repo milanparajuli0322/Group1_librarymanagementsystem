@@ -350,17 +350,7 @@ public class BorrowingDAO
             {
                 while (rs.next())
                 {
-                    borrowings.add(new Borrowing(
-                            rs.getInt("id"),
-                            rs.getInt("member_id"),
-                            rs.getInt("book_id"),
-                            rs.getString("member_name"),
-                            rs.getString("member_code"),
-                            rs.getString("book_title"),
-                            rs.getDate("borrow_date").toLocalDate(),
-                            rs.getDate("due_date").toLocalDate(),
-                            rs.getString("status")
-                    ));
+                    borrowings.add(mapBorrowing(rs));
                 }
             }
         }
@@ -405,17 +395,7 @@ public class BorrowingDAO
             {
                 while (rs.next())
                 {
-                    borrowings.add(new Borrowing(
-                            rs.getInt("id"),
-                            rs.getInt("member_id"),
-                            rs.getInt("book_id"),
-                            rs.getString("member_name"),
-                            rs.getString("member_code"),
-                            rs.getString("book_title"),
-                            rs.getDate("borrow_date").toLocalDate(),
-                            rs.getDate("due_date").toLocalDate(),
-                            rs.getString("status")
-                    ));
+                    borrowings.add(mapBorrowing(rs));
                 }
             }
         }
@@ -438,6 +418,109 @@ public class BorrowingDAO
             String keyword, LocalDate fromDate, LocalDate toDate)
     {
         return getBorrowings(keyword, fromDate, toDate, true);
+    }
+
+    public List<Borrowing> getBorrowingsByStatus(
+            String keyword,
+            LocalDate fromDate,
+            LocalDate toDate,
+            String status)
+    {
+        List<Borrowing> borrowings = new ArrayList<>();
+        List<Object> parameters = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT b.id, b.member_id, b.book_id, "
+                + "m.name AS member_name, "
+                + "m.member_id AS member_code, "
+                + "bk.title AS book_title, "
+                + "b.borrow_date, b.due_date, b.status "
+                + "FROM borrowings b "
+                + "INNER JOIN members m ON b.member_id=m.id "
+                + "INNER JOIN books bk ON b.book_id=bk.id "
+                + "WHERE 1=1 "
+        );
+
+        if (status != null && !status.equalsIgnoreCase("All"))
+        {
+            String databaseStatus;
+
+            switch (status.trim().toUpperCase())
+            {
+                case "ACTIVE":
+                case "BORROWED":
+                    databaseStatus = "BORROWED";
+                    break;
+
+                case "RETURNED":
+                    databaseStatus = "RETURNED";
+                    break;
+
+                case "DAMAGED":
+                    databaseStatus = "DAMAGED";
+                    break;
+
+                case "LOST":
+                    databaseStatus = "LOST";
+                    break;
+
+                default:
+                    return borrowings;
+            }
+
+            sql.append("AND b.status=? ");
+            parameters.add(databaseStatus);
+        }
+
+        if (keyword != null && !keyword.trim().isEmpty())
+        {
+            sql.append("AND (m.name LIKE ? OR m.member_id LIKE ?) ");
+
+            String search = "%" + keyword.trim() + "%";
+            parameters.add(search);
+            parameters.add(search);
+        }
+
+        if (fromDate != null)
+        {
+            sql.append("AND b.borrow_date >= ? ");
+            parameters.add(Date.valueOf(fromDate));
+        }
+
+        if (toDate != null)
+        {
+            sql.append("AND b.borrow_date <= ? ");
+            parameters.add(Date.valueOf(toDate));
+        }
+
+        sql.append("ORDER BY b.borrow_date DESC, b.id DESC");
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql.toString()))
+        {
+            for (int i = 0; i < parameters.size(); i++)
+            {
+                statement.setObject(i + 1, parameters.get(i));
+            }
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                while (rs.next())
+                {
+                    borrowings.add(mapBorrowing(rs));
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                    "Failed to retrieve borrowing history.", e);
+        }
+
+        return borrowings;
     }
 
     private List<Borrowing> getBorrowings(
@@ -512,17 +595,7 @@ public class BorrowingDAO
             {
                 while (rs.next())
                 {
-                    borrowings.add(new Borrowing(
-                            rs.getInt("id"),
-                            rs.getInt("member_id"),
-                            rs.getInt("book_id"),
-                            rs.getString("member_name"),
-                            rs.getString("member_code"),
-                            rs.getString("book_title"),
-                            rs.getDate("borrow_date").toLocalDate(),
-                            rs.getDate("due_date").toLocalDate(),
-                            rs.getString("status")
-                    ));
+                    borrowings.add(mapBorrowing(rs));
                 }
             }
         }
@@ -533,5 +606,20 @@ public class BorrowingDAO
         }
 
         return borrowings;
+    }
+
+    private Borrowing mapBorrowing(ResultSet rs) throws SQLException
+    {
+        return new Borrowing(
+                rs.getInt("id"),
+                rs.getInt("member_id"),
+                rs.getInt("book_id"),
+                rs.getString("member_name"),
+                rs.getString("member_code"),
+                rs.getString("book_title"),
+                rs.getDate("borrow_date").toLocalDate(),
+                rs.getDate("due_date").toLocalDate(),
+                rs.getString("status")
+        );
     }
 }

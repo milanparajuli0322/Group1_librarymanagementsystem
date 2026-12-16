@@ -1,18 +1,12 @@
 package view;
 
-import java.awt.Color;
-import java.awt.Font;
 import java.awt.event.ActionListener;
-import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 public class OverduePanel extends javax.swing.JPanel
 {
-    private JLabel noResultsLabel;
-
     public OverduePanel()
     {
         initComponents();
@@ -39,31 +33,6 @@ public class OverduePanel extends javax.swing.JPanel
         overduedescriptionlabel.setText(
                 "Active loans that have passed their due date."
         );
-
-        overduefromlabel.setText("Due From (yyyy-MM-dd):");
-
-        noResultsLabel = new JLabel(
-                "No results found",
-                SwingConstants.CENTER
-        );
-
-        noResultsLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        noResultsLabel.setForeground(Color.GRAY);
-        noResultsLabel.setOpaque(false);
-        noResultsLabel.setVisible(false);
-
-        overduebottompanel.add(
-                noResultsLabel,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                        20, 190, 720, 40
-                )
-        );
-    }
-
-    public void setNoResultsVisible(boolean visible)
-    {
-        noResultsLabel.setVisible(visible);
-        noResultsLabel.repaint();
     }
 
     public JTable getOverdueTable()
@@ -105,7 +74,7 @@ public class OverduePanel extends javax.swing.JPanel
     {
         overdueprintbutton.addActionListener(listener);
     }
-    
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -203,21 +172,25 @@ public class OverduePanel extends javax.swing.JPanel
         overdueprintbutton.setBackground(new java.awt.Color(71, 85, 105));
         overdueprintbutton.setForeground(new java.awt.Color(255, 255, 255));
         overdueprintbutton.setText("Print");
+        overdueprintbutton.setFocusPainted(false);
         add(overdueprintbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 110, -1, 30));
 
         overdueexportbutton.setBackground(new java.awt.Color(71, 85, 105));
         overdueexportbutton.setForeground(new java.awt.Color(255, 255, 255));
         overdueexportbutton.setText("Export CSV");
+        overdueexportbutton.setFocusPainted(false);
         add(overdueexportbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 110, -1, 30));
 
         overdueclearbutton.setBackground(new java.awt.Color(71, 85, 105));
         overdueclearbutton.setForeground(new java.awt.Color(255, 255, 255));
         overdueclearbutton.setText("Clear");
+        overdueclearbutton.setFocusPainted(false);
         add(overdueclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
 
         overduerefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
         overduerefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         overduerefreshbutton.setText("Refresh");
+        overduerefreshbutton.setFocusPainted(false);
         add(overduerefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
         add(overduefromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 150, 140, 30));
         add(overduememberfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, 100, 30));

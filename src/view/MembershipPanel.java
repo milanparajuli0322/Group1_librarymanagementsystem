@@ -103,16 +103,19 @@ public class MembershipPanel extends javax.swing.JPanel
         membershipdeletebutton.setBackground(new java.awt.Color(71, 85, 105));
         membershipdeletebutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipdeletebutton.setText("Delete");
+        membershipdeletebutton.setFocusPainted(false);
         add(membershipdeletebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 110, -1, 30));
 
         membershipaddbutton.setBackground(new java.awt.Color(71, 85, 105));
         membershipaddbutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipaddbutton.setText("+Add");
+        membershipaddbutton.setFocusPainted(false);
         add(membershipaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 110, -1, 30));
 
         membeshiprefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
         membeshiprefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         membeshiprefreshbutton.setText("Refresh");
+        membeshiprefreshbutton.setFocusPainted(false);
         add(membeshiprefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 110, -1, 30));
 
         membershipplanslabel.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
@@ -122,6 +125,7 @@ public class MembershipPanel extends javax.swing.JPanel
         membershipeditbutton.setBackground(new java.awt.Color(71, 85, 105));
         membershipeditbutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipeditbutton.setText("Edit");
+        membershipeditbutton.setFocusPainted(false);
         add(membershipeditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 110, -1, 30));
     }// </editor-fold>//GEN-END:initComponents
 

@@ -54,19 +54,22 @@ public class ReservationsPanel extends javax.swing.JPanel {
         reservationcancelbutton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         reservationcancelbutton.setForeground(new java.awt.Color(255, 255, 255));
         reservationcancelbutton.setText("Cancel");
-        add(reservationcancelbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(620, 110, -1, 30));
+        reservationcancelbutton.setFocusPainted(false);
+        add(reservationcancelbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 110, -1, 30));
 
         reservationrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
         reservationrefreshbutton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         reservationrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         reservationrefreshbutton.setText("Refresh");
+        reservationrefreshbutton.setFocusPainted(false);
         add(reservationrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 110, -1, 30));
 
         reservationreservebutton.setBackground(new java.awt.Color(71, 85, 105));
         reservationreservebutton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         reservationreservebutton.setForeground(new java.awt.Color(255, 255, 255));
         reservationreservebutton.setText("+Reserve");
-        add(reservationreservebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 110, 110, 30));
+        reservationreservebutton.setFocusPainted(false);
+        add(reservationreservebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 110, 110, 30));
 
         reservationlistLabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         reservationlistLabel.setText("Reservation List");

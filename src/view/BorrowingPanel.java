@@ -1,26 +1,26 @@
 package view;
 
-import java.awt.Color;
-import java.awt.Font;
 import java.awt.event.ActionListener;
-import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JComboBox;
-import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 public class BorrowingPanel extends javax.swing.JPanel
 {
-    private JLabel noResultsLabel;
-
     public BorrowingPanel()
     {
         initComponents();
 
         borrowingstatuscombobox.setModel(
                 new javax.swing.DefaultComboBoxModel<>(
-                        new String[]{"All", "Borrowed"}
+                        new String[]{
+                            "All",
+                            "Active",
+                            "Returned",
+                            "Damaged",
+                            "Lost"
+                        }
                 )
         );
 
@@ -42,29 +42,6 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingtable.setSelectionMode(
                 javax.swing.ListSelectionModel.SINGLE_SELECTION
         );
-
-        noResultsLabel = new JLabel(
-                "No results found",
-                SwingConstants.CENTER
-        );
-
-        noResultsLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        noResultsLabel.setForeground(Color.GRAY);
-        noResultsLabel.setOpaque(false);
-        noResultsLabel.setVisible(false);
-
-        borrowingbottompanel.add(
-                noResultsLabel,
-                new org.netbeans.lib.awtextra.AbsoluteConstraints(
-                        20, 190, 720, 40
-                )
-        );
-    }
-
-    public void setNoResultsVisible(boolean visible)
-    {
-        noResultsLabel.setVisible(visible);
-        noResultsLabel.repaint();
     }
 
     public JTable getBorrowingTable()
@@ -192,48 +169,54 @@ public class BorrowingPanel extends javax.swing.JPanel
         add(borrowingmemberlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, -1, 30));
 
         borrowingtolabel.setText("To :");
-        add(borrowingtolabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(420, 150, -1, 30));
+        add(borrowingtolabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 150, -1, 30));
 
         borrowingstatuslabel.setText("Status : ");
-        add(borrowingstatuslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 150, -1, 30));
+        add(borrowingstatuslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 150, -1, 30));
 
         borrowingfromlabel.setText("From(yyyyy-mm-dd) :");
-        add(borrowingfromlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 150, -1, 30));
+        add(borrowingfromlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 150, -1, 30));
 
-        borrowingstatuscombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Borrowed" }));
-        add(borrowingstatuscombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 150, 80, 30));
-        add(borrowingmemberfromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 150, 90, 30));
-        add(borrowingmembertofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 150, 80, 30));
-        add(borrowingmembertextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, 70, 30));
+        borrowingstatuscombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Borrowed", "Returned", "Damaged", "Lost", " " }));
+        add(borrowingstatuscombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 150, 90, 30));
+        add(borrowingmemberfromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 150, 90, 30));
+        add(borrowingmembertofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 150, 80, 30));
+        add(borrowingmembertextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, 60, 30));
 
         borrowingrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingrefreshbutton.setText("Refresh");
+        borrowingrefreshbutton.setBorderPainted(false);
         add(borrowingrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
 
         borrowingprintbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingprintbutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingprintbutton.setText("Print");
+        borrowingprintbutton.setFocusPainted(false);
         add(borrowingprintbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 110, 70, 30));
 
         borrowingexportbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingexportbutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingexportbutton.setText("Export CSV");
+        borrowingexportbutton.setFocusPainted(false);
         add(borrowingexportbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 110, -1, 30));
 
         borrowingreturnbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingreturnbutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingreturnbutton.setText("Return");
+        borrowingreturnbutton.setFocusPainted(false);
         add(borrowingreturnbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 110, 80, 30));
 
         borrowingissuebutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingissuebutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingissuebutton.setText("+Issue");
+        borrowingissuebutton.setFocusPainted(false);
         add(borrowingissuebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 110, -1, 30));
 
         borrowingclearbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingclearbutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingclearbutton.setText("Clear");
+        borrowingclearbutton.setFocusPainted(false);
         add(borrowingclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
     }// </editor-fold>//GEN-END:initComponents
 
