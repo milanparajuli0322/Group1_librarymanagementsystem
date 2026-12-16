@@ -142,48 +142,57 @@ public class OverduePanel extends javax.swing.JPanel
         ));
         jScrollPane5.setViewportView(overduetable);
 
-        overduebottompanel.add(jScrollPane5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 390));
+        overduebottompanel.add(jScrollPane5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));
 
-        add(overduebottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 250, 760, 430));
+        add(overduebottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 760, 480));
 
         overduetoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         overduetoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         overduelabel.setFont(new java.awt.Font("Segoe UI", 1, 30)); // NOI18N
         overduelabel.setText("Overdue");
-        overduetoppanel.add(overduelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 0, -1, -1));
+        overduetoppanel.add(overduelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
-        overduedescriptionlabel.setText("loans past their due data.");
+        overduedescriptionlabel.setText("Loans past their due data.");
         overduetoppanel.add(overduedescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 
-        add(overduetoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 100));
+        add(overduetoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
+        overduelistlabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         overduelistlabel.setText("Overdue List");
-        add(overduelistlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 130, -1, -1));
+        add(overduelistlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 120, 30));
 
         overduetolabel.setText("To :");
-        add(overduetolabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 160, -1, -1));
+        add(overduetolabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 150, -1, 30));
 
         overduefromlabel.setText("Due From(yyyy-mm-dd) :");
-        add(overduefromlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 170, -1, 30));
+        add(overduefromlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 150, -1, 30));
 
-        overduememberlabel.setText("Member");
-        add(overduememberlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 170, -1, -1));
+        overduememberlabel.setText("Member :");
+        add(overduememberlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 70, 30));
 
+        overdueprintbutton.setBackground(new java.awt.Color(71, 85, 105));
+        overdueprintbutton.setForeground(new java.awt.Color(255, 255, 255));
         overdueprintbutton.setText("Print");
-        add(overdueprintbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 130, -1, -1));
+        add(overdueprintbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 110, -1, 30));
 
+        overdueexportbutton.setBackground(new java.awt.Color(71, 85, 105));
+        overdueexportbutton.setForeground(new java.awt.Color(255, 255, 255));
         overdueexportbutton.setText("Export CSV");
-        add(overdueexportbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 130, -1, -1));
+        add(overdueexportbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 110, -1, 30));
 
+        overdueclearbutton.setBackground(new java.awt.Color(71, 85, 105));
+        overdueclearbutton.setForeground(new java.awt.Color(255, 255, 255));
         overdueclearbutton.setText("Clear");
-        add(overdueclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 160, -1, -1));
+        add(overdueclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
 
+        overduerefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
+        overduerefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
         overduerefreshbutton.setText("Refresh");
-        add(overduerefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 130, -1, -1));
-        add(overduefromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 170, -1, -1));
-        add(overduememberfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 160, -1, -1));
-        add(overduetofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(610, 160, -1, -1));
+        add(overduerefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
+        add(overduefromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 150, 140, 30));
+        add(overduememberfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, 100, 30));
+        add(overduetofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 150, 130, 30));
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

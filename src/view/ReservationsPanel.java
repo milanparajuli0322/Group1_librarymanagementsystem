@@ -98,7 +98,7 @@ public class ReservationsPanel extends javax.swing.JPanel {
         reservationslabel.setText("Reservations");
         reservationstoppanel.add(reservationslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 225, 34));
 
-        reservationsdescriptionlabel.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        reservationsdescriptionlabel.setFont(new java.awt.Font("Liberation Sans", 0, 14)); // NOI18N
         reservationsdescriptionlabel.setText("Books reserved by members.");
         reservationstoppanel.add(reservationsdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 
