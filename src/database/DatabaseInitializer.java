@@ -119,6 +119,28 @@ public class DatabaseInitializer
                         + "lock_until BIGINT NOT NULL DEFAULT 0"
                         + ") ENGINE=InnoDB"
                     );
+                    
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS borrowings ("
+                        + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                        + "member_id INT NOT NULL, "
+                        + "book_id INT NOT NULL, "
+                        + "borrow_date DATE NOT NULL, "
+                        + "due_date DATE NOT NULL, "
+                        + "returned_at DATE NULL, "
+                        + "status VARCHAR(20) NOT NULL DEFAULT 'BORROWED', "
+                        + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                        + "CONSTRAINT fk_borrowing_member "
+                        + "FOREIGN KEY (member_id) REFERENCES members(id) "
+                        + "ON DELETE RESTRICT ON UPDATE CASCADE, "
+                        + "CONSTRAINT fk_borrowing_book "
+                        + "FOREIGN KEY (book_id) REFERENCES books(id) "
+                        + "ON DELETE RESTRICT ON UPDATE CASCADE, "
+                        + "INDEX idx_borrowing_member_status (member_id, status), "
+                        + "INDEX idx_borrowing_book_status (book_id, status), "
+                        + "INDEX idx_borrowing_due_date (due_date)"
+                        + ") ENGINE=InnoDB"
+                    );
                 }
 
                 try (PreparedStatement insert = connection.prepareStatement(
