@@ -14,11 +14,33 @@ import java.util.List;
 
 public class BorrowingDAO
 {
+    public enum IssueResult
+    {
+        SUCCESS,
+        SUCCESS_LIMIT_REACHED,
+        INVALID_INPUT,
+        MEMBER_NOT_FOUND,
+        MEMBER_INACTIVE,
+        MEMBERSHIP_NOT_FOUND,
+        MEMBER_ALREADY_HAS_BOOK,
+        BORROW_LIMIT_REACHED,
+        BOOK_NOT_FOUND,
+        BOOK_UNAVAILABLE
+    }
+
     public boolean issueBook(int memberId, int bookId)
+    {
+        IssueResult result = issueBookWithResult(memberId, bookId);
+
+        return result == IssueResult.SUCCESS
+                || result == IssueResult.SUCCESS_LIMIT_REACHED;
+    }
+
+    public IssueResult issueBookWithResult(int memberId, int bookId)
     {
         if (memberId <= 0 || bookId <= 0)
         {
-            return false;
+            return IssueResult.INVALID_INPUT;
         }
 
         String memberSQL =
@@ -26,6 +48,10 @@ public class BorrowingDAO
 
         String membershipSQL =
                 "SELECT borrow_limit, loan_days FROM membership_types WHERE id=?";
+
+        String duplicateSQL =
+                "SELECT COUNT(*) FROM borrowings "
+                + "WHERE member_id=? AND book_id=? AND status='BORROWED'";
 
         String countSQL =
                 "SELECT COUNT(*) FROM borrowings "
@@ -63,7 +89,7 @@ public class BorrowingDAO
                         if (!rs.next())
                         {
                             connection.rollback();
-                            return false;
+                            return IssueResult.MEMBER_NOT_FOUND;
                         }
 
                         membershipId = rs.getInt("membership_id");
@@ -74,7 +100,7 @@ public class BorrowingDAO
                 if (!"ACTIVE".equalsIgnoreCase(memberStatus))
                 {
                     connection.rollback();
-                    return false;
+                    return IssueResult.MEMBER_INACTIVE;
                 }
 
                 int borrowLimit;
@@ -90,11 +116,29 @@ public class BorrowingDAO
                         if (!rs.next())
                         {
                             connection.rollback();
-                            return false;
+                            return IssueResult.MEMBERSHIP_NOT_FOUND;
                         }
 
                         borrowLimit = rs.getInt("borrow_limit");
                         loanDays = rs.getInt("loan_days");
+                    }
+                }
+
+                try (PreparedStatement statement =
+                        connection.prepareStatement(duplicateSQL))
+                {
+                    statement.setInt(1, memberId);
+                    statement.setInt(2, bookId);
+
+                    try (ResultSet rs = statement.executeQuery())
+                    {
+                        rs.next();
+
+                        if (rs.getInt(1) > 0)
+                        {
+                            connection.rollback();
+                            return IssueResult.MEMBER_ALREADY_HAS_BOOK;
+                        }
                     }
                 }
 
@@ -115,7 +159,7 @@ public class BorrowingDAO
                 if (activeBorrowings >= borrowLimit)
                 {
                     connection.rollback();
-                    return false;
+                    return IssueResult.BORROW_LIMIT_REACHED;
                 }
 
                 int availableQuantity;
@@ -130,7 +174,7 @@ public class BorrowingDAO
                         if (!rs.next())
                         {
                             connection.rollback();
-                            return false;
+                            return IssueResult.BOOK_NOT_FOUND;
                         }
 
                         availableQuantity = rs.getInt("quantity");
@@ -140,7 +184,7 @@ public class BorrowingDAO
                 if (availableQuantity <= 0)
                 {
                     connection.rollback();
-                    return false;
+                    return IssueResult.BOOK_UNAVAILABLE;
                 }
 
                 LocalDate borrowDate = LocalDate.now();
@@ -164,12 +208,18 @@ public class BorrowingDAO
                     if (statement.executeUpdate() == 0)
                     {
                         connection.rollback();
-                        return false;
+                        return IssueResult.BOOK_UNAVAILABLE;
                     }
                 }
 
                 connection.commit();
-                return true;
+
+                if (activeBorrowings + 1 >= borrowLimit)
+                {
+                    return IssueResult.SUCCESS_LIMIT_REACHED;
+                }
+
+                return IssueResult.SUCCESS;
             }
             catch (SQLException e)
             {

@@ -116,16 +116,14 @@ public class BorrowingController
             return;
         }
 
-        JComboBox<MemberOption> memberCombo =
-                new JComboBox<>();
+        JComboBox<MemberOption> memberCombo = new JComboBox<>();
 
         for (Member member : activeMembers)
         {
             memberCombo.addItem(new MemberOption(member));
         }
 
-        JComboBox<BookOption> bookCombo =
-                new JComboBox<>();
+        JComboBox<BookOption> bookCombo = new JComboBox<>();
 
         for (Book book : availableBooks)
         {
@@ -179,36 +177,123 @@ public class BorrowingController
             return;
         }
 
-        boolean success = borrowingDAO.issueBook(
-                member.getId(),
-                book.getId()
-        );
+        BorrowingDAO.IssueResult issueResult =
+                borrowingDAO.issueBookWithResult(
+                        member.getId(),
+                        book.getId()
+                );
 
-        if (success)
+        switch (issueResult)
         {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Book issued successfully.",
-                    "Success",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+            case SUCCESS:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Book issued successfully.",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
 
-            loadBorrowings();
-            refreshBooks();
-        }
-        else
-        {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Book could not be issued.\n\n"
-                    + "Possible reasons:\n"
-                    + "- The member is inactive.\n"
-                    + "- The borrowing limit has been reached.\n"
-                    + "- No copies are available.\n"
-                    + "- The selected records are no longer valid.",
-                    "Issue Failed",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                loadBorrowings();
+                refreshBooks();
+                break;
+
+            case SUCCESS_LIMIT_REACHED:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Book issued successfully.\n\n"
+                        + "This member has now reached their borrowing limit.\n"
+                        + "They must return a borrowed book before borrowing another.",
+                        "Borrowing Limit Reached",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                loadBorrowings();
+                refreshBooks();
+                break;
+
+            case MEMBER_ALREADY_HAS_BOOK:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member has already borrowed this book.\n\n"
+                        + "Please return it before borrowing the same book again.",
+                        "Book Already Borrowed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case MEMBER_INACTIVE:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member is inactive and cannot borrow books.\n"
+                        + "Reactivate the member before issuing a book.",
+                        "Member Inactive",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case BORROW_LIMIT_REACHED:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member has reached their borrowing limit.\n"
+                        + "Return an existing borrowed book before issuing another.",
+                        "Borrowing Limit Reached",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case BOOK_UNAVAILABLE:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This book is no longer available.",
+                        "Book Unavailable",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case MEMBER_NOT_FOUND:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The selected member could not be found.",
+                        "Member Not Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case MEMBERSHIP_NOT_FOUND:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The member's membership type could not be found.",
+                        "Membership Not Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case BOOK_NOT_FOUND:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The selected book could not be found.",
+                        "Book Not Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case INVALID_INPUT:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Invalid member or book selection.",
+                        "Invalid Selection",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            default:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The book could not be issued.",
+                        "Issue Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
         }
     }
 
