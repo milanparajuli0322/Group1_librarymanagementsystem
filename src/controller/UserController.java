@@ -72,6 +72,7 @@ public class UserController
             return false;
         }
 
+        // Activity logging is performed inside UserDAO.addUser(...)
         return userDAO.addUser(user);
     }
 
@@ -90,6 +91,7 @@ public class UserController
             return false;
         }
 
+        // Activity logging is performed inside UserDAO.updateUser(...)
         return userDAO.updateUser(user);
     }
 
@@ -100,6 +102,7 @@ public class UserController
             return false;
         }
 
+        // Activity logging is performed inside UserDAO.deleteUser(...)
         return userDAO.deleteUser(id);
     }
 
@@ -115,8 +118,8 @@ public class UserController
             return false;
         }
 
-        return userDAO.changeOwnPassword(
-                currentPassword, newPassword);
+        // Activity logging is performed inside UserDAO.changeOwnPassword(...)
+        return userDAO.changeOwnPassword(currentPassword, newPassword);
     }
 
     public boolean isValidUsername(String username)

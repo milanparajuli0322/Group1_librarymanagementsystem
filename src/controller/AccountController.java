@@ -1,11 +1,11 @@
 package controller;
 
+import dao.ActivityLogDAO;
 import model.UserSession;
 import view.MainWindow;
 import view.LoginFrame;
 import view.AccountsPanel;
 
-import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
 import javax.swing.JPanel;
@@ -125,6 +125,23 @@ public class AccountController
         {
             return;
         }
+
+        String username = UserSession.isLoggedIn()
+                ? UserSession.getCurrentUser().getUsername()
+                : "SYSTEM";
+
+        Integer userId = UserSession.isLoggedIn()
+                ? UserSession.getCurrentUser().getId()
+                : null;
+
+        ActivityLogDAO activityLogDAO = new ActivityLogDAO();
+
+        activityLogDAO.logActivity(
+                userId,
+                username,
+                "LOGOUT",
+                "User logged out"
+        );
 
         parent.stopSessionTimeout();
 

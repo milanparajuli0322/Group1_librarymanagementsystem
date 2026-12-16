@@ -562,6 +562,15 @@ public class UserDAO
                         if (added)
                         {
                             connection.commit();
+
+                            ActivityLogDAO.log(
+                                    "ACCOUNT_CREATED",
+                                    "Created account '" + user.getUsername().trim()
+                                            + "' | Email: " + user.getEmail().trim()
+                                            + " | Role: "
+                                            + user.getRole().trim().toUpperCase()
+                                            + " | Status: ACTIVE"
+                            );
                         }
                         else
                         {
@@ -622,10 +631,12 @@ public class UserDAO
 
                     String oldRole;
                     String oldStatus;
+                    String oldUsername;
+                    String oldEmail;
 
                     try (PreparedStatement check =
                             connection.prepareStatement(
-                                    "SELECT role, status FROM users WHERE id = ?"))
+                                    "SELECT username, email, role, status FROM users WHERE id = ?"))
                     {
                         check.setInt(1, user.getId());
 
@@ -637,6 +648,8 @@ public class UserDAO
                                 return false;
                             }
 
+                            oldUsername = rs.getString("username");
+                            oldEmail = rs.getString("email");
                             oldRole = rs.getString("role");
                             oldStatus = rs.getString("status");
                         }
@@ -666,6 +679,21 @@ public class UserDAO
                         if (updated)
                         {
                             connection.commit();
+
+                            StringBuilder changes = new StringBuilder();
+
+                            appendChange(changes, "Username", oldUsername, user.getUsername().trim());
+                            appendChange(changes, "Email", oldEmail, user.getEmail().trim());
+                            appendChange(changes, "Status", oldStatus, user.getStatus().toUpperCase());
+
+                            ActivityLogDAO.log(
+                                    "ACCOUNT_UPDATED",
+                                    "Updated account ID " + user.getId()
+                                            + " ('" + oldUsername + "')"
+                                            + (changes.length() == 0
+                                                    ? " — No field values changed."
+                                                    : " — Changes: " + changes)
+                            );
                         }
                         else
                         {
@@ -686,6 +714,27 @@ public class UserDAO
         {
             System.out.println("Update Account Error: " + e.getMessage());
             return false;
+        }
+    }
+
+    private void appendChange(StringBuilder changes, String field, String oldValue, String newValue)
+    {
+        String oldSafe = oldValue == null ? "" : oldValue.trim();
+        String newSafe = newValue == null ? "" : newValue.trim();
+
+        if (!oldSafe.equals(newSafe))
+        {
+            if (changes.length() > 0)
+            {
+                changes.append("; ");
+            }
+
+            changes.append(field)
+                    .append(" changed from '")
+                    .append(oldSafe)
+                    .append("' to '")
+                    .append(newSafe)
+                    .append("'");
         }
     }
 
@@ -717,10 +766,12 @@ public class UserDAO
 
                     String role;
                     String status;
+                    String username;
+                    String email;
 
                     try (PreparedStatement check =
                             connection.prepareStatement(
-                                    "SELECT role, status FROM users WHERE id = ?"))
+                                    "SELECT username, email, role, status FROM users WHERE id = ?"))
                     {
                         check.setInt(1, id);
 
@@ -732,6 +783,8 @@ public class UserDAO
                                 return false;
                             }
 
+                            username = rs.getString("username");
+                            email = rs.getString("email");
                             role = rs.getString("role");
                             status = rs.getString("status");
                         }
@@ -756,6 +809,15 @@ public class UserDAO
                         if (deleted)
                         {
                             connection.commit();
+
+                            ActivityLogDAO.log(
+                                    "ACCOUNT_DELETED",
+                                    "Deleted account '" + username
+                                            + "' (ID: " + id
+                                            + ", Email: " + email
+                                            + ", Role: " + role
+                                            + ")"
+                            );
                         }
                         else
                         {
@@ -849,7 +911,18 @@ public class UserDAO
                             1, PasswordUtil.hashPassword(newPassword));
                     update.setInt(2, currentUser.getId());
 
-                    return update.executeUpdate() > 0;
+                    boolean changed = update.executeUpdate() > 0;
+
+                    if (changed)
+                    {
+                        ActivityLogDAO.log(
+                                "PASSWORD_CHANGED",
+                                "User '" + currentUser.getUsername()
+                                        + "' changed their own password"
+                        );
+                    }
+
+                    return changed;
                 }
             }
         }

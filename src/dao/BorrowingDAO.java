@@ -44,10 +44,10 @@ public class BorrowingDAO
         }
 
         String memberSQL =
-                "SELECT membership_id, status FROM members WHERE id=? FOR UPDATE";
+                "SELECT name, member_id, membership_id, status FROM members WHERE id=? FOR UPDATE";
 
         String membershipSQL =
-                "SELECT borrow_limit, loan_days FROM membership_types WHERE id=?";
+                "SELECT name, borrow_limit, loan_days FROM membership_types WHERE id=?";
 
         String duplicateSQL =
                 "SELECT COUNT(*) FROM borrowings "
@@ -58,7 +58,7 @@ public class BorrowingDAO
                 + "WHERE member_id=? AND status='BORROWED'";
 
         String bookSQL =
-                "SELECT quantity FROM books WHERE id=? FOR UPDATE";
+                "SELECT title, isbn, quantity FROM books WHERE id=? FOR UPDATE";
 
         String insertSQL =
                 "INSERT INTO borrowings "
@@ -78,6 +78,8 @@ public class BorrowingDAO
             {
                 int membershipId;
                 String memberStatus;
+                String memberName;
+                String memberCode;
 
                 try (PreparedStatement statement =
                         connection.prepareStatement(memberSQL))
@@ -92,6 +94,8 @@ public class BorrowingDAO
                             return IssueResult.MEMBER_NOT_FOUND;
                         }
 
+                        memberName = rs.getString("name");
+                        memberCode = rs.getString("member_id");
                         membershipId = rs.getInt("membership_id");
                         memberStatus = rs.getString("status");
                     }
@@ -105,6 +109,7 @@ public class BorrowingDAO
 
                 int borrowLimit;
                 int loanDays;
+                String membershipName;
 
                 try (PreparedStatement statement =
                         connection.prepareStatement(membershipSQL))
@@ -119,6 +124,7 @@ public class BorrowingDAO
                             return IssueResult.MEMBERSHIP_NOT_FOUND;
                         }
 
+                        membershipName = rs.getString("name");
                         borrowLimit = rs.getInt("borrow_limit");
                         loanDays = rs.getInt("loan_days");
                     }
@@ -163,6 +169,8 @@ public class BorrowingDAO
                 }
 
                 int availableQuantity;
+                String bookTitle;
+                String bookIsbn;
 
                 try (PreparedStatement statement =
                         connection.prepareStatement(bookSQL))
@@ -177,6 +185,8 @@ public class BorrowingDAO
                             return IssueResult.BOOK_NOT_FOUND;
                         }
 
+                        bookTitle = rs.getString("title");
+                        bookIsbn = rs.getString("isbn");
                         availableQuantity = rs.getInt("quantity");
                     }
                 }
@@ -214,6 +224,16 @@ public class BorrowingDAO
 
                 connection.commit();
 
+                ActivityLogDAO.log(
+                        "BOOK_ISSUED",
+                        "Issued '" + bookTitle
+                                + "' (ISBN: " + bookIsbn + ")"
+                                + " to " + memberName
+                                + " (" + memberCode + ")"
+                                + " | Membership: " + membershipName
+                                + " | Due: " + dueDate
+                );
+
                 if (activeBorrowings + 1 >= borrowLimit)
                 {
                     return IssueResult.SUCCESS_LIMIT_REACHED;
@@ -241,8 +261,11 @@ public class BorrowingDAO
         }
 
         String selectSQL =
-                "SELECT book_id FROM borrowings "
-                + "WHERE id=? AND status='BORROWED' FOR UPDATE";
+                "SELECT b.book_id, bk.title, m.name AS member_name, m.member_id AS member_code "
+                + "FROM borrowings b "
+                + "INNER JOIN books bk ON b.book_id = bk.id "
+                + "INNER JOIN members m ON b.member_id = m.id "
+                + "WHERE b.id=? AND b.status='BORROWED' FOR UPDATE";
 
         String updateBorrowingSQL =
                 "UPDATE borrowings SET status='RETURNED', "
@@ -261,6 +284,9 @@ public class BorrowingDAO
             try
             {
                 int bookId;
+                String bookTitle;
+                String memberName;
+                String memberCode;
 
                 try (PreparedStatement statement =
                         connection.prepareStatement(selectSQL))
@@ -276,6 +302,9 @@ public class BorrowingDAO
                         }
 
                         bookId = rs.getInt("book_id");
+                        bookTitle = rs.getString("title");
+                        memberName = rs.getString("member_name");
+                        memberCode = rs.getString("member_code");
                     }
                 }
 
@@ -304,6 +333,15 @@ public class BorrowingDAO
                 }
 
                 connection.commit();
+
+                ActivityLogDAO.log(
+                        "BOOK_RETURNED",
+                        "Returned '" + bookTitle
+                                + "' from " + memberName
+                                + " (" + memberCode + ")"
+                                + " | Borrowing ID: " + borrowingId
+                );
+
                 return true;
             }
             catch (SQLException e)

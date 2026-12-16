@@ -9,6 +9,7 @@ import view.SettingsPanel;
 import view.BorrowingPanel;
 import view.OverduePanel;
 import view.ReservationsPanel;
+import view.ReportsPanel;
 
 import javax.swing.JPanel;
 import javax.swing.JLabel;
@@ -29,6 +30,7 @@ public class MainWindowController
     private final BorrowingController borrowingController;
     private final OverdueController overdueController;
     private final ReservationController reservationController;
+    private final ReportsController reportsController;
 
     public MainWindowController(MainWindow view)
     {
@@ -68,6 +70,14 @@ public class MainWindowController
         view.getContentPanel().add(reservationsPanel, "RESERVATIONS");
         reservationController = new ReservationController(reservationsPanel);
 
+        ReportsPanel reportsPanel = new ReportsPanel();
+        view.getContentPanel().add(reportsPanel, "REPORTS");
+        reportsController = new ReportsController(
+                reportsPanel,
+                bookController,
+                membersController
+        );
+
         SettingsPanel settingsPanel = new SettingsPanel();
         view.getContentPanel().add(settingsPanel, "SETTINGS");
 
@@ -96,7 +106,6 @@ public class MainWindowController
 
         contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
         contentPanel.add(createPlaceholder("Fines"), "FINES");
-        contentPanel.add(new view.ReportsPanel(), "REPORTS");
 
         view.showPage("DASHBOARD");
     }
