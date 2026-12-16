@@ -141,14 +141,11 @@ public class BorrowingController
         List<Member> members = memberDAO.getAllMembers();
         List<Book> books = bookDAO.getAllBooks();
 
-        List<Member> activeMembers = new ArrayList<>();
+        List<Member> availableMembers = new ArrayList<>();
 
         for (Member member : members)
         {
-            if ("ACTIVE".equalsIgnoreCase(member.getStatus()))
-            {
-                activeMembers.add(member);
-            }
+            availableMembers.add(member);
         }
 
         List<Book> availableBooks = new ArrayList<>();
@@ -161,11 +158,11 @@ public class BorrowingController
             }
         }
 
-        if (activeMembers.isEmpty())
+        if (availableMembers.isEmpty())
         {
             JOptionPane.showMessageDialog(
                     view,
-                    "There are no active members available.",
+                    "There are no registered members available.",
                     "No Members",
                     JOptionPane.WARNING_MESSAGE
             );
@@ -185,7 +182,7 @@ public class BorrowingController
 
         JComboBox<MemberOption> memberCombo = new JComboBox<>();
 
-        for (Member member : activeMembers)
+        for (Member member : availableMembers)
         {
             memberCombo.addItem(new MemberOption(member));
         }
@@ -259,6 +256,7 @@ public class BorrowingController
                         "Success",
                         JOptionPane.INFORMATION_MESSAGE
                 );
+
                 loadBorrowings();
                 refreshBooks();
                 break;
@@ -272,6 +270,7 @@ public class BorrowingController
                         "Borrowing Limit Reached",
                         JOptionPane.WARNING_MESSAGE
                 );
+
                 loadBorrowings();
                 refreshBooks();
                 break;
@@ -792,7 +791,18 @@ public class BorrowingController
         @Override
         public String toString()
         {
-            return member.getMemberId() + " - " + member.getName();
+            String status = member.getStatus();
+
+            if (!"ACTIVE".equalsIgnoreCase(status))
+            {
+                return member.getMemberId()
+                        + " - " + member.getName()
+                        + " (INACTIVE - Borrowing blocked)";
+            }
+
+            return member.getMemberId()
+                    + " - " + member.getName()
+                    + " (ACTIVE)";
         }
     }
 
