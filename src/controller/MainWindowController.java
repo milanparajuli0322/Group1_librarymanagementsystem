@@ -72,7 +72,11 @@ public class MainWindowController
 
         ReportsPanel reportsPanel = new ReportsPanel();
         view.getContentPanel().add(reportsPanel, "REPORTS");
-        reportsController = new ReportsController(reportsPanel);
+        reportsController = new ReportsController(
+                reportsPanel,
+                bookController,
+                membersController
+        );
 
         SettingsPanel settingsPanel = new SettingsPanel();
         view.getContentPanel().add(settingsPanel, "SETTINGS");

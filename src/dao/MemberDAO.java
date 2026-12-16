@@ -187,7 +187,7 @@ public class MemberDAO
             return false;
         }
 
-        String selectSQL = "SELECT status FROM members WHERE id=? FOR UPDATE";
+        String selectSQL = "SELECT status, name, member_id FROM members WHERE id=? FOR UPDATE";
         String updateSQL = "UPDATE members SET status=? WHERE id=?";
         String historySQL = "INSERT INTO member_status_history "
                 + "(member_id, action, reason) VALUES (?, ?, ?)";
@@ -201,6 +201,8 @@ public class MemberDAO
             try
             {
                 String currentStatus;
+                String memberName;
+                String memberCode;
 
                 try (PreparedStatement selectStatement =
                         connection.prepareStatement(selectSQL))
@@ -216,6 +218,8 @@ public class MemberDAO
                         }
 
                         currentStatus = rs.getString("status");
+                        memberName = rs.getString("name");
+                        memberCode = rs.getString("member_id");
                     }
                 }
 
@@ -253,6 +257,16 @@ public class MemberDAO
                 }
 
                 connection.commit();
+
+                ActivityLogDAO.log(
+                        "MEMBER_" + action,
+                        action + " member '" + memberName
+                                + "' (" + memberCode + ", ID: " + id + ")"
+                                + (trimmedReason.isEmpty()
+                                        ? ""
+                                        : " — Reason: " + trimmedReason)
+                );
+
                 return true;
             }
             catch (SQLException e)
@@ -318,10 +332,19 @@ public class MemberDAO
                         updateStatement.setInt(2, id);
                         updateStatement.executeUpdate();
                     }
-                }
 
-                connection.commit();
-                return true;
+                    connection.commit();
+
+                    ActivityLogDAO.log(
+                            "MEMBER_ADDED",
+                            "Registered member '" + name.trim()
+                                    + "' (" + memberId
+                                    + ", Email: " + email.trim()
+                                    + ", Membership ID: " + membershipId + ")"
+                    );
+
+                    return true;
+                }
             }
             catch (SQLException e)
             {
@@ -359,7 +382,21 @@ public class MemberDAO
             statement.setInt(5, membershipId);
             statement.setInt(6, id);
 
-            return statement.executeUpdate() > 0;
+            boolean updated = statement.executeUpdate() > 0;
+
+            if (updated)
+            {
+                ActivityLogDAO.log(
+                        "MEMBER_UPDATED",
+                        "Updated member ID " + id
+                                + " — Name: " + name.trim()
+                                + ", Email: " + email.trim()
+                                + ", Phone: " + phone.trim()
+                                + ", Membership ID: " + membershipId
+                );
+            }
+
+            return updated;
         }
         catch (SQLException e)
         {
@@ -402,16 +439,48 @@ public class MemberDAO
             return false;
         }
 
+        String selectSql = "SELECT name, member_id FROM members WHERE id=?";
         String sql = "DELETE FROM members WHERE id=?";
 
         Mysqlconnection mysql = new Mysqlconnection();
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection connection = mysql.openConnection())
         {
-            statement.setInt(1, id);
+            String name = "";
+            String code = "";
 
-            return statement.executeUpdate() > 0;
+            try (PreparedStatement select =
+                    connection.prepareStatement(selectSql))
+            {
+                select.setInt(1, id);
+
+                try (ResultSet rs = select.executeQuery())
+                {
+                    if (rs.next())
+                    {
+                        name = rs.getString("name");
+                        code = rs.getString("member_id");
+                    }
+                }
+            }
+
+            try (PreparedStatement statement = connection.prepareStatement(sql))
+            {
+                statement.setInt(1, id);
+
+                boolean deleted = statement.executeUpdate() > 0;
+
+                if (deleted)
+                {
+                    ActivityLogDAO.log(
+                            "MEMBER_DELETED",
+                            "Deleted member '" + name
+                                    + "' (" + code + ", ID: " + id + ")"
+                    );
+                }
+
+                return deleted;
+            }
         }
         catch (SQLException e)
         {

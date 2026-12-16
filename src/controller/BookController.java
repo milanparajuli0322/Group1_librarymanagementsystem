@@ -71,7 +71,7 @@ public class BookController
                     if (row >= 0)
                     {
                         table.setRowSelectionInterval(row, row);
-                        showBookDetails();
+                        showSelectedBookDetails();
                     }
                 }
             }
@@ -194,7 +194,7 @@ public class BookController
         return label + " " + trimmedValue;
     }
 
-    private void showBookDetails()
+    private void showSelectedBookDetails()
     {
         JTable table = view.getBooksTable();
         int selectedRow = table.getSelectedRow();
@@ -207,6 +207,11 @@ public class BookController
         int modelRow = table.convertRowIndexToModel(selectedRow);
         int bookId = Integer.parseInt(table.getModel().getValueAt(modelRow, 0).toString());
 
+        showBookDetails(bookId);
+    }
+
+    public void showBookDetails(int bookId)
+    {
         try
         {
             Book book = bookDAO.getBookById(bookId);

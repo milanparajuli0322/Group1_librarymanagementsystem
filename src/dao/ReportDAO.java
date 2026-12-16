@@ -23,7 +23,7 @@ public class ReportDAO
     public List<ReportStatistic> getMostBorrowedBooks(int month)
     {
         String sql =
-                "SELECT b.title, COUNT(br.id) AS total " +
+                "SELECT b.id, b.title, COUNT(br.id) AS total " +
                 "FROM borrowings br " +
                 "INNER JOIN books b ON br.book_id = b.id " +
                 "WHERE (? = 0 OR (MONTH(br.borrow_date) = ? " +
@@ -45,6 +45,7 @@ public class ReportDAO
                 while (result.next())
                 {
                     results.add(new ReportStatistic(
+                            result.getInt("id"),
                             result.getString("title"),
                             result.getInt("total")
                     ));
@@ -64,7 +65,7 @@ public class ReportDAO
     public List<ReportStatistic> getMostActiveMembers(int month)
     {
         String sql =
-                "SELECT m.name, COUNT(br.id) AS total " +
+                "SELECT m.id, m.name, COUNT(br.id) AS total " +
                 "FROM borrowings br " +
                 "INNER JOIN members m ON br.member_id = m.id " +
                 "WHERE (? = 0 OR (MONTH(br.borrow_date) = ? " +
@@ -86,6 +87,7 @@ public class ReportDAO
                 while (result.next())
                 {
                     results.add(new ReportStatistic(
+                            result.getInt("id"),
                             result.getString("name"),
                             result.getInt("total")
                     ));
@@ -105,10 +107,9 @@ public class ReportDAO
     public List<ReportActivity> getRecentActivity()
     {
         String sql =
-                "SELECT action, created_at " +
+                "SELECT username, action, details, created_at " +
                 "FROM activity_logs " +
-                "ORDER BY created_at DESC " +
-                "LIMIT 25";
+                "ORDER BY created_at DESC, id DESC";
 
         List<ReportActivity> results = new ArrayList<>();
 
@@ -119,7 +120,9 @@ public class ReportDAO
             while (result.next())
             {
                 results.add(new ReportActivity(
+                        result.getString("username"),
                         result.getString("action"),
+                        result.getString("details"),
                         result.getTimestamp("created_at") == null
                                 ? ""
                                 : result.getTimestamp("created_at").toString()

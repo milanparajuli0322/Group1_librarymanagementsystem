@@ -70,6 +70,11 @@ public class ApplicationSettingsDAO
                 {
                     throw new SQLException("Session timeout setting was not found.");
                 }
+
+                ActivityLogDAO.log(
+                        "SETTINGS_UPDATED",
+                        "Session timeout changed to " + minutes + " minutes"
+                );
             }
         }
         catch (SQLException e)

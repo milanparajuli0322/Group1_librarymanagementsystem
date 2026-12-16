@@ -10,7 +10,6 @@ import model.UserSession;
 import view.MembersPanel;
 
 import java.awt.GridLayout;
-import java.awt.BorderLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.time.LocalDate;
@@ -274,6 +273,18 @@ public class MembersController
 
     private void showMemberProfile(int selectedRow)
     {
+        JTable table = view.getMembersTable();
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        int memberId = Integer.parseInt(
+                table.getModel().getValueAt(row, 0).toString()
+        );
+
+        showMemberProfileById(memberId);
+    }
+
+    public void showMemberProfileById(int memberId)
+    {
         if (!UserSession.isLoggedIn())
         {
             JOptionPane.showMessageDialog(
@@ -287,15 +298,27 @@ public class MembersController
 
         try
         {
-            JTable table = view.getMembersTable();
-            int row = table.convertRowIndexToModel(selectedRow);
+            Member member = null;
 
-            int memberId = Integer.parseInt(
-                    table.getModel().getValueAt(row, 0).toString()
-            );
+            for (Member m : memberDAO.getAllMembers())
+            {
+                if (m.getId() == memberId)
+                {
+                    member = m;
+                    break;
+                }
+            }
 
-            String memberType =
-                    table.getModel().getValueAt(row, 6).toString();
+            if (member == null)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Member profile could not be retrieved.",
+                        "Profile Error",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
 
             List<Membership> memberships =
                     membershipDAO.getAllMemberships();
@@ -304,7 +327,8 @@ public class MembersController
 
             for (Membership membership : memberships)
             {
-                if (membership.getTypeName().equalsIgnoreCase(memberType))
+                if (membership.getTypeName().equalsIgnoreCase(
+                        member.getMembershipType()))
                 {
                     selectedMembership = membership;
                     break;
@@ -332,26 +356,16 @@ public class MembersController
             JPanel profilePanel = new JPanel(new GridLayout(0, 1, 5, 6));
 
             profilePanel.add(new JLabel("PERSONAL DETAILS"));
+            profilePanel.add(new JLabel("Member ID: " + member.getMemberId()));
+            profilePanel.add(new JLabel("Full Name: " + member.getName()));
+            profilePanel.add(new JLabel("Email: " + member.getEmail()));
+            profilePanel.add(new JLabel("Phone: " + member.getPhone()));
+            profilePanel.add(new JLabel("Address: " + member.getAddress()));
             profilePanel.add(new JLabel(
-                    "Member ID: " + table.getModel().getValueAt(row, 1)
+                    "Membership Type: " + member.getMembershipType()
             ));
             profilePanel.add(new JLabel(
-                    "Full Name: " + table.getModel().getValueAt(row, 2)
-            ));
-            profilePanel.add(new JLabel(
-                    "Email: " + table.getModel().getValueAt(row, 3)
-            ));
-            profilePanel.add(new JLabel(
-                    "Phone: " + table.getModel().getValueAt(row, 4)
-            ));
-            profilePanel.add(new JLabel(
-                    "Address: " + table.getModel().getValueAt(row, 5)
-            ));
-            profilePanel.add(new JLabel(
-                    "Membership Type: " + memberType
-            ));
-            profilePanel.add(new JLabel(
-                    "Account Status: " + table.getModel().getValueAt(row, 7)
+                    "Account Status: " + member.getStatus()
             ));
 
             profilePanel.add(new JLabel(" "));
@@ -383,19 +397,15 @@ public class MembersController
                     profilePanel.add(new JLabel(
                             "Book: " + borrowing.getBookTitle()
                     ));
-
                     profilePanel.add(new JLabel(
                             "Borrowed Date: " + borrowing.getBorrowDate()
                     ));
-
                     profilePanel.add(new JLabel(
                             "Due Date: " + borrowing.getDueDate()
                     ));
-
                     profilePanel.add(new JLabel(
                             "Status: " + (overdue ? "OVERDUE" : "BORROWED")
                     ));
-
                     profilePanel.add(new JLabel(" "));
                 }
             }

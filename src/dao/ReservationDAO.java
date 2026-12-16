@@ -102,10 +102,10 @@ public class ReservationDAO {
             throws SQLException {
 
         String bookSql =
-                "SELECT quantity, status FROM books WHERE id = ? FOR UPDATE";
+                "SELECT title, quantity, status FROM books WHERE id = ? FOR UPDATE";
 
         String memberSql =
-                "SELECT status FROM members WHERE id = ? FOR UPDATE";
+                "SELECT name, member_id, status FROM members WHERE id = ? FOR UPDATE";
 
         String duplicateSql =
                 "SELECT id FROM reservations "
@@ -122,6 +122,8 @@ public class ReservationDAO {
 
             try {
 
+                String bookTitle;
+
                 try (PreparedStatement statement =
                         connection.prepareStatement(bookSql)) {
 
@@ -132,6 +134,8 @@ public class ReservationDAO {
                         if (!result.next()) {
                             throw new SQLException("The selected book does not exist.");
                         }
+
+                        bookTitle = result.getString("title");
 
                         if (result.getInt("quantity") != 0) {
                             throw new SQLException(
@@ -152,6 +156,9 @@ public class ReservationDAO {
                     }
                 }
 
+                String memberName;
+                String memberCode;
+
                 try (PreparedStatement statement =
                         connection.prepareStatement(memberSql)) {
 
@@ -162,6 +169,9 @@ public class ReservationDAO {
                         if (!result.next()) {
                             throw new SQLException("The selected member does not exist.");
                         }
+
+                        memberName = result.getString("name");
+                        memberCode = result.getString("member_id");
 
                         if (!"ACTIVE".equalsIgnoreCase(
                                 result.getString("status"))) {
@@ -200,6 +210,14 @@ public class ReservationDAO {
                 }
 
                 connection.commit();
+
+                ActivityLogDAO.log(
+                        "RESERVATION_CREATED",
+                        "Reserved '" + bookTitle
+                                + "' for " + memberName
+                                + " (" + memberCode + ")"
+                );
+
                 return true;
 
             } catch (SQLException e) {
@@ -217,6 +235,14 @@ public class ReservationDAO {
     public boolean cancelReservation(int reservationId)
             throws SQLException {
 
+        String selectSql =
+                "SELECT r.id, m.name AS member_name, m.member_id AS member_code, "
+                + "b.title AS book_title "
+                + "FROM reservations r "
+                + "INNER JOIN members m ON r.member_id = m.id "
+                + "INNER JOIN books b ON r.book_id = b.id "
+                + "WHERE r.id = ? AND r.status = 'ACTIVE'";
+
         String sql =
                 "UPDATE reservations "
                 + "SET status = 'CANCELLED' "
@@ -225,9 +251,38 @@ public class ReservationDAO {
         try (Connection connection = mysql.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
+            String memberName = "";
+            String memberCode = "";
+            String bookTitle = "";
+
+            try (PreparedStatement select =
+                    connection.prepareStatement(selectSql)) {
+                select.setInt(1, reservationId);
+
+                try (ResultSet rs = select.executeQuery()) {
+                    if (rs.next()) {
+                        memberName = rs.getString("member_name");
+                        memberCode = rs.getString("member_code");
+                        bookTitle = rs.getString("book_title");
+                    }
+                }
+            }
+
             statement.setInt(1, reservationId);
 
-            return statement.executeUpdate() > 0;
+            boolean cancelled = statement.executeUpdate() > 0;
+
+            if (cancelled) {
+                ActivityLogDAO.log(
+                        "RESERVATION_CANCELLED",
+                        "Cancelled reservation for '" + bookTitle
+                                + "' by " + memberName
+                                + " (" + memberCode + ")"
+                                + " | Reservation ID: " + reservationId
+                );
+            }
+
+            return cancelled;
         }
     }
 }

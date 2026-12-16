@@ -1,26 +1,39 @@
 package controller;
 
 import dao.ReportDAO;
+import dao.BookDAO;
 import model.ReportActivity;
 import model.ReportStatistic;
+import model.Book;
 import view.ReportsPanel;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsEnvironment;
+import java.awt.GridLayout;
+import java.awt.Rectangle;
+import java.awt.geom.Rectangle2D;
 import java.awt.print.PageFormat;
 import java.awt.print.Printable;
-import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.List;
 
+import javax.print.DocFlavor;
+import javax.print.PrintService;
+import javax.print.ServiceUI;
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import javax.print.attribute.PrintRequestAttributeSet;
+
 import javax.swing.JFileChooser;
-import javax.swing.JMenuItem;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPopupMenu;
+import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
@@ -28,22 +41,48 @@ import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.ChartUtilities;
 import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.CategoryAxis;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.entity.CategoryItemEntity;
+import org.jfree.chart.entity.ChartEntity;
+import org.jfree.chart.ChartMouseEvent;
+import org.jfree.chart.ChartMouseListener;
 import org.jfree.chart.plot.CategoryPlot;
 import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.renderer.category.BarRenderer;
+import org.jfree.chart.title.TextTitle;
 import org.jfree.data.category.DefaultCategoryDataset;
 
 public class ReportsController
 {
     private final ReportsPanel view;
     private final ReportDAO reportDAO;
+    private final BookDAO bookDAO;
+    private final BookController bookController;
+    private final MembersController membersController;
 
     private JFreeChart mostBorrowedChart;
     private JFreeChart mostActiveChart;
 
+    private static final Color BAR_COLOR = Color.decode("#475569");
+    private static final Color TEXT_COLOR = new Color(30, 41, 59);
+    private static final Color GRID_COLOR = new Color(226, 232, 240);
+
     public ReportsController(ReportsPanel view)
     {
+        this(view, null, null);
+    }
+
+    public ReportsController(
+            ReportsPanel view,
+            BookController bookController,
+            MembersController membersController)
+    {
         this.view = view;
+        this.bookController = bookController;
+        this.membersController = membersController;
         reportDAO = new ReportDAO();
+        bookDAO = new BookDAO();
 
         initializeMonthFilter();
         initializeListeners();
@@ -55,18 +94,8 @@ public class ReportsController
         String[] months =
         {
             "All Time",
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December"
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
         };
 
         view.getReportMonthCombo().setModel(
@@ -77,8 +106,23 @@ public class ReportsController
     private void initializeListeners()
     {
         view.addRefreshListener(e -> refreshReports());
-
         view.addMonthFilterListener(e -> refreshReports());
+
+        view.addPrintMostBorrowedListener(
+                e -> printChart(mostBorrowedChart)
+        );
+
+        view.addExportMostBorrowedListener(
+                e -> exportChart(mostBorrowedChart, "most-borrowed-books")
+        );
+
+        view.addPrintMostActiveListener(
+                e -> printChart(mostActiveChart)
+        );
+
+        view.addExportMostActiveListener(
+                e -> exportChart(mostActiveChart, "most-active-members")
+        );
     }
 
     public void refreshReports()
@@ -99,30 +143,24 @@ public class ReportsController
 
             mostBorrowedChart = createChart(
                     "Most Borrowed Books",
-                    "Book",
+                    "Books",
                     "Borrowings",
-                    borrowedBooks
+                    borrowedBooks,
+                    true
             );
 
             mostActiveChart = createChart(
                     "Most Active Members",
-                    "Member",
+                    "Members",
                     "Borrowings",
-                    activeMembers
+                    activeMembers,
+                    false
             );
 
-            displayChart(
-                    view.getMostBorrowedBooksPanel(),
-                    mostBorrowedChart
-            );
-
-            displayChart(
-                    view.getMostActiveMembersPanel(),
-                    mostActiveChart
-            );
+            displayChart(view.getMostBorrowedBooksPanel(), mostBorrowedChart, true);
+            displayChart(view.getMostActiveMembersPanel(), mostActiveChart, false);
 
             updateRecentActivityTable(recentActivity);
-
         }
         catch (RuntimeException e)
         {
@@ -139,20 +177,21 @@ public class ReportsController
             String title,
             String categoryLabel,
             String valueLabel,
-            List<ReportStatistic> statistics)
+            List<ReportStatistic> statistics,
+            boolean isBookChart)
     {
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
 
         for (ReportStatistic statistic : statistics)
         {
-            dataset.addValue(
-                    statistic.getCount(),
-                    "Borrowings",
-                    statistic.getLabel()
-            );
-        }
+            String prefix = isBookChart ? "Book: " : "Member: ";
 
-        String period = getSelectedPeriod();
+            String category = prefix
+                    + statistic.getLabel()
+                    + " [" + statistic.getId() + "]";
+
+            dataset.addValue(statistic.getCount(), "Borrowings", category);
+        }
 
         String chartTitle = statistics.isEmpty()
                 ? title + " - No records found"
@@ -169,21 +208,42 @@ public class ReportsController
                 false
         );
 
-        chart.addSubtitle(
-                new org.jfree.chart.title.TextTitle(period)
-        );
+        chart.getTitle().setFont(new Font("Liberation Sans", Font.PLAIN, 16));
 
-        chart.setBackgroundPaint(java.awt.Color.WHITE);
+        TextTitle periodSubtitle = new TextTitle(getSelectedPeriod());
+        periodSubtitle.setPaint(TEXT_COLOR);
+        periodSubtitle.setFont(new Font("Liberation Sans", Font.PLAIN, 12));
+        chart.addSubtitle(periodSubtitle);
+
+        chart.setBackgroundPaint(Color.WHITE);
 
         CategoryPlot plot = chart.getCategoryPlot();
+        plot.setBackgroundPaint(Color.WHITE);
+        plot.setRangeGridlinePaint(GRID_COLOR);
+        plot.setDomainGridlinePaint(GRID_COLOR);
+        plot.setOutlineVisible(false);
 
-        plot.setBackgroundPaint(java.awt.Color.WHITE);
-        plot.setRangeGridlinePaint(new java.awt.Color(210, 210, 210));
+        BarRenderer renderer = (BarRenderer) plot.getRenderer();
+        renderer.setSeriesPaint(0, BAR_COLOR);
+        renderer.setShadowVisible(false);
+        renderer.setDrawBarOutline(false);
 
-        plot.getDomainAxis().setCategoryMargin(0.25);
-        plot.getRangeAxis().setStandardTickUnits(
-                org.jfree.chart.axis.NumberAxis.createIntegerTickUnits()
-        );
+        NumberAxis rangeAxis = (NumberAxis) plot.getRangeAxis();
+        rangeAxis.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+        rangeAxis.setAutoRange(true);
+        rangeAxis.setAutoRangeIncludesZero(true);
+        rangeAxis.setLabelPaint(TEXT_COLOR);
+        rangeAxis.setTickLabelPaint(TEXT_COLOR);
+        rangeAxis.setLabelFont(new Font("Liberation Sans", Font.PLAIN, 12));
+        rangeAxis.setTickLabelFont(new Font("Liberation Sans", Font.PLAIN, 11));
+
+        CategoryAxis domainAxis = plot.getDomainAxis();
+        domainAxis.setLabelPaint(TEXT_COLOR);
+        domainAxis.setTickLabelPaint(TEXT_COLOR);
+        domainAxis.setTickLabelsVisible(true);
+        domainAxis.setMaximumCategoryLabelLines(3);
+        domainAxis.setLabelFont(new Font("Liberation Sans", Font.PLAIN, 12));
+        domainAxis.setTickLabelFont(new Font("Liberation Sans", Font.PLAIN, 11));
 
         return chart;
     }
@@ -198,51 +258,209 @@ public class ReportsController
             return "Reporting Period: All Time";
         }
 
-        return "Reporting Period: " + selected + " " +
-                java.time.Year.now().getValue();
+        return "Reporting Period: " + selected + " "
+                + java.time.Year.now().getValue();
     }
 
     private void displayChart(
-            javax.swing.JPanel container,
-            JFreeChart chart)
+            JPanel container,
+            JFreeChart chart,
+            boolean isBookChart)
     {
         container.removeAll();
         container.setLayout(new BorderLayout());
 
         ChartPanel chartPanel = new ChartPanel(chart);
         chartPanel.setMouseWheelEnabled(true);
-        chartPanel.setPopupMenu(createChartPopupMenu(chart));
+        chartPanel.setPreferredSize(new Dimension(600, 350));
+
+        chartPanel.addChartMouseListener(new ChartMouseListener()
+        {
+            @Override
+            public void chartMouseClicked(ChartMouseEvent event)
+            {
+                if (event.getTrigger().getClickCount() < 2)
+                {
+                    return;
+                }
+
+                ChartEntity entity = event.getEntity();
+
+                if (!(entity instanceof CategoryItemEntity))
+                {
+                    return;
+                }
+
+                CategoryItemEntity item = (CategoryItemEntity) entity;
+                Integer id = extractId(item.getColumnKey());
+
+                if (id == null)
+                {
+                    return;
+                }
+
+                if (isBookChart)
+                {
+                    openBookDetails(id);
+                }
+                else
+                {
+                    openMemberProfile(id);
+                }
+            }
+
+            @Override
+            public void chartMouseMoved(ChartMouseEvent event)
+            {
+            }
+        });
 
         container.add(chartPanel, BorderLayout.CENTER);
-
         container.revalidate();
         container.repaint();
     }
 
-    private JPopupMenu createChartPopupMenu(JFreeChart chart)
+    private Integer extractId(Comparable categoryKey)
     {
-        JPopupMenu popupMenu = new JPopupMenu();
+        if (categoryKey == null)
+        {
+            return null;
+        }
 
-        JMenuItem exportItem = new JMenuItem("Export as PNG");
-        JMenuItem printItem = new JMenuItem("Print Chart");
+        String category = categoryKey.toString();
+        int openingBracket = category.lastIndexOf(" [");
 
-        exportItem.addActionListener(e -> exportChart(chart));
-        printItem.addActionListener(e -> printChart(chart));
+        if (openingBracket < 0 || !category.endsWith("]"))
+        {
+            return null;
+        }
 
-        popupMenu.add(exportItem);
-        popupMenu.add(printItem);
-
-        return popupMenu;
+        try
+        {
+            return Integer.parseInt(
+                    category.substring(openingBracket + 2, category.length() - 1)
+            );
+        }
+        catch (NumberFormatException e)
+        {
+            return null;
+        }
     }
 
-    private void exportChart(JFreeChart chart)
+    private void openBookDetails(int bookId)
     {
+        if (bookController != null)
+        {
+            bookController.showBookDetails(bookId);
+            return;
+        }
+
+        showBookDetailsFallback(bookId);
+    }
+
+    private void openMemberProfile(int memberId)
+    {
+        if (membersController != null)
+        {
+            membersController.showMemberProfileById(memberId);
+            return;
+        }
+
+        JOptionPane.showMessageDialog(
+                view,
+                "Member details can be viewed from the Members panel.",
+                "Member Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void showBookDetailsFallback(int bookId)
+    {
+        try
+        {
+            Book book = bookDAO.getBookById(bookId);
+
+            if (book == null)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Book not found.",
+                        "Book Details",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+            addDetail(panel, "Book ID:", String.valueOf(book.getId()));
+            addDetail(panel, "Title:", book.getTitle());
+            addDetail(panel, "Author:", book.getAuthor());
+            addDetail(panel, "ISBN:", book.getIsbn());
+            addDetail(panel, "Category:", book.getCategory());
+            addDetail(panel, "Publication Date:", book.getPublicationDate());
+            addDetail(panel, "Available Copies:", String.valueOf(book.getQuantity()));
+            addDetail(panel, "Borrowed Copies:", String.valueOf(book.getBorrowedCount()));
+            addDetail(panel, "Shelf:", displayPart(book.getShelf()));
+            addDetail(panel, "Rack:", displayPart(book.getRack()));
+            addDetail(panel, "Section:", displayPart(book.getSection()));
+            addDetail(panel, "Location:", formatLocation(book));
+            addDetail(panel, "Status:", book.getAvailabilityStatus());
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    panel,
+                    "Book Details",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (RuntimeException e)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Unable to retrieve book details.",
+                    "Book Details",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void addDetail(JPanel panel, String label, String value)
+    {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(displayPart(value)));
+    }
+
+    private String displayPart(String value)
+    {
+        return value == null || value.trim().isEmpty()
+                ? "Not assigned"
+                : value;
+    }
+
+    private String formatLocation(Book book)
+    {
+        return "Shelf " + displayPart(book.getShelf())
+                + " | Rack " + displayPart(book.getRack())
+                + " | Section " + displayPart(book.getSection());
+    }
+
+    private void exportChart(JFreeChart chart, String defaultName)
+    {
+        if (chart == null)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "No chart is available to export.",
+                    "Export Report",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("Export Report Chart");
-
-        chooser.setSelectedFile(
-                new File("library-report.png")
-        );
+        chooser.setSelectedFile(new File(defaultName + ".png"));
 
         if (chooser.showSaveDialog(view) != JFileChooser.APPROVE_OPTION)
         {
@@ -256,14 +474,24 @@ public class ReportsController
             file = new File(file.getAbsolutePath() + ".png");
         }
 
+        if (file.exists())
+        {
+            int choice = JOptionPane.showConfirmDialog(
+                    view,
+                    "The file already exists. Replace it?",
+                    "Confirm Export",
+                    JOptionPane.YES_NO_OPTION
+            );
+
+            if (choice != JOptionPane.YES_OPTION)
+            {
+                return;
+            }
+        }
+
         try
         {
-            ChartUtilities.saveChartAsPNG(
-                    file,
-                    chart,
-                    1200,
-                    700
-            );
+            ChartUtilities.saveChartAsPNG(file, chart, 1600, 900);
 
             JOptionPane.showMessageDialog(
                     view,
@@ -285,65 +513,119 @@ public class ReportsController
 
     private void printChart(JFreeChart chart)
     {
-        PrinterJob printerJob = PrinterJob.getPrinterJob();
-
-        printerJob.setJobName("Library Report");
-
-        printerJob.setPrintable((Graphics graphics,
-                                 PageFormat pageFormat,
-                                 int pageIndex) ->
+        if (chart == null)
         {
-            if (pageIndex > 0)
-            {
-                return Printable.NO_SUCH_PAGE;
-            }
-
-            Graphics2D graphics2D = (Graphics2D) graphics;
-
-            graphics2D.translate(
-                    pageFormat.getImageableX(),
-                    pageFormat.getImageableY()
+            JOptionPane.showMessageDialog(
+                    view,
+                    "No chart is available to print.",
+                    "Print Report",
+                    JOptionPane.WARNING_MESSAGE
             );
+            return;
+        }
 
-            double width = pageFormat.getImageableWidth();
-            double height = pageFormat.getImageableHeight();
-
-            chart.draw(
-                    graphics2D,
-                    new java.awt.geom.Rectangle2D.Double(
-                            0,
-                            0,
-                            width,
-                            height
-                    )
-            );
-
-            return Printable.PAGE_EXISTS;
-        });
-
-        if (printerJob.printDialog())
+        try
         {
-            try
-            {
-                printerJob.print();
-            }
-            catch (PrinterException e)
+            PrinterJob printerJob = PrinterJob.getPrinterJob();
+            printerJob.setJobName("Library Report");
+
+            PrintService[] services = PrinterJob.lookupPrintServices();
+
+            if (services.length == 0)
             {
                 JOptionPane.showMessageDialog(
                         view,
-                        "Unable to print chart: " + e.getMessage(),
+                        "No printers are available.",
                         "Print Error",
                         JOptionPane.ERROR_MESSAGE
                 );
+                return;
             }
+
+            PrintRequestAttributeSet attributes =
+                    new HashPrintRequestAttributeSet();
+
+            GraphicsConfiguration configuration =
+                    GraphicsEnvironment.getLocalGraphicsEnvironment()
+                            .getDefaultScreenDevice()
+                            .getDefaultConfiguration();
+
+            Rectangle bounds = configuration.getBounds();
+
+            int dialogWidth = 600;
+            int dialogHeight = 450;
+
+            int x = bounds.x + Math.max(0, (bounds.width - dialogWidth) / 2);
+            int y = bounds.y + Math.max(0, (bounds.height - dialogHeight) / 2);
+
+            PrintService selectedService = ServiceUI.printDialog(
+                    configuration,
+                    x,
+                    y,
+                    services,
+                    printerJob.getPrintService() == null
+                            ? services[0]
+                            : printerJob.getPrintService(),
+                    DocFlavor.SERVICE_FORMATTED.PRINTABLE,
+                    attributes
+            );
+
+            if (selectedService == null)
+            {
+                return;
+            }
+
+            printerJob.setPrintService(selectedService);
+
+            printerJob.setPrintable(
+                    (Graphics graphics, PageFormat pageFormat, int pageIndex) ->
+                    {
+                        if (pageIndex > 0)
+                        {
+                            return Printable.NO_SUCH_PAGE;
+                        }
+
+                        Graphics2D graphics2D = (Graphics2D) graphics.create();
+
+                        double scale = Math.min(
+                                pageFormat.getImageableWidth() / 1200.0,
+                                pageFormat.getImageableHeight() / 700.0
+                        );
+
+                        graphics2D.translate(
+                                pageFormat.getImageableX(),
+                                pageFormat.getImageableY()
+                        );
+
+                        graphics2D.scale(scale, scale);
+
+                        chart.draw(
+                                graphics2D,
+                                new Rectangle2D.Double(0, 0, 1200, 700)
+                        );
+
+                        graphics2D.dispose();
+                        return Printable.PAGE_EXISTS;
+                    }
+            );
+
+            printerJob.print(attributes);
+        }
+        catch (Exception ex)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Unable to print chart: " + ex.getMessage(),
+                    "Print Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
-    private void updateRecentActivityTable(
-            List<ReportActivity> activities)
+    private void updateRecentActivityTable(List<ReportActivity> activities)
     {
         DefaultTableModel model = new DefaultTableModel(
-                new Object[]{"Action", "When"},
+                new Object[]{"User", "Action", "Details", "When"},
                 0
         )
         {
@@ -356,9 +638,10 @@ public class ReportsController
 
         for (ReportActivity activity : activities)
         {
-            model.addRow(new Object[]
-            {
+            model.addRow(new Object[]{
+                activity.getUsername(),
                 activity.getAction(),
+                activity.getDetails(),
                 activity.getDate()
             });
         }
@@ -366,5 +649,6 @@ public class ReportsController
         JTable table = view.getRecentActivityTable();
         table.setModel(model);
         table.setAutoCreateRowSorter(true);
+        table.setFillsViewportHeight(true);
     }
 }

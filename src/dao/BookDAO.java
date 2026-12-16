@@ -2,6 +2,7 @@ package dao;
 
 import database.Mysqlconnection;
 import model.Book;
+import model.UserSession;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -231,7 +232,19 @@ public class BookDAO
             statement.setString(8, book.getRack());
             statement.setString(9, book.getSection());
 
-            return statement.executeUpdate() > 0;
+            boolean added = statement.executeUpdate() > 0;
+
+            if (added)
+            {
+                ActivityLogDAO.log(
+                        "BOOK_ADDED",
+                        "Added book '" + book.getTitle()
+                                + "' (ISBN: " + book.getIsbn()
+                                + ", Qty: " + book.getQuantity() + ")"
+                );
+            }
+
+            return added;
         }
         catch (SQLException e)
         {
@@ -269,7 +282,20 @@ public class BookDAO
             statement.setString(9, book.getSection());
             statement.setInt(10, book.getId());
 
-            return statement.executeUpdate() > 0;
+            boolean updated = statement.executeUpdate() > 0;
+
+            if (updated)
+            {
+                ActivityLogDAO.log(
+                        "BOOK_UPDATED",
+                        "Updated book '" + book.getTitle()
+                                + "' (ID: " + book.getId()
+                                + ", ISBN: " + book.getIsbn()
+                                + ", Qty: " + book.getQuantity() + ")"
+                );
+            }
+
+            return updated;
         }
         catch (SQLException e)
         {
@@ -366,6 +392,15 @@ public class BookDAO
                 }
 
                 connection.commit();
+
+                ActivityLogDAO.log(
+                        "BOOK_REPORTED_" + reportType,
+                        "Reported book ID " + bookId
+                                + " as " + reportType
+                                + " (Borrowing ID: " + borrowingId
+                                + ", Member ID: " + memberId + ")"
+                );
+
                 return true;
             }
             catch (SQLException e)
@@ -387,14 +422,48 @@ public class BookDAO
             return false;
         }
 
+        String selectSql = "SELECT title, isbn FROM books WHERE id=?";
         String sql = "DELETE FROM books WHERE id=?";
         Mysqlconnection mysql = new Mysqlconnection();
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection connection = mysql.openConnection())
         {
-            statement.setInt(1, id);
-            return statement.executeUpdate() > 0;
+            String title = "";
+            String isbn = "";
+
+            try (PreparedStatement select =
+                    connection.prepareStatement(selectSql))
+            {
+                select.setInt(1, id);
+
+                try (ResultSet rs = select.executeQuery())
+                {
+                    if (rs.next())
+                    {
+                        title = rs.getString("title");
+                        isbn = rs.getString("isbn");
+                    }
+                }
+            }
+
+            try (PreparedStatement statement = connection.prepareStatement(sql))
+            {
+                statement.setInt(1, id);
+
+                boolean deleted = statement.executeUpdate() > 0;
+
+                if (deleted)
+                {
+                    ActivityLogDAO.log(
+                            "BOOK_DELETED",
+                            "Deleted book '" + title
+                                    + "' (ID: " + id
+                                    + ", ISBN: " + isbn + ")"
+                    );
+                }
+
+                return deleted;
+            }
         }
         catch (SQLException e)
         {

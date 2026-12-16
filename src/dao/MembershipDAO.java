@@ -62,7 +62,19 @@ public class MembershipDAO
             statement.setInt(2, borrowLimit);
             statement.setInt(3, loanDays);
 
-            return statement.executeUpdate() > 0;
+            boolean added = statement.executeUpdate() > 0;
+
+            if (added)
+            {
+                ActivityLogDAO.log(
+                        "MEMBERSHIP_ADDED",
+                        "Added membership type '" + name.trim()
+                                + "' (Borrow Limit: " + borrowLimit
+                                + ", Loan Days: " + loanDays + ")"
+                );
+            }
+
+            return added;
         }
         catch (SQLException e)
         {
@@ -91,7 +103,20 @@ public class MembershipDAO
             statement.setInt(3, loanDays);
             statement.setInt(4, id);
 
-            return statement.executeUpdate() > 0;
+            boolean updated = statement.executeUpdate() > 0;
+
+            if (updated)
+            {
+                ActivityLogDAO.log(
+                        "MEMBERSHIP_UPDATED",
+                        "Updated membership type ID " + id
+                                + " to '" + name.trim()
+                                + "' (Borrow Limit: " + borrowLimit
+                                + ", Loan Days: " + loanDays + ")"
+                );
+            }
+
+            return updated;
         }
         catch (SQLException e)
         {
@@ -106,16 +131,46 @@ public class MembershipDAO
             return false;
         }
 
+        String selectSql = "SELECT name FROM membership_types WHERE id=?";
         String sql = "DELETE FROM membership_types WHERE id=?";
 
         Mysqlconnection mysql = new Mysqlconnection();
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection connection = mysql.openConnection())
         {
-            statement.setInt(1, id);
+            String name = "";
 
-            return statement.executeUpdate() > 0;
+            try (PreparedStatement select =
+                    connection.prepareStatement(selectSql))
+            {
+                select.setInt(1, id);
+
+                try (ResultSet rs = select.executeQuery())
+                {
+                    if (rs.next())
+                    {
+                        name = rs.getString("name");
+                    }
+                }
+            }
+
+            try (PreparedStatement statement = connection.prepareStatement(sql))
+            {
+                statement.setInt(1, id);
+
+                boolean deleted = statement.executeUpdate() > 0;
+
+                if (deleted)
+                {
+                    ActivityLogDAO.log(
+                            "MEMBERSHIP_DELETED",
+                            "Deleted membership type '" + name
+                                    + "' (ID: " + id + ")"
+                    );
+                }
+
+                return deleted;
+            }
         }
         catch (SQLException e)
         {
