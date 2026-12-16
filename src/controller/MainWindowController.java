@@ -6,10 +6,16 @@ import view.AccountsPanel;
 import view.MembershipPanel;
 import view.MembersPanel;
 import view.SettingsPanel;
+import view.BorrowingPanel;
+import view.OverduePanel;
+import view.ReservationsPanel;
+import view.ReportsPanel;
+
 import javax.swing.JPanel;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
+
 import java.awt.Font;
 
 public class MainWindowController
@@ -21,6 +27,10 @@ public class MainWindowController
     private final MembershipController membershipController;
     private final MembersController membersController;
     private final SettingsController settingsController;
+    private final BorrowingController borrowingController;
+    private final OverdueController overdueController;
+    private final ReservationController reservationController;
+    private final ReportsController reportsController;
 
     public MainWindowController(MainWindow view)
     {
@@ -35,18 +45,38 @@ public class MainWindowController
 
         AccountsPanel accountsOptions = new AccountsPanel();
         view.getContentPanel().add(accountsOptions, "ACCOUNTS");
-
         accountController = new AccountController(view, accountsOptions);
 
         MembershipPanel membershipPanel = new MembershipPanel();
         view.getContentPanel().add(membershipPanel, "MEMBERSHIP");
-
         membershipController = new MembershipController(membershipPanel);
 
         MembersPanel membersPanel = new MembersPanel();
         view.getContentPanel().add(membersPanel, "MEMBERS");
-
         membersController = new MembersController(membersPanel);
+
+        BorrowingPanel borrowingPanel = new BorrowingPanel();
+        view.getContentPanel().add(borrowingPanel, "BORROWING");
+        borrowingController = new BorrowingController(
+                borrowingPanel,
+                bookController::refreshBooks
+        );
+
+        OverduePanel overduePanel = new OverduePanel();
+        view.getContentPanel().add(overduePanel, "OVERDUE");
+        overdueController = new OverdueController(overduePanel);
+
+        ReservationsPanel reservationsPanel = new ReservationsPanel();
+        view.getContentPanel().add(reservationsPanel, "RESERVATIONS");
+        reservationController = new ReservationController(reservationsPanel);
+
+        ReportsPanel reportsPanel = new ReportsPanel();
+        view.getContentPanel().add(reportsPanel, "REPORTS");
+        reportsController = new ReportsController(
+                reportsPanel,
+                bookController,
+                membersController
+        );
 
         SettingsPanel settingsPanel = new SettingsPanel();
         view.getContentPanel().add(settingsPanel, "SETTINGS");
@@ -75,11 +105,7 @@ public class MainWindowController
         JPanel contentPanel = view.getContentPanel();
 
         contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
-        contentPanel.add(createPlaceholder("Borrowing"), "BORROWING");
-        contentPanel.add(createPlaceholder("Overdue"), "OVERDUE");
-        contentPanel.add(createPlaceholder("Reservations"), "RESERVATIONS");
         contentPanel.add(createPlaceholder("Fines"), "FINES");
-        contentPanel.add(new view.ReportsPanel(), "REPORTS");
 
         view.showPage("DASHBOARD");
     }

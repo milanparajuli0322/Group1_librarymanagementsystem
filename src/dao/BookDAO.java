@@ -4,6 +4,7 @@ import database.Mysqlconnection;
 import model.Book;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,6 +13,12 @@ import java.util.List;
 
 public class BookDAO
 {
+    private static final String BOOK_SELECT =
+            "SELECT b.*, "
+            + "(SELECT COUNT(*) FROM borrowings br "
+            + "WHERE br.book_id = b.id AND br.status = 'BORROWED') "
+            + "AS borrowed_count FROM books b";
+
     public List<Book> getAllBooks()
     {
         return getFilteredAndSortedBooks("Filter", "Sort");
@@ -20,32 +27,32 @@ public class BookDAO
     public List<Book> searchBooks(String keyword, String filterType, String sortBy)
     {
         List<Book> books = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT * FROM books WHERE ");
+        StringBuilder sql = new StringBuilder(BOOK_SELECT + " WHERE ");
 
         if ("Category".equals(filterType))
         {
-            sql.append("category LIKE ?");
+            sql.append("b.category LIKE ?");
         }
         else if ("Author".equals(filterType))
         {
-            sql.append("author LIKE ?");
+            sql.append("b.author LIKE ?");
         }
         else if ("Shelf".equals(filterType))
         {
-            sql.append("shelf LIKE ?");
+            sql.append("b.shelf LIKE ?");
         }
         else if ("Rack".equals(filterType))
         {
-            sql.append("rack LIKE ?");
+            sql.append("b.rack LIKE ?");
         }
         else if ("Section".equals(filterType))
         {
-            sql.append("section LIKE ?");
+            sql.append("b.section LIKE ?");
         }
         else
         {
-            sql.append("(title LIKE ? OR author LIKE ? OR isbn LIKE ? OR category LIKE ? "
-                    + "OR shelf LIKE ? OR rack LIKE ? OR section LIKE ?)");
+            sql.append("(b.title LIKE ? OR b.author LIKE ? OR b.isbn LIKE ? OR b.category LIKE ? "
+                    + "OR b.shelf LIKE ? OR b.rack LIKE ? OR b.section LIKE ?)");
         }
 
         appendSort(sql, sortBy);
@@ -90,7 +97,8 @@ public class BookDAO
     public List<Book> getFilteredAndSortedBooks(String filterType, String sortBy)
     {
         List<Book> books = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT * FROM books");
+        StringBuilder sql = new StringBuilder(BOOK_SELECT);
+
         appendSort(sql, sortBy);
 
         Mysqlconnection mysql = new Mysqlconnection();
@@ -116,19 +124,19 @@ public class BookDAO
     {
         if ("Title A-Z".equals(sortBy))
         {
-            sql.append(" ORDER BY title ASC");
+            sql.append(" ORDER BY b.title ASC");
         }
         else if ("Title Z-A".equals(sortBy))
         {
-            sql.append(" ORDER BY title DESC");
+            sql.append(" ORDER BY b.title DESC");
         }
         else if ("Date Newest".equals(sortBy))
         {
-            sql.append(" ORDER BY publication_date DESC");
+            sql.append(" ORDER BY b.publication_date DESC");
         }
         else if ("Date Oldest".equals(sortBy))
         {
-            sql.append(" ORDER BY publication_date ASC");
+            sql.append(" ORDER BY b.publication_date ASC");
         }
     }
 
@@ -139,7 +147,7 @@ public class BookDAO
             return null;
         }
 
-        String sql = "SELECT * FROM books WHERE id=?";
+        String sql = BOOK_SELECT + " WHERE b.id=?";
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -223,7 +231,25 @@ public class BookDAO
             statement.setString(8, book.getRack());
             statement.setString(9, book.getSection());
 
-            return statement.executeUpdate() > 0;
+            boolean added = statement.executeUpdate() > 0;
+
+            if (added)
+            {
+                ActivityLogDAO.log(
+                        "BOOK_ADDED",
+                        "Added book '" + book.getTitle()
+                                + "' | Author: " + book.getAuthor()
+                                + " | ISBN: " + book.getIsbn()
+                                + " | Category: " + book.getCategory()
+                                + " | Published: " + book.getPublicationDate()
+                                + " | Quantity: " + book.getQuantity()
+                                + " | Location: Shelf " + book.getShelf()
+                                + ", Rack " + book.getRack()
+                                + ", Section " + book.getSection()
+                );
+            }
+
+            return added;
         }
         catch (SQLException e)
         {
@@ -231,14 +257,21 @@ public class BookDAO
         }
     }
 
-    public boolean updateBook(Book book)
+    public boolean updateBook(Book updatedBook)
     {
-        if (book == null || book.getId() <= 0 || book.getQuantity() < 0)
+        if (updatedBook == null || updatedBook.getId() <= 0 || updatedBook.getQuantity() < 0)
         {
             return false;
         }
 
-        if (isIsbnExists(book.getIsbn(), book.getId()))
+        if (isIsbnExists(updatedBook.getIsbn(), updatedBook.getId()))
+        {
+            return false;
+        }
+
+        Book oldBook = getBookById(updatedBook.getId());
+
+        if (oldBook == null)
         {
             return false;
         }
@@ -250,18 +283,46 @@ public class BookDAO
         try (Connection connection = mysql.openConnection();
              PreparedStatement statement = connection.prepareStatement(sql))
         {
-            statement.setString(1, book.getTitle());
-            statement.setString(2, book.getAuthor());
-            statement.setString(3, book.getIsbn());
-            statement.setString(4, book.getCategory());
-            statement.setString(5, book.getPublicationDate());
-            statement.setInt(6, book.getQuantity());
-            statement.setString(7, book.getShelf());
-            statement.setString(8, book.getRack());
-            statement.setString(9, book.getSection());
-            statement.setInt(10, book.getId());
+            statement.setString(1, updatedBook.getTitle());
+            statement.setString(2, updatedBook.getAuthor());
+            statement.setString(3, updatedBook.getIsbn());
+            statement.setString(4, updatedBook.getCategory());
+            statement.setString(5, updatedBook.getPublicationDate());
+            statement.setInt(6, updatedBook.getQuantity());
+            statement.setString(7, updatedBook.getShelf());
+            statement.setString(8, updatedBook.getRack());
+            statement.setString(9, updatedBook.getSection());
+            statement.setInt(10, updatedBook.getId());
 
-            return statement.executeUpdate() > 0;
+            boolean updated = statement.executeUpdate() > 0;
+
+            if (updated)
+            {
+                StringBuilder changes = new StringBuilder();
+
+                appendChange(changes, "Title", oldBook.getTitle(), updatedBook.getTitle());
+                appendChange(changes, "Author", oldBook.getAuthor(), updatedBook.getAuthor());
+                appendChange(changes, "ISBN", oldBook.getIsbn(), updatedBook.getIsbn());
+                appendChange(changes, "Category", oldBook.getCategory(), updatedBook.getCategory());
+                appendChange(changes, "Publication Date",
+                        oldBook.getPublicationDate(), updatedBook.getPublicationDate());
+                appendChange(changes, "Quantity",
+                        String.valueOf(oldBook.getQuantity()), String.valueOf(updatedBook.getQuantity()));
+                appendChange(changes, "Shelf", oldBook.getShelf(), updatedBook.getShelf());
+                appendChange(changes, "Rack", oldBook.getRack(), updatedBook.getRack());
+                appendChange(changes, "Section", oldBook.getSection(), updatedBook.getSection());
+
+                ActivityLogDAO.log(
+                        "BOOK_UPDATED",
+                        "Updated book '" + updatedBook.getTitle()
+                                + "' (ID: " + updatedBook.getId() + ")"
+                                + (changes.length() == 0
+                                        ? " — No field values changed."
+                                        : " — Changes: " + changes)
+                );
+            }
+
+            return updated;
         }
         catch (SQLException e)
         {
@@ -269,9 +330,152 @@ public class BookDAO
         }
     }
 
+    private void appendChange(StringBuilder changes, String field, String oldValue, String newValue)
+    {
+        String oldSafe = oldValue == null ? "" : oldValue.trim();
+        String newSafe = newValue == null ? "" : newValue.trim();
+
+        if (!oldSafe.equals(newSafe))
+        {
+            if (changes.length() > 0)
+            {
+                changes.append("; ");
+            }
+
+            changes.append(field)
+                    .append(" changed from '")
+                    .append(oldSafe)
+                    .append("' to '")
+                    .append(newSafe)
+                    .append("'");
+        }
+    }
+
+    public boolean recordBookReport(
+            int bookId,
+            int borrowingId,
+            int memberId,
+            String reportType,
+            Date reportDate,
+            String description)
+    {
+        if (bookId <= 0 || borrowingId <= 0 || memberId <= 0
+                || reportDate == null || reportType == null
+                || (!"LOST".equals(reportType) && !"DAMAGED".equals(reportType)))
+        {
+            return false;
+        }
+
+        String selectBorrowingSQL =
+                "SELECT id FROM borrowings "
+                + "WHERE id=? AND book_id=? AND member_id=? "
+                + "AND status='BORROWED' FOR UPDATE";
+
+        String insertReportSQL =
+                "INSERT INTO book_reports "
+                + "(book_id, borrowing_id, member_id, report_type, quantity, report_date, description) "
+                + "VALUES (?, ?, ?, ?, 1, ?, ?)";
+
+        String updateBorrowingSQL =
+                "UPDATE borrowings SET status=?, returned_at=CURRENT_DATE "
+                + "WHERE id=? AND status='BORROWED'";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection())
+        {
+            connection.setAutoCommit(false);
+
+            try
+            {
+                boolean activeBorrowingExists;
+
+                try (PreparedStatement statement =
+                        connection.prepareStatement(selectBorrowingSQL))
+                {
+                    statement.setInt(1, borrowingId);
+                    statement.setInt(2, bookId);
+                    statement.setInt(3, memberId);
+
+                    try (ResultSet rs = statement.executeQuery())
+                    {
+                        activeBorrowingExists = rs.next();
+                    }
+                }
+
+                if (!activeBorrowingExists)
+                {
+                    connection.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement statement =
+                        connection.prepareStatement(insertReportSQL))
+                {
+                    statement.setInt(1, bookId);
+                    statement.setInt(2, borrowingId);
+                    statement.setInt(3, memberId);
+                    statement.setString(4, reportType);
+                    statement.setDate(5, reportDate);
+                    statement.setString(6, description);
+
+                    if (statement.executeUpdate() <= 0)
+                    {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                try (PreparedStatement statement =
+                        connection.prepareStatement(updateBorrowingSQL))
+                {
+                    statement.setString(1, reportType);
+                    statement.setInt(2, borrowingId);
+
+                    if (statement.executeUpdate() <= 0)
+                    {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                connection.commit();
+
+                ActivityLogDAO.log(
+                        "BOOK_REPORTED_" + reportType,
+                        "Book ID " + bookId
+                                + " reported as " + reportType
+                                + " | Borrowing ID: " + borrowingId
+                                + " | Member ID: " + memberId
+                                + (description == null || description.trim().isEmpty()
+                                        ? ""
+                                        : " | Description: " + description.trim())
+                );
+
+                return true;
+            }
+            catch (SQLException e)
+            {
+                connection.rollback();
+                throw e;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to record book report.", e);
+        }
+    }
+
     public boolean deleteBook(int id)
     {
         if (id <= 0)
+        {
+            return false;
+        }
+
+        Book oldBook = getBookById(id);
+
+        if (oldBook == null)
         {
             return false;
         }
@@ -283,7 +487,23 @@ public class BookDAO
              PreparedStatement statement = connection.prepareStatement(sql))
         {
             statement.setInt(1, id);
-            return statement.executeUpdate() > 0;
+
+            boolean deleted = statement.executeUpdate() > 0;
+
+            if (deleted)
+            {
+                ActivityLogDAO.log(
+                        "BOOK_DELETED",
+                        "Deleted book '" + oldBook.getTitle()
+                                + "' (ID: " + id
+                                + ", Author: " + oldBook.getAuthor()
+                                + ", ISBN: " + oldBook.getIsbn()
+                                + ", Category: " + oldBook.getCategory()
+                                + ")"
+                );
+            }
+
+            return deleted;
         }
         catch (SQLException e)
         {
@@ -303,7 +523,8 @@ public class BookDAO
                 rs.getInt("quantity"),
                 rs.getString("shelf"),
                 rs.getString("rack"),
-                rs.getString("section")
+                rs.getString("section"),
+                rs.getInt("borrowed_count")
         );
     }
 }

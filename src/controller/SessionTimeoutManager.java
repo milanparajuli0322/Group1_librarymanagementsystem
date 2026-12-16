@@ -1,5 +1,6 @@
 package controller;
 
+import dao.ActivityLogDAO;
 import dao.ApplicationSettingsDAO;
 import model.UserSession;
 import view.LoginFrame;
@@ -273,6 +274,23 @@ public class SessionTimeoutManager
         }
 
         stop();
+
+        String username = UserSession.isLoggedIn()
+                ? UserSession.getCurrentUser().getUsername()
+                : "SYSTEM";
+
+        Integer userId = UserSession.isLoggedIn()
+                ? UserSession.getCurrentUser().getId()
+                : null;
+
+        ActivityLogDAO activityLogDAO = new ActivityLogDAO();
+
+        activityLogDAO.logActivity(
+                userId,
+                username,
+                "SESSION_TIMEOUT",
+                "Session expired due to inactivity"
+        );
 
         UserSession.logout();
 

@@ -1,0 +1,407 @@
+package controller;
+
+import dao.BorrowingDAO;
+import model.Borrowing;
+import view.OverduePanel;
+
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
+import java.awt.event.ActionEvent;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import javax.print.DocFlavor;
+import javax.print.PrintService;
+import javax.print.ServiceUI;
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import javax.print.attribute.PrintRequestAttributeSet;
+import java.awt.print.PrinterJob;
+
+public class OverdueController
+{
+    private final OverduePanel view;
+    private final BorrowingDAO borrowingDAO;
+    private final Timer filterTimer;
+
+    private boolean clearingFilters;
+    private String lastNoResultsQuery = "";
+
+    public OverdueController(OverduePanel view)
+    {
+        this.view = view;
+        borrowingDAO = new BorrowingDAO();
+
+        filterTimer = new Timer(350, e -> loadOverdueBorrowings());
+        filterTimer.setRepeats(false);
+
+        initializeListeners();
+        loadOverdueBorrowings();
+    }
+
+    private void initializeListeners()
+    {
+        view.addRefreshListener(e -> loadOverdueBorrowings());
+        view.addClearListener(e -> clearFilters());
+        view.addExportListener(e -> exportCSV());
+        view.addPrintListener(this::printOverdueRecords);
+
+        DocumentListener listener = new DocumentListener()
+        {
+            @Override
+            public void insertUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+        };
+
+        view.getMemberFilterField().getDocument()
+                .addDocumentListener(listener);
+
+        view.getFromDateField().getDocument()
+                .addDocumentListener(listener);
+
+        view.getToDateField().getDocument()
+                .addDocumentListener(listener);
+    }
+
+    private void scheduleFilter()
+    {
+        if (!clearingFilters)
+        {
+            filterTimer.restart();
+        }
+    }
+
+    private void loadOverdueBorrowings()
+    {
+        try
+        {
+            String fromText =
+                    view.getFromDateField().getText().trim();
+
+            String toText =
+                    view.getToDateField().getText().trim();
+
+            LocalDate fromDate = parseLiveDate(fromText);
+            LocalDate toDate = parseLiveDate(toText);
+
+            if ((isCompleteDate(fromText) && fromDate == null)
+                    || (isCompleteDate(toText) && toDate == null))
+            {
+                clearTable();
+                return;
+            }
+
+            if (fromDate != null && toDate != null
+                    && fromDate.isAfter(toDate))
+            {
+                clearTable();
+                return;
+            }
+
+            String keyword =
+                    view.getMemberFilterField().getText().trim();
+
+            List<Borrowing> borrowings =
+                    borrowingDAO.getOverdueBorrowings(
+                            keyword,
+                            fromDate,
+                            toDate
+                    );
+
+            DefaultTableModel model =
+                    (DefaultTableModel) view.getOverdueTable().getModel();
+
+            model.setRowCount(0);
+
+            LocalDate today = LocalDate.now();
+
+            for (Borrowing borrowing : borrowings)
+            {
+                long daysLate = ChronoUnit.DAYS.between(
+                        borrowing.getDueDate(),
+                        today
+                );
+
+                model.addRow(new Object[]{
+                    borrowing.getId(),
+                    borrowing.getMemberName()
+                    + " (" + borrowing.getMemberCode() + ")",
+                    borrowing.getBookTitle(),
+                    borrowing.getBorrowDate(),
+                    borrowing.getDueDate(),
+                    daysLate,
+                    ""
+                });
+            }
+
+            boolean filterActive =
+                    !keyword.isEmpty()
+                    || !fromText.isEmpty()
+                    || !toText.isEmpty();
+
+            if (filterActive && borrowings.isEmpty())
+            {
+                String queryKey = keyword + "|"
+                        + fromText + "|"
+                        + toText;
+
+                if (!queryKey.equals(lastNoResultsQuery))
+                {
+                    lastNoResultsQuery = queryKey;
+
+                    JOptionPane.showMessageDialog(
+                            view,
+                            "No results found.",
+                            "No Results",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                }
+            }
+            else
+            {
+                lastNoResultsQuery = "";
+            }
+        }
+        catch (RuntimeException e)
+        {
+            clearTable();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Unable to load overdue records.",
+                    "Loading Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void clearTable()
+    {
+        DefaultTableModel model =
+                (DefaultTableModel) view.getOverdueTable().getModel();
+
+        model.setRowCount(0);
+    }
+
+    private boolean isCompleteDate(String value)
+    {
+        return value.matches("\\d{4}-\\d{2}-\\d{2}");
+    }
+
+    private LocalDate parseLiveDate(String value)
+    {
+        if (!isCompleteDate(value))
+        {
+            return null;
+        }
+
+        try
+        {
+            return LocalDate.parse(value);
+        }
+        catch (DateTimeParseException e)
+        {
+            return null;
+        }
+    }
+
+    private void clearFilters()
+    {
+        clearingFilters = true;
+        filterTimer.stop();
+
+        view.getMemberFilterField().setText("");
+        view.getFromDateField().setText("");
+        view.getToDateField().setText("");
+
+        clearingFilters = false;
+        lastNoResultsQuery = "";
+
+        loadOverdueBorrowings();
+    }
+
+    private void exportCSV()
+    {
+        JTable table = view.getOverdueTable();
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Export Overdue Records");
+        chooser.setSelectedFile(new File("overdue_records.csv"));
+
+        if (chooser.showSaveDialog(view) != JFileChooser.APPROVE_OPTION)
+        {
+            return;
+        }
+
+        File file = chooser.getSelectedFile();
+
+        if (!file.getName().toLowerCase().endsWith(".csv"))
+        {
+            file = new File(file.getAbsolutePath() + ".csv");
+        }
+
+        try (FileWriter writer = new FileWriter(file))
+        {
+            for (int column = 0;
+                    column < table.getColumnCount();
+                    column++)
+            {
+                if (column > 0)
+                {
+                    writer.append(",");
+                }
+
+                writer.append(csvValue(
+                        table.getColumnName(column)
+                ));
+            }
+
+            writer.append("\n");
+
+            for (int row = 0; row < table.getRowCount(); row++)
+            {
+                for (int column = 0;
+                        column < table.getColumnCount();
+                        column++)
+                {
+                    if (column > 0)
+                    {
+                        writer.append(",");
+                    }
+
+                    Object value = table.getValueAt(row, column);
+
+                    writer.append(csvValue(
+                            value == null ? "" : value.toString()
+                    ));
+                }
+
+                writer.append("\n");
+            }
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Overdue records exported successfully.",
+                    "Export Successful",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (IOException e)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Failed to export overdue records: " + e.getMessage(),
+                    "Export Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private String csvValue(String value)
+    {
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+
+    private void printOverdueRecords(ActionEvent event)
+    {
+        try
+        {
+            PrinterJob job = PrinterJob.getPrinterJob();
+            PrintService[] services = PrinterJob.lookupPrintServices();
+
+            if (services.length == 0)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "No printers are available.",
+                        "Print Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            PrintRequestAttributeSet attributes =
+                    new HashPrintRequestAttributeSet();
+
+            GraphicsConfiguration configuration =
+                    GraphicsEnvironment.getLocalGraphicsEnvironment()
+                            .getDefaultScreenDevice()
+                            .getDefaultConfiguration();
+
+            Rectangle bounds = configuration.getBounds();
+
+            int x = bounds.x + Math.max(0, (bounds.width - 600) / 2);
+            int y = bounds.y + Math.max(0, (bounds.height - 450) / 2);
+
+            PrintService selectedService = ServiceUI.printDialog(
+                    configuration,
+                    x,
+                    y,
+                    services,
+                    job.getPrintService() == null
+                            ? services[0]
+                            : job.getPrintService(),
+                    DocFlavor.SERVICE_FORMATTED.PRINTABLE,
+                    attributes
+            );
+
+            if (selectedService == null)
+            {
+                return;
+            }
+
+            job.setPrintService(selectedService);
+
+            job.setPrintable(
+                    view.getOverdueTable().getPrintable(
+                            JTable.PrintMode.FIT_WIDTH,
+                            null,
+                            null
+                    )
+            );
+
+            job.print(attributes);
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Overdue records printed successfully.",
+                    "Print",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (Exception e)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Unable to print overdue records: " + e.getMessage(),
+                    "Print Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+}

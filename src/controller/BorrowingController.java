@@ -1,0 +1,826 @@
+package controller;
+
+import dao.BookDAO;
+import dao.BorrowingDAO;
+import dao.MemberDAO;
+import model.Book;
+import model.Borrowing;
+import model.Member;
+import view.BorrowingPanel;
+
+import java.awt.GridLayout;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
+import java.awt.event.ActionEvent;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTable;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
+import javax.print.DocFlavor;
+import javax.print.PrintService;
+import javax.print.ServiceUI;
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import javax.print.attribute.PrintRequestAttributeSet;
+import java.awt.print.PrinterJob;
+
+public class BorrowingController
+{
+    private final BorrowingPanel view;
+    private final BorrowingDAO borrowingDAO;
+    private final BookDAO bookDAO;
+    private final MemberDAO memberDAO;
+    private final Runnable refreshBooksCallback;
+    private final Timer filterTimer;
+
+    private boolean clearingFilters;
+    private String lastNoResultsQuery = "";
+
+    public BorrowingController(BorrowingPanel view)
+    {
+        this(view, null);
+    }
+
+    public BorrowingController(
+            BorrowingPanel view,
+            Runnable refreshBooksCallback)
+    {
+        this.view = view;
+        this.refreshBooksCallback = refreshBooksCallback;
+
+        borrowingDAO = new BorrowingDAO();
+        bookDAO = new BookDAO();
+        memberDAO = new MemberDAO();
+
+        filterTimer = new Timer(350, e -> loadBorrowings());
+        filterTimer.setRepeats(false);
+
+        initializeListeners();
+        loadBorrowings();
+    }
+
+    private void initializeListeners()
+    {
+        view.addIssueListener(this::issueBook);
+        view.addReturnListener(this::returnBook);
+        view.addRefreshListener(e -> loadBorrowings());
+        view.addClearListener(e -> clearFilters());
+        view.addExportListener(e -> exportCSV());
+        view.addPrintListener(this::printBorrowings);
+
+        view.getStatusComboBox().addActionListener(e ->
+        {
+            if (!clearingFilters)
+            {
+                loadBorrowings();
+            }
+        });
+
+        DocumentListener listener = new DocumentListener()
+        {
+            @Override
+            public void insertUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+        };
+
+        view.getMemberFilterField().getDocument()
+                .addDocumentListener(listener);
+
+        view.getFromDateField().getDocument()
+                .addDocumentListener(listener);
+
+        view.getToDateField().getDocument()
+                .addDocumentListener(listener);
+    }
+
+    private void scheduleFilter()
+    {
+        if (!clearingFilters)
+        {
+            filterTimer.restart();
+        }
+    }
+
+    private void refreshBooks()
+    {
+        if (refreshBooksCallback != null)
+        {
+            refreshBooksCallback.run();
+        }
+    }
+
+    private void issueBook(ActionEvent event)
+    {
+        List<Member> members = memberDAO.getAllMembers();
+        List<Book> books = bookDAO.getAllBooks();
+
+        List<Member> availableMembers = new ArrayList<>();
+
+        for (Member member : members)
+        {
+            availableMembers.add(member);
+        }
+
+        List<Book> availableBooks = new ArrayList<>();
+
+        for (Book book : books)
+        {
+            if (book.getQuantity() > 0)
+            {
+                availableBooks.add(book);
+            }
+        }
+
+        if (availableMembers.isEmpty())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "There are no registered members available.",
+                    "No Members",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (availableBooks.isEmpty())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "There are no books currently available.",
+                    "No Available Books",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        JComboBox<MemberOption> memberCombo = new JComboBox<>();
+
+        for (Member member : availableMembers)
+        {
+            memberCombo.addItem(new MemberOption(member));
+        }
+
+        JComboBox<BookOption> bookCombo = new JComboBox<>();
+
+        for (Book book : availableBooks)
+        {
+            bookCombo.addItem(new BookOption(book));
+        }
+
+        JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
+
+        panel.add(new JLabel("Select Member:"));
+        panel.add(memberCombo);
+        panel.add(new JLabel("Select Book:"));
+        panel.add(bookCombo);
+
+        int result = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                "Issue Book",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        MemberOption selectedMember =
+                (MemberOption) memberCombo.getSelectedItem();
+
+        BookOption selectedBook =
+                (BookOption) bookCombo.getSelectedItem();
+
+        if (selectedMember == null || selectedBook == null)
+        {
+            return;
+        }
+
+        Member member = selectedMember.member;
+        Book book = selectedBook.book;
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Issue \"" + book.getTitle() + "\" to "
+                + member.getName() + "?",
+                "Confirm Issue",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        BorrowingDAO.IssueResult issueResult =
+                borrowingDAO.issueBookWithResult(
+                        member.getId(),
+                        book.getId()
+                );
+
+        switch (issueResult)
+        {
+            case SUCCESS:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Book issued successfully.",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                loadBorrowings();
+                refreshBooks();
+                break;
+
+            case SUCCESS_LIMIT_REACHED:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Book issued successfully.\n\n"
+                        + "This member has now reached their borrowing limit.\n"
+                        + "They must return a borrowed book before borrowing another.",
+                        "Borrowing Limit Reached",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                loadBorrowings();
+                refreshBooks();
+                break;
+
+            case MEMBER_ALREADY_HAS_BOOK:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member has already borrowed this book.\n\n"
+                        + "Please return it before borrowing the same book again.",
+                        "Book Already Borrowed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case MEMBER_INACTIVE:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member is inactive and cannot borrow books.\n"
+                        + "Reactivate the member before issuing a book.",
+                        "Member Inactive",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case BORROW_LIMIT_REACHED:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member has reached their borrowing limit.\n"
+                        + "Return an existing borrowed book before issuing another.",
+                        "Borrowing Limit Reached",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case BOOK_UNAVAILABLE:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This book is no longer available.",
+                        "Book Unavailable",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case MEMBER_NOT_FOUND:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The selected member could not be found.",
+                        "Member Not Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case MEMBERSHIP_NOT_FOUND:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The member's membership type could not be found.",
+                        "Membership Not Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case BOOK_NOT_FOUND:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The selected book could not be found.",
+                        "Book Not Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            case INVALID_INPUT:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Invalid member or book selection.",
+                        "Invalid Selection",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+
+            default:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The book could not be issued.",
+                        "Issue Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                break;
+        }
+    }
+
+    private void returnBook(ActionEvent event)
+    {
+        JTable table = view.getBorrowingTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a borrowing record to return.",
+                    "No Selection",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        Object idValue = table.getModel().getValueAt(modelRow, 0);
+        Object statusValue = table.getModel().getValueAt(modelRow, 5);
+
+        if (idValue == null || !idValue.toString().matches("\\d+"))
+        {
+            return;
+        }
+
+        String status = statusValue == null
+                ? ""
+                : statusValue.toString().trim();
+
+        if (!"BORROWED".equalsIgnoreCase(status))
+        {
+            String message;
+
+            if ("LOST".equalsIgnoreCase(status))
+            {
+                message = "This book has already been reported as lost. "
+                        + "It cannot be returned through the normal return process.";
+            }
+            else if ("DAMAGED".equalsIgnoreCase(status))
+            {
+                message = "This book has already been reported as damaged. "
+                        + "It cannot be returned through the normal return process.";
+            }
+            else
+            {
+                message = "This borrowing record is not currently active.";
+            }
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    message,
+                    "Return Not Allowed",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int borrowingId = Integer.parseInt(idValue.toString());
+
+        String memberName =
+                table.getModel().getValueAt(modelRow, 1).toString();
+
+        String bookTitle =
+                table.getModel().getValueAt(modelRow, 2).toString();
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Confirm return of \"" + bookTitle
+                + "\" borrowed by " + memberName + "?",
+                "Confirm Return",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        boolean success = borrowingDAO.returnBook(borrowingId);
+
+        if (success)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Book returned successfully.",
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            loadBorrowings();
+            refreshBooks();
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The book could not be returned. "
+                    + "It may already have been returned or reported as lost or damaged.",
+                    "Return Failed",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            loadBorrowings();
+        }
+    }
+
+    private void loadBorrowings()
+    {
+        try
+        {
+            String fromText =
+                    view.getFromDateField().getText().trim();
+
+            String toText =
+                    view.getToDateField().getText().trim();
+
+            LocalDate fromDate = parseLiveDate(fromText);
+            LocalDate toDate = parseLiveDate(toText);
+
+            if ((isCompleteDate(fromText) && fromDate == null)
+                    || (isCompleteDate(toText) && toDate == null))
+            {
+                clearTable();
+                return;
+            }
+
+            if (fromDate != null && toDate != null
+                    && fromDate.isAfter(toDate))
+            {
+                clearTable();
+                return;
+            }
+
+            String keyword =
+                    view.getMemberFilterField().getText().trim();
+
+            String selectedStatus =
+                    view.getStatusComboBox().getSelectedItem() == null
+                    ? "All"
+                    : view.getStatusComboBox()
+                            .getSelectedItem().toString();
+
+            List<Borrowing> borrowings =
+                    borrowingDAO.getBorrowingsByStatus(
+                            keyword,
+                            fromDate,
+                            toDate,
+                            selectedStatus
+                    );
+
+            DefaultTableModel model =
+                    (DefaultTableModel) view.getBorrowingTable().getModel();
+
+            model.setRowCount(0);
+
+            for (Borrowing borrowing : borrowings)
+            {
+                model.addRow(new Object[]{
+                    borrowing.getId(),
+                    borrowing.getMemberName()
+                    + " (" + borrowing.getMemberCode() + ")",
+                    borrowing.getBookTitle(),
+                    borrowing.getBorrowDate(),
+                    borrowing.getDueDate(),
+                    borrowing.getStatus()
+                });
+            }
+
+            boolean filterActive =
+                    !keyword.isEmpty()
+                    || !fromText.isEmpty()
+                    || !toText.isEmpty()
+                    || !"All".equalsIgnoreCase(selectedStatus);
+
+            if (filterActive && borrowings.isEmpty())
+            {
+                String queryKey = keyword + "|"
+                        + fromText + "|"
+                        + toText + "|"
+                        + selectedStatus;
+
+                if (!queryKey.equals(lastNoResultsQuery))
+                {
+                    lastNoResultsQuery = queryKey;
+
+                    JOptionPane.showMessageDialog(
+                            view,
+                            "No results found.",
+                            "No Results",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                }
+            }
+            else
+            {
+                lastNoResultsQuery = "";
+            }
+        }
+        catch (RuntimeException e)
+        {
+            clearTable();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Unable to load borrowing records.",
+                    "Loading Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void clearTable()
+    {
+        DefaultTableModel model =
+                (DefaultTableModel) view.getBorrowingTable().getModel();
+
+        model.setRowCount(0);
+    }
+
+    private boolean isCompleteDate(String value)
+    {
+        return value.matches("\\d{4}-\\d{2}-\\d{2}");
+    }
+
+    private LocalDate parseLiveDate(String value)
+    {
+        if (!isCompleteDate(value))
+        {
+            return null;
+        }
+
+        try
+        {
+            return LocalDate.parse(value);
+        }
+        catch (DateTimeParseException e)
+        {
+            return null;
+        }
+    }
+
+    private void clearFilters()
+    {
+        clearingFilters = true;
+        filterTimer.stop();
+
+        view.getMemberFilterField().setText("");
+        view.getFromDateField().setText("");
+        view.getToDateField().setText("");
+        view.getStatusComboBox().setSelectedIndex(0);
+
+        clearingFilters = false;
+        lastNoResultsQuery = "";
+
+        loadBorrowings();
+    }
+
+    private void exportCSV()
+    {
+        JTable table = view.getBorrowingTable();
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Export Borrowing Records");
+        chooser.setSelectedFile(new File("borrowing_records.csv"));
+
+        if (chooser.showSaveDialog(view) != JFileChooser.APPROVE_OPTION)
+        {
+            return;
+        }
+
+        File file = chooser.getSelectedFile();
+
+        if (!file.getName().toLowerCase().endsWith(".csv"))
+        {
+            file = new File(file.getAbsolutePath() + ".csv");
+        }
+
+        try (FileWriter writer = new FileWriter(file))
+        {
+            for (int column = 0;
+                    column < table.getColumnCount();
+                    column++)
+            {
+                if (column > 0)
+                {
+                    writer.append(",");
+                }
+
+                writer.append(csvValue(
+                        table.getColumnName(column)
+                ));
+            }
+
+            writer.append("\n");
+
+            for (int row = 0; row < table.getRowCount(); row++)
+            {
+                for (int column = 0;
+                        column < table.getColumnCount();
+                        column++)
+                {
+                    if (column > 0)
+                    {
+                        writer.append(",");
+                    }
+
+                    Object value = table.getValueAt(row, column);
+
+                    writer.append(csvValue(
+                            value == null ? "" : value.toString()
+                    ));
+                }
+
+                writer.append("\n");
+            }
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Borrowing records exported successfully.",
+                    "Export Successful",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (IOException e)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Failed to export borrowing records: " + e.getMessage(),
+                    "Export Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private String csvValue(String value)
+    {
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+
+    private void printBorrowings(ActionEvent event)
+    {
+        try
+        {
+            PrinterJob job = PrinterJob.getPrinterJob();
+            PrintService[] services = PrinterJob.lookupPrintServices();
+
+            if (services.length == 0)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "No printers are available.",
+                        "Print Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            PrintRequestAttributeSet attributes =
+                    new HashPrintRequestAttributeSet();
+
+            GraphicsConfiguration configuration =
+                    GraphicsEnvironment.getLocalGraphicsEnvironment()
+                            .getDefaultScreenDevice()
+                            .getDefaultConfiguration();
+
+            Rectangle bounds = configuration.getBounds();
+
+            int x = bounds.x + Math.max(0, (bounds.width - 600) / 2);
+            int y = bounds.y + Math.max(0, (bounds.height - 450) / 2);
+
+            PrintService selectedService = ServiceUI.printDialog(
+                    configuration,
+                    x,
+                    y,
+                    services,
+                    job.getPrintService() == null
+                            ? services[0]
+                            : job.getPrintService(),
+                    DocFlavor.SERVICE_FORMATTED.PRINTABLE,
+                    attributes
+            );
+
+            if (selectedService == null)
+            {
+                return;
+            }
+
+            job.setPrintService(selectedService);
+
+            job.setPrintable(
+                    view.getBorrowingTable().getPrintable(
+                            JTable.PrintMode.FIT_WIDTH,
+                            null,
+                            null
+                    )
+            );
+
+            job.print(attributes);
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Borrowing records printed successfully.",
+                    "Print",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (Exception e)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Unable to print borrowing records: " + e.getMessage(),
+                    "Print Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private static class MemberOption
+    {
+        private final Member member;
+
+        private MemberOption(Member member)
+        {
+            this.member = member;
+        }
+
+        @Override
+        public String toString()
+        {
+            String status = member.getStatus();
+
+            if (!"ACTIVE".equalsIgnoreCase(status))
+            {
+                return member.getMemberId()
+                        + " - " + member.getName()
+                        + " (INACTIVE - Borrowing blocked)";
+            }
+
+            return member.getMemberId()
+                    + " - " + member.getName()
+                    + " (ACTIVE)";
+        }
+    }
+
+    private static class BookOption
+    {
+        private final Book book;
+
+        private BookOption(Book book)
+        {
+            this.book = book;
+        }
+
+        @Override
+        public String toString()
+        {
+            return book.getTitle()
+                    + " | ISBN: " + book.getIsbn()
+                    + " | Available: " + book.getQuantity();
+        }
+    }
+}

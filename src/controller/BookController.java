@@ -1,20 +1,30 @@
 package controller;
 
 import dao.BookDAO;
+import dao.BorrowingDAO;
 import model.Book;
+import model.Borrowing;
 import model.UserSession;
 import view.BooksPanel;
 
+import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
@@ -23,11 +33,13 @@ public class BookController
 {
     private final BooksPanel view;
     private final BookDAO bookDAO;
+    private final BorrowingDAO borrowingDAO;
 
     public BookController(BooksPanel view)
     {
         this.view = view;
         this.bookDAO = new BookDAO();
+        this.borrowingDAO = new BorrowingDAO();
 
         initializeListeners();
         loadBooks();
@@ -41,6 +53,7 @@ public class BookController
         view.addRefreshListener((ActionEvent e) -> loadBooks());
         view.addSearchListener((ActionEvent e) -> searchBooks());
         view.addClearListener((ActionEvent e) -> clearSearch());
+        view.addReportLostListener((ActionEvent e) -> reportLostOrDamagedBook());
 
         view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
         view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
@@ -58,7 +71,7 @@ public class BookController
                     if (row >= 0)
                     {
                         table.setRowSelectionInterval(row, row);
-                        showBookDetails();
+                        showSelectedBookDetails();
                     }
                 }
             }
@@ -66,6 +79,11 @@ public class BookController
     }
 
     private void loadBooks()
+    {
+        applyFiltersAndLoad();
+    }
+
+    public void refreshBooks()
     {
         applyFiltersAndLoad();
     }
@@ -121,7 +139,7 @@ public class BookController
 
         for (Book book : books)
         {
-            String status = book.getQuantity() > 0 ? "Available" : "Unavailable";
+            String status = book.getAvailabilityStatus();
 
             tableModel.addRow(new Object[]{
                 book.getId(),
@@ -176,7 +194,7 @@ public class BookController
         return label + " " + trimmedValue;
     }
 
-    private void showBookDetails()
+    private void showSelectedBookDetails()
     {
         JTable table = view.getBooksTable();
         int selectedRow = table.getSelectedRow();
@@ -189,6 +207,11 @@ public class BookController
         int modelRow = table.convertRowIndexToModel(selectedRow);
         int bookId = Integer.parseInt(table.getModel().getValueAt(modelRow, 0).toString());
 
+        showBookDetails(bookId);
+    }
+
+    public void showBookDetails(int bookId)
+    {
         try
         {
             Book book = bookDAO.getBookById(bookId);
@@ -208,12 +231,13 @@ public class BookController
             addDetail(panel, "ISBN:", book.getIsbn());
             addDetail(panel, "Category:", book.getCategory());
             addDetail(panel, "Publication Date:", book.getPublicationDate());
-            addDetail(panel, "Quantity:", String.valueOf(book.getQuantity()));
+            addDetail(panel, "Available Copies:", String.valueOf(book.getQuantity()));
+            addDetail(panel, "Borrowed Copies:", String.valueOf(book.getBorrowedCount()));
             addDetail(panel, "Shelf:", displayPart(book.getShelf()));
             addDetail(panel, "Rack:", displayPart(book.getRack()));
             addDetail(panel, "Section:", displayPart(book.getSection()));
             addDetail(panel, "Location:", formatLocation(book));
-            addDetail(panel, "Status:", book.getQuantity() > 0 ? "Available" : "Unavailable");
+            addDetail(panel, "Status:", book.getAvailabilityStatus());
 
             JOptionPane.showMessageDialog(view, panel, "Book Details", JOptionPane.INFORMATION_MESSAGE);
         }
@@ -408,6 +432,165 @@ public class BookController
         catch (RuntimeException e)
         {
             showMessage("Unable to delete book. It may be referenced by another record.");
+        }
+    }
+
+    private void reportLostOrDamagedBook()
+    {
+        Integer selectedId = getSelectedBookId();
+
+        if (selectedId == null)
+        {
+            showMessage("Please select a book to report.");
+            return;
+        }
+
+        try
+        {
+            Book book = bookDAO.getBookById(selectedId);
+
+            if (book == null)
+            {
+                showMessage("Book not found.");
+                loadBooks();
+                return;
+            }
+
+            List<Borrowing> activeBorrowings =
+                    borrowingDAO.getActiveBorrowingsForBook(selectedId);
+
+            if (activeBorrowings.isEmpty())
+            {
+                showMessage("This book hasn't been borrowed yet.");
+                return;
+            }
+
+            JComboBox<Borrowing> memberField =
+                    new JComboBox<>(activeBorrowings.toArray(new Borrowing[0]));
+
+            memberField.setRenderer(new DefaultListCellRenderer()
+            {
+                @Override
+                public Component getListCellRendererComponent(
+                        JList<?> list,
+                        Object value,
+                        int index,
+                        boolean isSelected,
+                        boolean cellHasFocus)
+                {
+                    super.getListCellRendererComponent(
+                            list, value, index, isSelected, cellHasFocus
+                    );
+
+                    if (value instanceof Borrowing)
+                    {
+                        Borrowing borrowing = (Borrowing) value;
+
+                        setText(
+                                borrowing.getMemberName()
+                                + " (" + borrowing.getMemberCode() + ")"
+                        );
+                    }
+
+                    return this;
+                }
+            });
+
+            JComboBox<String> reportTypeField =
+                    new JComboBox<>(new String[]{"LOST", "DAMAGED"});
+
+            JTextArea descriptionField = new JTextArea(3, 20);
+            descriptionField.setLineWrap(true);
+            descriptionField.setWrapStyleWord(true);
+
+            JPanel panel = new JPanel(new GridLayout(0, 2, 6, 6));
+            panel.setPreferredSize(new Dimension(380, 155));
+
+            panel.add(new JLabel("Book:"));
+            panel.add(new JLabel(book.getTitle()));
+
+            panel.add(new JLabel("Borrowed By:"));
+            panel.add(memberField);
+
+            panel.add(new JLabel("Report Type:"));
+            panel.add(reportTypeField);
+
+            panel.add(new JLabel("Report Date:"));
+            panel.add(new JLabel(LocalDate.now().toString()));
+
+            panel.add(new JLabel("Description:"));
+            panel.add(new JScrollPane(descriptionField));
+
+            int result = JOptionPane.showConfirmDialog(
+                    view,
+                    panel,
+                    "Report Lost/Damaged Book",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            if (result != JOptionPane.OK_OPTION)
+            {
+                return;
+            }
+
+            Borrowing selectedBorrowing =
+                    (Borrowing) memberField.getSelectedItem();
+
+            if (selectedBorrowing == null)
+            {
+                showMessage("Please select a borrower.");
+                return;
+            }
+
+            String reportType = reportTypeField.getSelectedItem().toString();
+            String description = descriptionField.getText().trim();
+            LocalDate reportDate = LocalDate.now();
+
+            int confirmation = JOptionPane.showConfirmDialog(
+                    view,
+                    "Confirm the following report?\n\n"
+                    + "Book: " + book.getTitle() + "\n"
+                    + "Borrower: " + selectedBorrowing.getMemberName()
+                    + " (" + selectedBorrowing.getMemberCode() + ")\n"
+                    + "Type: " + reportType + "\n"
+                    + "Date: " + reportDate + "\n\n"
+                    + "This borrowing will be closed and the copy will not be returned to available stock.",
+                    "Confirm Book Report",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            if (confirmation != JOptionPane.YES_OPTION)
+            {
+                return;
+            }
+
+            boolean recorded = bookDAO.recordBookReport(
+                    selectedId,
+                    selectedBorrowing.getId(),
+                    selectedBorrowing.getMemberId(),
+                    reportType,
+                    Date.valueOf(reportDate),
+                    description
+            );
+
+            if (recorded)
+            {
+                showMessage("Book report recorded successfully.");
+                loadBooks();
+            }
+            else
+            {
+                showMessage(
+                        "Unable to record the report. This borrowing may no longer be active."
+                );
+                loadBooks();
+            }
+        }
+        catch (RuntimeException e)
+        {
+            showMessage("Unable to record the book report. Please check your database connection.");
         }
     }
 

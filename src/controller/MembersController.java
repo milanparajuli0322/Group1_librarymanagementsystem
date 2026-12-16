@@ -2,19 +2,23 @@ package controller;
 
 import dao.MemberDAO;
 import dao.MembershipDAO;
+import dao.BorrowingDAO;
 import model.Member;
 import model.Membership;
+import model.Borrowing;
 import model.UserSession;
 import view.MembersPanel;
 
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
@@ -24,12 +28,14 @@ public class MembersController
     private final MembersPanel view;
     private final MemberDAO memberDAO;
     private final MembershipDAO membershipDAO;
+    private final BorrowingDAO borrowingDAO;
 
     public MembersController(MembersPanel view)
     {
         this.view = view;
         memberDAO = new MemberDAO();
         membershipDAO = new MembershipDAO();
+        borrowingDAO = new BorrowingDAO();
 
         initializeListeners();
         loadMembers();
@@ -51,6 +57,8 @@ public class MembersController
             loadMembers();
         });
 
+        view.addSuspendReactivateListener(e -> suspendOrReactivateMember());
+
         view.addMemberTableListener(new MouseAdapter()
         {
             @Override
@@ -70,12 +78,212 @@ public class MembersController
         });
     }
 
+    private void suspendOrReactivateMember()
+    {
+        if (!UserSession.isAdmin())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Access denied. Administrator access required.",
+                    "Permission Denied",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        JTable table = view.getMembersTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a member first.",
+                    "No Member Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        int memberId = Integer.parseInt(
+                table.getModel().getValueAt(row, 0).toString()
+        );
+
+        String memberName = table.getModel().getValueAt(row, 2).toString();
+        String currentStatus = table.getModel().getValueAt(row, 7).toString();
+
+        if ("ACTIVE".equalsIgnoreCase(currentStatus))
+        {
+            suspendMember(memberId, memberName);
+        }
+        else if ("INACTIVE".equalsIgnoreCase(currentStatus))
+        {
+            reactivateMember(memberId, memberName);
+        }
+        else
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The selected member has an invalid account status.",
+                    "Invalid Status",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void suspendMember(int memberId, String memberName)
+    {
+        JTextField reasonField = new JTextField();
+
+        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
+        panel.add(new JLabel("Suspend member: " + memberName));
+        panel.add(new JLabel("Reason for suspension:"));
+        panel.add(reasonField);
+
+        int result = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                "Suspend Member",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (result != JOptionPane.OK_OPTION)
+        {
+            return;
+        }
+
+        String reason = reasonField.getText().trim();
+
+        if (reason.isEmpty())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please enter a reason for suspension.",
+                    "Reason Required",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (reason.length() > 255)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The reason cannot exceed 255 characters.",
+                    "Invalid Reason",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to suspend " + memberName + "?",
+                "Confirm Suspension",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        changeMemberStatus(
+                memberId,
+                "INACTIVE",
+                reason,
+                "Member suspended successfully."
+        );
+    }
+
+    private void reactivateMember(int memberId, String memberName)
+    {
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to reactivate " + memberName + "?",
+                "Confirm Reactivation",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        changeMemberStatus(
+                memberId,
+                "ACTIVE",
+                "",
+                "Member reactivated successfully."
+        );
+    }
+
+    private void changeMemberStatus(
+            int memberId,
+            String status,
+            String reason,
+            String successMessage)
+    {
+        try
+        {
+            boolean success = memberDAO.changeMemberStatus(
+                    memberId,
+                    status,
+                    reason
+            );
+
+            if (!success)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The member's status could not be changed. "
+                        + "The member may already have this status.",
+                        "Status Update Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                loadMembers();
+                return;
+            }
+
+            loadMembers();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    successMessage,
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
+    }
+
     private void searchMembers()
     {
         loadMembers(true);
     }
 
     private void showMemberProfile(int selectedRow)
+    {
+        JTable table = view.getMembersTable();
+        int row = table.convertRowIndexToModel(selectedRow);
+
+        int memberId = Integer.parseInt(
+                table.getModel().getValueAt(row, 0).toString()
+        );
+
+        showMemberProfileById(memberId);
+    }
+
+    public void showMemberProfileById(int memberId)
     {
         if (!UserSession.isLoggedIn())
         {
@@ -88,25 +296,139 @@ public class MembersController
             return;
         }
 
-        JTable table = view.getMembersTable();
-        int row = table.convertRowIndexToModel(selectedRow);
+        try
+        {
+            Member member = null;
 
-        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 8));
+            for (Member m : memberDAO.getAllMembers())
+            {
+                if (m.getId() == memberId)
+                {
+                    member = m;
+                    break;
+                }
+            }
 
-        panel.add(new JLabel("Member ID: " + table.getValueAt(row, 1)));
-        panel.add(new JLabel("Full Name: " + table.getValueAt(row, 2)));
-        panel.add(new JLabel("Email: " + table.getValueAt(row, 3)));
-        panel.add(new JLabel("Phone: " + table.getValueAt(row, 4)));
-        panel.add(new JLabel("Address: " + table.getValueAt(row, 5)));
-        panel.add(new JLabel("Membership Type: " + table.getValueAt(row, 6)));
-        panel.add(new JLabel("Account Status: " + table.getValueAt(row, 7)));
+            if (member == null)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Member profile could not be retrieved.",
+                        "Profile Error",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
 
-        JOptionPane.showMessageDialog(
-                view,
-                panel,
-                "Member Profile",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+            List<Membership> memberships =
+                    membershipDAO.getAllMemberships();
+
+            Membership selectedMembership = null;
+
+            for (Membership membership : memberships)
+            {
+                if (membership.getTypeName().equalsIgnoreCase(
+                        member.getMembershipType()))
+                {
+                    selectedMembership = membership;
+                    break;
+                }
+            }
+
+            if (selectedMembership == null)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Membership information could not be retrieved.",
+                        "Profile Error",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            List<Borrowing> activeBorrowings =
+                    borrowingDAO.getActiveBorrowingsForMember(memberId);
+
+            int borrowLimit = selectedMembership.getBorrowLimit();
+            int activeLoanCount = activeBorrowings.size();
+            int remainingLoans = Math.max(0, borrowLimit - activeLoanCount);
+
+            JPanel profilePanel = new JPanel(new GridLayout(0, 1, 5, 6));
+
+            profilePanel.add(new JLabel("PERSONAL DETAILS"));
+            profilePanel.add(new JLabel("Member ID: " + member.getMemberId()));
+            profilePanel.add(new JLabel("Full Name: " + member.getName()));
+            profilePanel.add(new JLabel("Email: " + member.getEmail()));
+            profilePanel.add(new JLabel("Phone: " + member.getPhone()));
+            profilePanel.add(new JLabel("Address: " + member.getAddress()));
+            profilePanel.add(new JLabel(
+                    "Membership Type: " + member.getMembershipType()
+            ));
+            profilePanel.add(new JLabel(
+                    "Account Status: " + member.getStatus()
+            ));
+
+            profilePanel.add(new JLabel(" "));
+            profilePanel.add(new JLabel("BORROWING INFORMATION"));
+            profilePanel.add(new JLabel(
+                    "Borrowing Limit: " + borrowLimit + " books"
+            ));
+            profilePanel.add(new JLabel(
+                    "Currently Borrowed: " + activeLoanCount + " books"
+            ));
+            profilePanel.add(new JLabel(
+                    "Remaining Loans: " + remainingLoans + " books"
+            ));
+
+            profilePanel.add(new JLabel(" "));
+            profilePanel.add(new JLabel("CURRENT LOANS"));
+
+            if (activeBorrowings.isEmpty())
+            {
+                profilePanel.add(new JLabel("No books currently borrowed."));
+            }
+            else
+            {
+                for (Borrowing borrowing : activeBorrowings)
+                {
+                    boolean overdue =
+                            borrowing.getDueDate().isBefore(LocalDate.now());
+
+                    profilePanel.add(new JLabel(
+                            "Book: " + borrowing.getBookTitle()
+                    ));
+                    profilePanel.add(new JLabel(
+                            "Borrowed Date: " + borrowing.getBorrowDate()
+                    ));
+                    profilePanel.add(new JLabel(
+                            "Due Date: " + borrowing.getDueDate()
+                    ));
+                    profilePanel.add(new JLabel(
+                            "Status: " + (overdue ? "OVERDUE" : "BORROWED")
+                    ));
+                    profilePanel.add(new JLabel(" "));
+                }
+            }
+
+            profilePanel.add(new JLabel("OUTSTANDING FINES"));
+            profilePanel.add(new JLabel(
+                    "Fine information is currently unavailable."
+            ));
+
+            JScrollPane scrollPane = new JScrollPane(profilePanel);
+            scrollPane.setPreferredSize(new java.awt.Dimension(430, 500));
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    scrollPane,
+                    "Member Profile",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
     }
 
     private void loadMembers()
@@ -306,23 +628,23 @@ public class MembersController
         int row = table.convertRowIndexToModel(selectedRow);
 
         int memberId = Integer.parseInt(
-                table.getValueAt(row, 0).toString()
+                table.getModel().getValueAt(row, 0).toString()
         );
 
         JTextField nameField = new JTextField(
-                table.getValueAt(row, 2).toString()
+                table.getModel().getValueAt(row, 2).toString()
         );
 
         JTextField emailField = new JTextField(
-                table.getValueAt(row, 3).toString()
+                table.getModel().getValueAt(row, 3).toString()
         );
 
         JTextField phoneField = new JTextField(
-                table.getValueAt(row, 4).toString()
+                table.getModel().getValueAt(row, 4).toString()
         );
 
         JTextField addressField = new JTextField(
-                table.getValueAt(row, 5).toString()
+                table.getModel().getValueAt(row, 5).toString()
         );
 
         JComboBox<Membership> membershipBox = createMembershipComboBox();
@@ -338,7 +660,7 @@ public class MembersController
 
         selectMembership(
                 membershipBox,
-                table.getValueAt(row, 6).toString()
+                table.getModel().getValueAt(row, 6).toString()
         );
 
         JPanel panel = createMemberForm(
@@ -446,10 +768,10 @@ public class MembersController
         int row = table.convertRowIndexToModel(selectedRow);
 
         int id = Integer.parseInt(
-                table.getValueAt(row, 0).toString()
+                table.getModel().getValueAt(row, 0).toString()
         );
 
-        String name = table.getValueAt(row, 2).toString();
+        String name = table.getModel().getValueAt(row, 2).toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -466,11 +788,26 @@ public class MembersController
 
         try
         {
+            if (memberDAO.hasActiveLoans(id))
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member cannot be deleted because they have "
+                        + "one or more active loans. Please process all "
+                        + "outstanding book returns first.",
+                        "Active Loans Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
             if (!memberDAO.deleteMember(id))
             {
                 JOptionPane.showMessageDialog(
                         view,
-                        "Failed to delete member."
+                        "Failed to delete member.",
+                        "Delete Failed",
+                        JOptionPane.WARNING_MESSAGE
                 );
                 return;
             }

@@ -20,7 +20,7 @@ public class MemberDAO
 
     private void createTableIfNotExists()
     {
-        String sql = "CREATE TABLE IF NOT EXISTS members ("
+        String membersSQL = "CREATE TABLE IF NOT EXISTS members ("
                 + "id INT AUTO_INCREMENT PRIMARY KEY, "
                 + "member_id VARCHAR(30) UNIQUE, "
                 + "name VARCHAR(100) NOT NULL, "
@@ -36,16 +36,27 @@ public class MemberDAO
                 + "ON UPDATE CASCADE ON DELETE RESTRICT"
                 + ") ENGINE=InnoDB";
 
+        String historySQL = "CREATE TABLE IF NOT EXISTS member_status_history ("
+                + "id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "member_id INT NOT NULL, "
+                + "action VARCHAR(20) NOT NULL, "
+                + "reason VARCHAR(255) NOT NULL DEFAULT '', "
+                + "changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                + "FOREIGN KEY (member_id) REFERENCES members(id) "
+                + "ON DELETE CASCADE"
+                + ") ENGINE=InnoDB";
+
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
              Statement statement = connection.createStatement())
         {
-            statement.executeUpdate(sql);
+            statement.executeUpdate(membersSQL);
+            statement.executeUpdate(historySQL);
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to create members table.", e);
+            throw new RuntimeException("Failed to initialize member tables.", e);
         }
     }
 
@@ -154,6 +165,125 @@ public class MemberDAO
         return members;
     }
 
+    public boolean changeMemberStatus(int id, String newStatus, String reason)
+    {
+        if (id <= 0 || newStatus == null)
+        {
+            return false;
+        }
+
+        String status = newStatus.trim().toUpperCase();
+
+        if (!status.equals("ACTIVE") && !status.equals("INACTIVE"))
+        {
+            return false;
+        }
+
+        String trimmedReason = reason == null ? "" : reason.trim();
+
+        if (status.equals("INACTIVE")
+                && (trimmedReason.isEmpty() || trimmedReason.length() > 255))
+        {
+            return false;
+        }
+
+        String selectSQL = "SELECT status, name, member_id FROM members WHERE id=? FOR UPDATE";
+        String updateSQL = "UPDATE members SET status=? WHERE id=?";
+        String historySQL = "INSERT INTO member_status_history "
+                + "(member_id, action, reason) VALUES (?, ?, ?)";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection())
+        {
+            connection.setAutoCommit(false);
+
+            try
+            {
+                String currentStatus;
+                String memberName;
+                String memberCode;
+
+                try (PreparedStatement selectStatement =
+                        connection.prepareStatement(selectSQL))
+                {
+                    selectStatement.setInt(1, id);
+
+                    try (ResultSet rs = selectStatement.executeQuery())
+                    {
+                        if (!rs.next())
+                        {
+                            connection.rollback();
+                            return false;
+                        }
+
+                        currentStatus = rs.getString("status");
+                        memberName = rs.getString("name");
+                        memberCode = rs.getString("member_id");
+                    }
+                }
+
+                if (currentStatus != null
+                        && currentStatus.equalsIgnoreCase(status))
+                {
+                    connection.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement updateStatement =
+                        connection.prepareStatement(updateSQL))
+                {
+                    updateStatement.setString(1, status);
+                    updateStatement.setInt(2, id);
+
+                    if (updateStatement.executeUpdate() == 0)
+                    {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+
+                String action = status.equals("INACTIVE")
+                        ? "SUSPENDED"
+                        : "REACTIVATED";
+
+                try (PreparedStatement historyStatement =
+                        connection.prepareStatement(historySQL))
+                {
+                    historyStatement.setInt(1, id);
+                    historyStatement.setString(2, action);
+                    historyStatement.setString(3, trimmedReason);
+                    historyStatement.executeUpdate();
+                }
+
+                connection.commit();
+
+                ActivityLogDAO.log(
+                        "MEMBER_" + action,
+                        "Member '" + memberName
+                                + "' (" + memberCode + ", ID: " + id + ")"
+                                + " | Status changed from '"
+                                + (currentStatus == null ? "" : currentStatus)
+                                + "' to '" + status + "'"
+                                + (trimmedReason.isEmpty()
+                                        ? ""
+                                        : " | Reason: " + trimmedReason)
+                );
+
+                return true;
+            }
+            catch (SQLException e)
+            {
+                connection.rollback();
+                throw e;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to change member status.", e);
+        }
+    }
+
     public boolean addMember(String name, String email,
             String phone, String address, int membershipId)
     {
@@ -205,10 +335,21 @@ public class MemberDAO
                         updateStatement.setInt(2, id);
                         updateStatement.executeUpdate();
                     }
-                }
 
-                connection.commit();
-                return true;
+                    connection.commit();
+
+                    ActivityLogDAO.log(
+                            "MEMBER_ADDED",
+                            "Registered member '" + name.trim()
+                                    + "' (" + memberId + ")"
+                                    + " | Email: " + email.trim()
+                                    + " | Phone: " + phone.trim()
+                                    + " | Address: " + address.trim()
+                                    + " | Membership ID: " + membershipId
+                    );
+
+                    return true;
+                }
             }
             catch (SQLException e)
             {
@@ -231,6 +372,13 @@ public class MemberDAO
             return false;
         }
 
+        Member oldMember = getMemberById(id);
+
+        if (oldMember == null)
+        {
+            return false;
+        }
+
         String sql = "UPDATE members SET name=?, email=?, "
                 + "phone=?, address=?, membership_id=? WHERE id=?";
 
@@ -246,7 +394,31 @@ public class MemberDAO
             statement.setInt(5, membershipId);
             statement.setInt(6, id);
 
-            return statement.executeUpdate() > 0;
+            boolean updated = statement.executeUpdate() > 0;
+
+            if (updated)
+            {
+                StringBuilder changes = new StringBuilder();
+
+                appendChange(changes, "Name", oldMember.getName(), name);
+                appendChange(changes, "Email", oldMember.getEmail(), email);
+                appendChange(changes, "Phone", oldMember.getPhone(), phone);
+                appendChange(changes, "Address", oldMember.getAddress(), address);
+                appendChange(changes, "Membership Type",
+                        oldMember.getMembershipType(),
+                        String.valueOf(membershipId));
+
+                ActivityLogDAO.log(
+                        "MEMBER_UPDATED",
+                        "Updated member '" + oldMember.getName()
+                                + "' (" + oldMember.getMemberId() + ")"
+                                + (changes.length() == 0
+                                        ? " — No field values changed."
+                                        : " — Changes: " + changes)
+                );
+            }
+
+            return updated;
         }
         catch (SQLException e)
         {
@@ -254,9 +426,112 @@ public class MemberDAO
         }
     }
 
+    private Member getMemberById(int id)
+    {
+        if (id <= 0)
+        {
+            return null;
+        }
+
+        String sql = "SELECT m.id, m.member_id, m.name, m.email, "
+                + "m.phone, m.address, m.membership_id, "
+                + "mt.name AS membership_type, m.status "
+                + "FROM members m "
+                + "INNER JOIN membership_types mt ON m.membership_id = mt.id "
+                + "WHERE m.id = ?";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                if (rs.next())
+                {
+                    return new Member(
+                            rs.getInt("id"),
+                            rs.getString("member_id"),
+                            rs.getString("name"),
+                            rs.getString("email"),
+                            rs.getString("phone"),
+                            rs.getString("address"),
+                            rs.getInt("membership_id"),
+                            rs.getString("membership_type"),
+                            rs.getString("status")
+                    );
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to retrieve member.", e);
+        }
+
+        return null;
+    }
+
+    private void appendChange(StringBuilder changes, String field, String oldValue, String newValue)
+    {
+        String oldSafe = oldValue == null ? "" : oldValue.trim();
+        String newSafe = newValue == null ? "" : newValue.trim();
+
+        if (!oldSafe.equals(newSafe))
+        {
+            if (changes.length() > 0)
+            {
+                changes.append("; ");
+            }
+
+            changes.append(field)
+                    .append(" changed from '")
+                    .append(oldSafe)
+                    .append("' to '")
+                    .append(newSafe)
+                    .append("'");
+        }
+    }
+
+    public boolean hasActiveLoans(int memberId)
+    {
+        if (memberId <= 0)
+        {
+            return false;
+        }
+
+        String sql = "SELECT 1 FROM borrowings "
+                + "WHERE member_id = ? AND status = 'BORROWED' LIMIT 1";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, memberId);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                return rs.next();
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to check member active loans.", e);
+        }
+    }
+
     public boolean deleteMember(int id)
     {
         if (id <= 0)
+        {
+            return false;
+        }
+
+        Member oldMember = getMemberById(id);
+
+        if (oldMember == null)
         {
             return false;
         }
@@ -270,7 +545,21 @@ public class MemberDAO
         {
             statement.setInt(1, id);
 
-            return statement.executeUpdate() > 0;
+            boolean deleted = statement.executeUpdate() > 0;
+
+            if (deleted)
+            {
+                ActivityLogDAO.log(
+                        "MEMBER_DELETED",
+                        "Deleted member '" + oldMember.getName()
+                                + "' (" + oldMember.getMemberId() + ")"
+                                + " | Email: " + oldMember.getEmail()
+                                + " | Phone: " + oldMember.getPhone()
+                                + " | Membership: " + oldMember.getMembershipType()
+                );
+            }
+
+            return deleted;
         }
         catch (SQLException e)
         {
