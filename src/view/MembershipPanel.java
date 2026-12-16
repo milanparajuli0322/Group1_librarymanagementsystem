@@ -108,7 +108,7 @@ public class MembershipPanel extends javax.swing.JPanel
         membershipaddbutton.setBackground(new java.awt.Color(71, 85, 105));
         membershipaddbutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipaddbutton.setText("+Add");
-        add(membershipaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 110, -1, 30));
+        add(membershipaddbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 110, -1, 30));
 
         membeshiprefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
         membeshiprefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
@@ -122,7 +122,7 @@ public class MembershipPanel extends javax.swing.JPanel
         membershipeditbutton.setBackground(new java.awt.Color(71, 85, 105));
         membershipeditbutton.setForeground(new java.awt.Color(255, 255, 255));
         membershipeditbutton.setText("Edit");
-        add(membershipeditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 110, -1, 30));
+        add(membershipeditbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 110, -1, 30));
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

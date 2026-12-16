@@ -12,21 +12,28 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 public class OverdueController
 {
     private final OverduePanel view;
     private final BorrowingDAO borrowingDAO;
+    private final Timer filterTimer;
+    private boolean clearingFilters;
 
     public OverdueController(OverduePanel view)
     {
         this.view = view;
         borrowingDAO = new BorrowingDAO();
+
+        filterTimer = new Timer(350, e -> loadOverdueBorrowings());
+        filterTimer.setRepeats(false);
 
         initializeListeners();
         loadOverdueBorrowings();
@@ -38,34 +45,66 @@ public class OverdueController
         view.addClearListener(e -> clearFilters());
         view.addExportListener(e -> exportCSV());
         view.addPrintListener(this::printOverdueRecords);
+
+        DocumentListener listener = new DocumentListener()
+        {
+            @Override
+            public void insertUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+        };
+
+        view.getMemberFilterField().getDocument().addDocumentListener(listener);
+        view.getFromDateField().getDocument().addDocumentListener(listener);
+        view.getToDateField().getDocument().addDocumentListener(listener);
+    }
+
+    private void scheduleFilter()
+    {
+        if (!clearingFilters)
+        {
+            filterTimer.restart();
+        }
     }
 
     private void loadOverdueBorrowings()
     {
         try
         {
-            LocalDate fromDate = parseDate(
-                    view.getFromDateField().getText()
-            );
+            String fromText = view.getFromDateField().getText().trim();
+            String toText = view.getToDateField().getText().trim();
 
-            LocalDate toDate = parseDate(
-                    view.getToDateField().getText()
-            );
+            LocalDate fromDate = parseLiveDate(fromText);
+            LocalDate toDate = parseLiveDate(toText);
+
+            if (isCompleteDate(fromText) && fromDate == null
+                    || isCompleteDate(toText) && toDate == null)
+            {
+                view.setNoResultsVisible(false);
+                return;
+            }
 
             if (fromDate != null && toDate != null
                     && fromDate.isAfter(toDate))
             {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "The From date cannot be after the To date.",
-                        "Invalid Date Range",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                view.setNoResultsVisible(false);
                 return;
             }
 
-            String keyword =
-                    view.getMemberFilterField().getText().trim();
+            String keyword = view.getMemberFilterField().getText().trim();
 
             List<Borrowing> borrowings =
                     borrowingDAO.getOverdueBorrowings(
@@ -95,45 +134,57 @@ public class OverdueController
                     borrowing.getBookTitle(),
                     borrowing.getBorrowDate(),
                     borrowing.getDueDate(),
-                    daysLate
+                    daysLate,
+                    ""
                 });
             }
-        }
-        catch (DateTimeParseException e)
-        {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Please enter dates using yyyy-MM-dd format.",
-                    "Invalid Date",
-                    JOptionPane.WARNING_MESSAGE
+
+            boolean filterActive = !keyword.isEmpty()
+                    || !fromText.isEmpty()
+                    || !toText.isEmpty();
+
+            view.setNoResultsVisible(
+                    filterActive && borrowings.isEmpty()
             );
         }
         catch (RuntimeException e)
         {
-            JOptionPane.showMessageDialog(
-                    view,
-                    e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            view.setNoResultsVisible(false);
         }
     }
 
-    private LocalDate parseDate(String value)
+    private boolean isCompleteDate(String value)
     {
-        if (value == null || value.trim().isEmpty())
+        return value.matches("\\d{4}-\\d{2}-\\d{2}");
+    }
+
+    private LocalDate parseLiveDate(String value)
+    {
+        if (!isCompleteDate(value))
         {
             return null;
         }
 
-        return LocalDate.parse(value.trim());
+        try
+        {
+            return LocalDate.parse(value);
+        }
+        catch (DateTimeParseException e)
+        {
+            return null;
+        }
     }
 
     private void clearFilters()
     {
+        clearingFilters = true;
+        filterTimer.stop();
+
         view.getMemberFilterField().setText("");
         view.getFromDateField().setText("");
         view.getToDateField().setText("");
+
+        clearingFilters = false;
 
         loadOverdueBorrowings();
     }
@@ -174,8 +225,7 @@ public class OverdueController
 
             for (int row = 0; row < table.getRowCount(); row++)
             {
-                for (int column = 0;
-                        column < table.getColumnCount(); column++)
+                for (int column = 0; column < table.getColumnCount(); column++)
                 {
                     if (column > 0)
                     {
@@ -183,10 +233,7 @@ public class OverdueController
                     }
 
                     Object value = table.getValueAt(row, column);
-
-                    writer.append(csvValue(
-                            value == null ? "" : value.toString()
-                    ));
+                    writer.append(csvValue(value == null ? "" : value.toString()));
                 }
 
                 writer.append("\n");

@@ -1,12 +1,18 @@
 package view;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.event.ActionListener;
+import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 public class OverduePanel extends javax.swing.JPanel
 {
+    private JLabel noResultsLabel;
+
     public OverduePanel()
     {
         initComponents();
@@ -15,7 +21,7 @@ public class OverduePanel extends javax.swing.JPanel
                 new Object[][]{},
                 new String[]{
                     "ID", "Member", "Book",
-                    "Borrowed", "Due", "Days Late"
+                    "Borrowed", "Due", "Days Late", "Fine"
                 }
         )
         {
@@ -35,6 +41,29 @@ public class OverduePanel extends javax.swing.JPanel
         );
 
         overduefromlabel.setText("Due From (yyyy-MM-dd):");
+
+        noResultsLabel = new JLabel(
+                "No results found",
+                SwingConstants.CENTER
+        );
+
+        noResultsLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        noResultsLabel.setForeground(Color.GRAY);
+        noResultsLabel.setOpaque(false);
+        noResultsLabel.setVisible(false);
+
+        overduebottompanel.add(
+                noResultsLabel,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        20, 190, 720, 40
+                )
+        );
+    }
+
+    public void setNoResultsVisible(boolean visible)
+    {
+        noResultsLabel.setVisible(visible);
+        noResultsLabel.repaint();
     }
 
     public JTable getOverdueTable()
@@ -179,7 +208,7 @@ public class OverduePanel extends javax.swing.JPanel
         overdueexportbutton.setBackground(new java.awt.Color(71, 85, 105));
         overdueexportbutton.setForeground(new java.awt.Color(255, 255, 255));
         overdueexportbutton.setText("Export CSV");
-        add(overdueexportbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 110, -1, 30));
+        add(overdueexportbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 110, -1, 30));
 
         overdueclearbutton.setBackground(new java.awt.Color(71, 85, 105));
         overdueclearbutton.setForeground(new java.awt.Color(255, 255, 255));

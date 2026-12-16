@@ -15,15 +15,17 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 import java.util.ArrayList;
-
+import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 public class BorrowingController
@@ -33,6 +35,8 @@ public class BorrowingController
     private final BookDAO bookDAO;
     private final MemberDAO memberDAO;
     private final Runnable refreshBooksCallback;
+    private final Timer filterTimer;
+    private boolean clearingFilters;
 
     public BorrowingController(BorrowingPanel view)
     {
@@ -47,6 +51,9 @@ public class BorrowingController
         bookDAO = new BookDAO();
         memberDAO = new MemberDAO();
 
+        filterTimer = new Timer(350, e -> loadBorrowings());
+        filterTimer.setRepeats(false);
+
         initializeListeners();
         loadBorrowings();
     }
@@ -59,6 +66,39 @@ public class BorrowingController
         view.addClearListener(e -> clearFilters());
         view.addExportListener(e -> exportCSV());
         view.addPrintListener(e -> printBorrowings(e));
+
+        DocumentListener listener = new DocumentListener()
+        {
+            @Override
+            public void insertUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e)
+            {
+                scheduleFilter();
+            }
+        };
+
+        view.getMemberFilterField().getDocument().addDocumentListener(listener);
+        view.getFromDateField().getDocument().addDocumentListener(listener);
+        view.getToDateField().getDocument().addDocumentListener(listener);
+    }
+
+    private void scheduleFilter()
+    {
+        if (!clearingFilters)
+        {
+            filterTimer.restart();
+        }
     }
 
     private void refreshBooks()
@@ -192,7 +232,6 @@ public class BorrowingController
                         "Success",
                         JOptionPane.INFORMATION_MESSAGE
                 );
-
                 loadBorrowings();
                 refreshBooks();
                 break;
@@ -206,7 +245,6 @@ public class BorrowingController
                         "Borrowing Limit Reached",
                         JOptionPane.WARNING_MESSAGE
                 );
-
                 loadBorrowings();
                 refreshBooks();
                 break;
@@ -300,7 +338,6 @@ public class BorrowingController
     private void returnBook(ActionEvent event)
     {
         JTable table = view.getBorrowingTable();
-
         int selectedRow = table.getSelectedRow();
 
         if (selectedRow == -1)
@@ -315,16 +352,17 @@ public class BorrowingController
         }
 
         int modelRow = table.convertRowIndexToModel(selectedRow);
+        Object idValue = table.getModel().getValueAt(modelRow, 0);
 
-        int borrowingId = Integer.parseInt(
-                table.getModel().getValueAt(modelRow, 0).toString()
-        );
+        if (idValue == null || !idValue.toString().matches("\\d+"))
+        {
+            return;
+        }
 
-        String memberName =
-                table.getModel().getValueAt(modelRow, 1).toString();
+        int borrowingId = Integer.parseInt(idValue.toString());
 
-        String bookTitle =
-                table.getModel().getValueAt(modelRow, 2).toString();
+        String memberName = table.getModel().getValueAt(modelRow, 1).toString();
+        String bookTitle = table.getModel().getValueAt(modelRow, 2).toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -349,7 +387,6 @@ public class BorrowingController
                     "Success",
                     JOptionPane.INFORMATION_MESSAGE
             );
-
             loadBorrowings();
             refreshBooks();
         }
@@ -369,28 +406,27 @@ public class BorrowingController
     {
         try
         {
-            LocalDate fromDate = parseDate(
-                    view.getFromDateField().getText()
-            );
+            String fromText = view.getFromDateField().getText().trim();
+            String toText = view.getToDateField().getText().trim();
 
-            LocalDate toDate = parseDate(
-                    view.getToDateField().getText()
-            );
+            LocalDate fromDate = parseLiveDate(fromText);
+            LocalDate toDate = parseLiveDate(toText);
+
+            if (isCompleteDate(fromText) && fromDate == null
+                    || isCompleteDate(toText) && toDate == null)
+            {
+                view.setNoResultsVisible(false);
+                return;
+            }
 
             if (fromDate != null && toDate != null
                     && fromDate.isAfter(toDate))
             {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "The From date cannot be after the To date.",
-                        "Invalid Date Range",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                view.setNoResultsVisible(false);
                 return;
             }
 
-            String keyword =
-                    view.getMemberFilterField().getText().trim();
+            String keyword = view.getMemberFilterField().getText().trim();
 
             List<Borrowing> borrowings =
                     borrowingDAO.getActiveBorrowings(
@@ -416,43 +452,54 @@ public class BorrowingController
                     borrowing.getStatus()
                 });
             }
-        }
-        catch (DateTimeParseException e)
-        {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Please enter dates using yyyy-MM-dd format.",
-                    "Invalid Date",
-                    JOptionPane.WARNING_MESSAGE
+
+            boolean filterActive = !keyword.isEmpty()
+                    || !fromText.isEmpty()
+                    || !toText.isEmpty();
+
+            view.setNoResultsVisible(
+                    filterActive && borrowings.isEmpty()
             );
         }
         catch (RuntimeException e)
         {
-            JOptionPane.showMessageDialog(
-                    view,
-                    e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            view.setNoResultsVisible(false);
         }
     }
 
-    private LocalDate parseDate(String value)
+    private boolean isCompleteDate(String value)
     {
-        if (value == null || value.trim().isEmpty())
+        return value.matches("\\d{4}-\\d{2}-\\d{2}");
+    }
+
+    private LocalDate parseLiveDate(String value)
+    {
+        if (!isCompleteDate(value))
         {
             return null;
         }
 
-        return LocalDate.parse(value.trim());
+        try
+        {
+            return LocalDate.parse(value);
+        }
+        catch (DateTimeParseException e)
+        {
+            return null;
+        }
     }
 
     private void clearFilters()
     {
+        clearingFilters = true;
+        filterTimer.stop();
+
         view.getMemberFilterField().setText("");
         view.getFromDateField().setText("");
         view.getToDateField().setText("");
         view.getStatusComboBox().setSelectedIndex(0);
+
+        clearingFilters = false;
 
         loadBorrowings();
     }
@@ -486,17 +533,14 @@ public class BorrowingController
                     writer.append(",");
                 }
 
-                writer.append(csvValue(
-                        table.getColumnName(column)
-                ));
+                writer.append(csvValue(table.getColumnName(column)));
             }
 
             writer.append("\n");
 
             for (int row = 0; row < table.getRowCount(); row++)
             {
-                for (int column = 0;
-                        column < table.getColumnCount(); column++)
+                for (int column = 0; column < table.getColumnCount(); column++)
                 {
                     if (column > 0)
                     {
@@ -504,10 +548,7 @@ public class BorrowingController
                     }
 
                     Object value = table.getValueAt(row, column);
-
-                    writer.append(csvValue(
-                            value == null ? "" : value.toString()
-                    ));
+                    writer.append(csvValue(value == null ? "" : value.toString()));
                 }
 
                 writer.append("\n");

@@ -210,11 +210,9 @@
     <Component class="javax.swing.JComboBox" name="borrowingstatuscombobox">
       <Properties>
         <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="4">
+          <StringArray count="2">
             <StringItem index="0" value="All"/>
-            <StringItem index="1" value="Item 2"/>
-            <StringItem index="2" value="Item 3"/>
-            <StringItem index="3" value="Item 4"/>
+            <StringItem index="1" value="Borrowed"/>
           </StringArray>
         </Property>
       </Properties>
@@ -292,7 +290,7 @@
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="490" y="110" width="-1" height="30"/>
+          <AbsoluteConstraints x="500" y="110" width="-1" height="30"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -308,7 +306,7 @@
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="400" y="110" width="80" height="30"/>
+          <AbsoluteConstraints x="410" y="110" width="80" height="30"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -324,7 +322,7 @@
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="310" y="110" width="-1" height="30"/>
+          <AbsoluteConstraints x="330" y="110" width="-1" height="30"/>
         </Constraint>
       </Constraints>
     </Component>

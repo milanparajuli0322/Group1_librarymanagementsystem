@@ -1,13 +1,19 @@
 package view;
 
+import java.awt.Color;
+import java.awt.Font;
 import java.awt.event.ActionListener;
+import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JComboBox;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 public class BorrowingPanel extends javax.swing.JPanel
 {
+    private JLabel noResultsLabel;
+
     public BorrowingPanel()
     {
         initComponents();
@@ -36,6 +42,29 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingtable.setSelectionMode(
                 javax.swing.ListSelectionModel.SINGLE_SELECTION
         );
+
+        noResultsLabel = new JLabel(
+                "No results found",
+                SwingConstants.CENTER
+        );
+
+        noResultsLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        noResultsLabel.setForeground(Color.GRAY);
+        noResultsLabel.setOpaque(false);
+        noResultsLabel.setVisible(false);
+
+        borrowingbottompanel.add(
+                noResultsLabel,
+                new org.netbeans.lib.awtextra.AbsoluteConstraints(
+                        20, 190, 720, 40
+                )
+        );
+    }
+
+    public void setNoResultsVisible(boolean visible)
+    {
+        noResultsLabel.setVisible(visible);
+        noResultsLabel.repaint();
     }
 
     public JTable getBorrowingTable()
@@ -171,7 +200,7 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingfromlabel.setText("From(yyyyy-mm-dd) :");
         add(borrowingfromlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 150, -1, 30));
 
-        borrowingstatuscombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Item 2", "Item 3", "Item 4" }));
+        borrowingstatuscombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Borrowed" }));
         add(borrowingstatuscombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 150, 80, 30));
         add(borrowingmemberfromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 150, 90, 30));
         add(borrowingmembertofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 150, 80, 30));
@@ -190,17 +219,17 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingexportbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingexportbutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingexportbutton.setText("Export CSV");
-        add(borrowingexportbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 110, -1, 30));
+        add(borrowingexportbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 110, -1, 30));
 
         borrowingreturnbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingreturnbutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingreturnbutton.setText("Return");
-        add(borrowingreturnbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 110, 80, 30));
+        add(borrowingreturnbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 110, 80, 30));
 
         borrowingissuebutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingissuebutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingissuebutton.setText("+Issue");
-        add(borrowingissuebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 110, -1, 30));
+        add(borrowingissuebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 110, -1, 30));
 
         borrowingclearbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingclearbutton.setForeground(new java.awt.Color(255, 255, 255));
