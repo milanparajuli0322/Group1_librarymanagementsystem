@@ -7,6 +7,7 @@ import view.MembershipPanel;
 import view.MembersPanel;
 import view.SettingsPanel;
 import view.BorrowingPanel;
+import view.OverduePanel;
 import view.ReservationsPanel;
 
 import javax.swing.JPanel;
@@ -26,6 +27,7 @@ public class MainWindowController
     private final MembersController membersController;
     private final SettingsController settingsController;
     private final BorrowingController borrowingController;
+    private final OverdueController overdueController;
     private final ReservationController reservationController;
 
     public MainWindowController(MainWindow view)
@@ -54,6 +56,10 @@ public class MainWindowController
         BorrowingPanel borrowingPanel = new BorrowingPanel();
         view.getContentPanel().add(borrowingPanel, "BORROWING");
         borrowingController = new BorrowingController(borrowingPanel);
+
+        OverduePanel overduePanel = new OverduePanel();
+        view.getContentPanel().add(overduePanel, "OVERDUE");
+        overdueController = new OverdueController(overduePanel);
 
         ReservationsPanel reservationsPanel = new ReservationsPanel();
         view.getContentPanel().add(reservationsPanel, "RESERVATIONS");
@@ -86,7 +92,6 @@ public class MainWindowController
         JPanel contentPanel = view.getContentPanel();
 
         contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
-        contentPanel.add(createPlaceholder("Overdue"), "OVERDUE");
         contentPanel.add(createPlaceholder("Fines"), "FINES");
         contentPanel.add(new view.ReportsPanel(), "REPORTS");
 

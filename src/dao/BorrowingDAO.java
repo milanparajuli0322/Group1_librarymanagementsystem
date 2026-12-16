@@ -153,7 +153,6 @@ public class BorrowingDAO
                     statement.setInt(2, bookId);
                     statement.setDate(3, Date.valueOf(borrowDate));
                     statement.setDate(4, Date.valueOf(dueDate));
-
                     statement.executeUpdate();
                 }
 
@@ -197,7 +196,8 @@ public class BorrowingDAO
 
         String updateBorrowingSQL =
                 "UPDATE borrowings SET status='RETURNED', "
-                + "returned_at=CURRENT_DATE WHERE id=? AND status='BORROWED'";
+                + "returned_at=CURRENT_DATE "
+                + "WHERE id=? AND status='BORROWED'";
 
         String updateBookSQL =
                 "UPDATE books SET quantity=quantity+1 WHERE id=?";
@@ -271,7 +271,23 @@ public class BorrowingDAO
     public List<Borrowing> getActiveBorrowings(
             String keyword, LocalDate fromDate, LocalDate toDate)
     {
+        return getBorrowings(keyword, fromDate, toDate, false);
+    }
+
+    public List<Borrowing> getOverdueBorrowings(
+            String keyword, LocalDate fromDate, LocalDate toDate)
+    {
+        return getBorrowings(keyword, fromDate, toDate, true);
+    }
+
+    private List<Borrowing> getBorrowings(
+            String keyword,
+            LocalDate fromDate,
+            LocalDate toDate,
+            boolean overdueOnly)
+    {
         List<Borrowing> borrowings = new ArrayList<>();
+        List<Object> parameters = new ArrayList<>();
 
         StringBuilder sql = new StringBuilder(
                 "SELECT b.id, b.member_id, b.book_id, "
@@ -282,13 +298,18 @@ public class BorrowingDAO
                 + "FROM borrowings b "
                 + "INNER JOIN members m ON b.member_id=m.id "
                 + "INNER JOIN books bk ON b.book_id=bk.id "
-                + "WHERE b.status='BORROWED' ");
+                + "WHERE b.status='BORROWED' "
+        );
 
-        List<Object> parameters = new ArrayList<>();
+        if (overdueOnly)
+        {
+            sql.append("AND b.due_date < CURRENT_DATE ");
+        }
 
         if (keyword != null && !keyword.trim().isEmpty())
         {
             sql.append("AND (m.name LIKE ? OR m.member_id LIKE ?) ");
+
             String search = "%" + keyword.trim() + "%";
             parameters.add(search);
             parameters.add(search);
@@ -296,17 +317,41 @@ public class BorrowingDAO
 
         if (fromDate != null)
         {
-            sql.append("AND b.borrow_date >= ? ");
-            parameters.add(Date.valueOf(fromDate));
+            sql.append(overdueOnly
+                    ? "AND b.due_date >= ? "
+                    : "AND b.borrow_date >= ");
+
+            if (overdueOnly)
+            {
+                parameters.add(Date.valueOf(fromDate));
+            }
+            else
+            {
+                sql.append("? ");
+                parameters.add(Date.valueOf(fromDate));
+            }
         }
 
         if (toDate != null)
         {
-            sql.append("AND b.borrow_date <= ? ");
-            parameters.add(Date.valueOf(toDate));
+            sql.append(overdueOnly
+                    ? "AND b.due_date <= ? "
+                    : "AND b.borrow_date <= ");
+
+            if (overdueOnly)
+            {
+                parameters.add(Date.valueOf(toDate));
+            }
+            else
+            {
+                sql.append("? ");
+                parameters.add(Date.valueOf(toDate));
+            }
         }
 
-        sql.append("ORDER BY b.borrow_date DESC, b.id DESC");
+        sql.append(overdueOnly
+                ? "ORDER BY b.due_date ASC, b.id DESC"
+                : "ORDER BY b.borrow_date DESC, b.id DESC");
 
         Mysqlconnection mysql = new Mysqlconnection();
 
