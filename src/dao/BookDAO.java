@@ -277,21 +277,34 @@ public class BookDAO
         }
     }
 
-    public boolean recordBookReport(int bookId, String reportType, int quantity,
-            Date reportDate, String description)
+    public boolean recordBookReport(
+            int bookId,
+            int borrowingId,
+            int memberId,
+            String reportType,
+            Date reportDate,
+            String description)
     {
-        if (bookId <= 0 || quantity <= 0 || reportDate == null
-                || reportType == null
+        if (bookId <= 0 || borrowingId <= 0 || memberId <= 0
+                || reportDate == null || reportType == null
                 || (!"LOST".equals(reportType) && !"DAMAGED".equals(reportType)))
         {
             return false;
         }
 
-        String selectSql = "SELECT quantity FROM books WHERE id=? FOR UPDATE";
-        String insertSql = "INSERT INTO book_reports "
-                + "(book_id, report_type, quantity, report_date, description) "
-                + "VALUES (?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE books SET quantity=quantity-? WHERE id=?";
+        String selectBorrowingSQL =
+                "SELECT id FROM borrowings "
+                + "WHERE id=? AND book_id=? AND member_id=? "
+                + "AND status='BORROWED' FOR UPDATE";
+
+        String insertReportSQL =
+                "INSERT INTO book_reports "
+                + "(book_id, borrowing_id, member_id, report_type, quantity, report_date, description) "
+                + "VALUES (?, ?, ?, ?, 1, ?, ?)";
+
+        String updateBorrowingSQL =
+                "UPDATE borrowings SET status=?, returned_at=CURRENT_DATE "
+                + "WHERE id=? AND status='BORROWED'";
 
         Mysqlconnection mysql = new Mysqlconnection();
 
@@ -301,51 +314,51 @@ public class BookDAO
 
             try
             {
-                int availableQuantity;
+                boolean activeBorrowingExists;
 
-                try (PreparedStatement selectStatement = connection.prepareStatement(selectSql))
+                try (PreparedStatement statement =
+                        connection.prepareStatement(selectBorrowingSQL))
                 {
-                    selectStatement.setInt(1, bookId);
+                    statement.setInt(1, borrowingId);
+                    statement.setInt(2, bookId);
+                    statement.setInt(3, memberId);
 
-                    try (ResultSet rs = selectStatement.executeQuery())
+                    try (ResultSet rs = statement.executeQuery())
                     {
-                        if (!rs.next())
-                        {
-                            connection.rollback();
-                            return false;
-                        }
-
-                        availableQuantity = rs.getInt("quantity");
+                        activeBorrowingExists = rs.next();
                     }
                 }
 
-                if (quantity > availableQuantity)
+                if (!activeBorrowingExists)
                 {
                     connection.rollback();
                     return false;
                 }
 
-                try (PreparedStatement insertStatement = connection.prepareStatement(insertSql))
+                try (PreparedStatement statement =
+                        connection.prepareStatement(insertReportSQL))
                 {
-                    insertStatement.setInt(1, bookId);
-                    insertStatement.setString(2, reportType);
-                    insertStatement.setInt(3, quantity);
-                    insertStatement.setDate(4, reportDate);
-                    insertStatement.setString(5, description);
+                    statement.setInt(1, bookId);
+                    statement.setInt(2, borrowingId);
+                    statement.setInt(3, memberId);
+                    statement.setString(4, reportType);
+                    statement.setDate(5, reportDate);
+                    statement.setString(6, description);
 
-                    if (insertStatement.executeUpdate() <= 0)
+                    if (statement.executeUpdate() <= 0)
                     {
                         connection.rollback();
                         return false;
                     }
                 }
 
-                try (PreparedStatement updateStatement = connection.prepareStatement(updateSql))
+                try (PreparedStatement statement =
+                        connection.prepareStatement(updateBorrowingSQL))
                 {
-                    updateStatement.setInt(1, quantity);
-                    updateStatement.setInt(2, bookId);
+                    statement.setString(1, reportType);
+                    statement.setInt(2, borrowingId);
 
-                    if (updateStatement.executeUpdate() <= 0)
+                    if (statement.executeUpdate() <= 0)
                     {
                         connection.rollback();
                         return false;
