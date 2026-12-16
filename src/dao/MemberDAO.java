@@ -367,6 +367,34 @@ public class MemberDAO
         }
     }
 
+    public boolean hasActiveLoans(int memberId)
+    {
+        if (memberId <= 0)
+        {
+            return false;
+        }
+
+        String sql = "SELECT 1 FROM borrowings "
+                + "WHERE member_id = ? AND status = 'BORROWED' LIMIT 1";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, memberId);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                return rs.next();
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to check member active loans.", e);
+        }
+    }
+
     public boolean deleteMember(int id)
     {
         if (id <= 0)

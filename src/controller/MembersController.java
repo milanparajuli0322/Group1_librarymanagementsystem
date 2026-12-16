@@ -656,11 +656,26 @@ public class MembersController
 
         try
         {
+            if (memberDAO.hasActiveLoans(id))
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member cannot be deleted because they have "
+                        + "one or more active loans. Please process all "
+                        + "outstanding book returns first.",
+                        "Active Loans Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
             if (!memberDAO.deleteMember(id))
             {
                 JOptionPane.showMessageDialog(
                         view,
-                        "Failed to delete member."
+                        "Failed to delete member.",
+                        "Delete Failed",
+                        JOptionPane.WARNING_MESSAGE
                 );
                 return;
             }

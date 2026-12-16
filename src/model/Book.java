@@ -12,14 +12,21 @@ public class Book
     private String shelf;
     private String rack;
     private String section;
+    private int borrowedCount;
 
     public Book(int id, String title, String author, String isbn, String category, String publicationDate, int qty)
     {
-        this(id, title, author, isbn, category, publicationDate, qty, "", "", "");
+        this(id, title, author, isbn, category, publicationDate, qty, "", "", "", 0);
     }
 
     public Book(int id, String title, String author, String isbn, String category, String publicationDate, int qty,
                 String shelf, String rack, String section)
+    {
+        this(id, title, author, isbn, category, publicationDate, qty, shelf, rack, section, 0);
+    }
+
+    public Book(int id, String title, String author, String isbn, String category, String publicationDate, int qty,
+                String shelf, String rack, String section, int borrowedCount)
     {
         this.id = id;
         this.title = title;
@@ -31,6 +38,7 @@ public class Book
         this.shelf = normalizeLocationPart(shelf);
         this.rack = normalizeLocationPart(rack);
         this.section = normalizeLocationPart(section);
+        this.borrowedCount = Math.max(0, borrowedCount);
     }
 
     private String normalizeLocationPart(String value)
@@ -71,6 +79,26 @@ public class Book
     public int getQuantity()
     {
         return qty;
+    }
+
+    public int getBorrowedCount()
+    {
+        return borrowedCount;
+    }
+
+    public String getAvailabilityStatus()
+    {
+        if (borrowedCount > 0)
+        {
+            return "Borrowed";
+        }
+
+        if (qty > 0)
+        {
+            return "Available";
+        }
+
+        return "Unavailable";
     }
 
     public String getShelf()

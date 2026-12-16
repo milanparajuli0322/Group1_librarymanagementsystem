@@ -55,7 +55,10 @@ public class MainWindowController
 
         BorrowingPanel borrowingPanel = new BorrowingPanel();
         view.getContentPanel().add(borrowingPanel, "BORROWING");
-        borrowingController = new BorrowingController(borrowingPanel);
+        borrowingController = new BorrowingController(
+                borrowingPanel,
+                bookController::refreshBooks
+        );
 
         OverduePanel overduePanel = new OverduePanel();
         view.getContentPanel().add(overduePanel, "OVERDUE");

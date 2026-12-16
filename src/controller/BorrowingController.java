@@ -9,7 +9,6 @@ import model.Member;
 import view.BorrowingPanel;
 
 import java.awt.GridLayout;
-import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.io.File;
 import java.io.FileWriter;
@@ -33,10 +32,17 @@ public class BorrowingController
     private final BorrowingDAO borrowingDAO;
     private final BookDAO bookDAO;
     private final MemberDAO memberDAO;
+    private final Runnable refreshBooksCallback;
 
     public BorrowingController(BorrowingPanel view)
     {
+        this(view, null);
+    }
+
+    public BorrowingController(BorrowingPanel view, Runnable refreshBooksCallback)
+    {
         this.view = view;
+        this.refreshBooksCallback = refreshBooksCallback;
         borrowingDAO = new BorrowingDAO();
         bookDAO = new BookDAO();
         memberDAO = new MemberDAO();
@@ -53,6 +59,14 @@ public class BorrowingController
         view.addClearListener(e -> clearFilters());
         view.addExportListener(e -> exportCSV());
         view.addPrintListener(e -> printBorrowings(e));
+    }
+
+    private void refreshBooks()
+    {
+        if (refreshBooksCallback != null)
+        {
+            refreshBooksCallback.run();
+        }
     }
 
     private void issueBook(ActionEvent event)
@@ -180,6 +194,7 @@ public class BorrowingController
             );
 
             loadBorrowings();
+            refreshBooks();
         }
         else
         {
@@ -251,6 +266,7 @@ public class BorrowingController
             );
 
             loadBorrowings();
+            refreshBooks();
         }
         else
         {

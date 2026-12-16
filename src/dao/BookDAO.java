@@ -13,6 +13,12 @@ import java.util.List;
 
 public class BookDAO
 {
+    private static final String BOOK_SELECT =
+            "SELECT b.*, "
+            + "(SELECT COUNT(*) FROM borrowings br "
+            + "WHERE br.book_id = b.id AND br.status = 'BORROWED') "
+            + "AS borrowed_count FROM books b";
+
     public List<Book> getAllBooks()
     {
         return getFilteredAndSortedBooks("Filter", "Sort");
@@ -21,32 +27,32 @@ public class BookDAO
     public List<Book> searchBooks(String keyword, String filterType, String sortBy)
     {
         List<Book> books = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT * FROM books WHERE ");
+        StringBuilder sql = new StringBuilder(BOOK_SELECT + " WHERE ");
 
         if ("Category".equals(filterType))
         {
-            sql.append("category LIKE ?");
+            sql.append("b.category LIKE ?");
         }
         else if ("Author".equals(filterType))
         {
-            sql.append("author LIKE ?");
+            sql.append("b.author LIKE ?");
         }
         else if ("Shelf".equals(filterType))
         {
-            sql.append("shelf LIKE ?");
+            sql.append("b.shelf LIKE ?");
         }
         else if ("Rack".equals(filterType))
         {
-            sql.append("rack LIKE ?");
+            sql.append("b.rack LIKE ?");
         }
         else if ("Section".equals(filterType))
         {
-            sql.append("section LIKE ?");
+            sql.append("b.section LIKE ?");
         }
         else
         {
-            sql.append("(title LIKE ? OR author LIKE ? OR isbn LIKE ? OR category LIKE ? "
-                    + "OR shelf LIKE ? OR rack LIKE ? OR section LIKE ?)");
+            sql.append("(b.title LIKE ? OR b.author LIKE ? OR b.isbn LIKE ? OR b.category LIKE ? "
+                    + "OR b.shelf LIKE ? OR b.rack LIKE ? OR b.section LIKE ?)");
         }
 
         appendSort(sql, sortBy);
@@ -91,7 +97,8 @@ public class BookDAO
     public List<Book> getFilteredAndSortedBooks(String filterType, String sortBy)
     {
         List<Book> books = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT * FROM books");
+        StringBuilder sql = new StringBuilder(BOOK_SELECT);
+
         appendSort(sql, sortBy);
 
         Mysqlconnection mysql = new Mysqlconnection();
@@ -117,19 +124,19 @@ public class BookDAO
     {
         if ("Title A-Z".equals(sortBy))
         {
-            sql.append(" ORDER BY title ASC");
+            sql.append(" ORDER BY b.title ASC");
         }
         else if ("Title Z-A".equals(sortBy))
         {
-            sql.append(" ORDER BY title DESC");
+            sql.append(" ORDER BY b.title DESC");
         }
         else if ("Date Newest".equals(sortBy))
         {
-            sql.append(" ORDER BY publication_date DESC");
+            sql.append(" ORDER BY b.publication_date DESC");
         }
         else if ("Date Oldest".equals(sortBy))
         {
-            sql.append(" ORDER BY publication_date ASC");
+            sql.append(" ORDER BY b.publication_date ASC");
         }
     }
 
@@ -140,7 +147,7 @@ public class BookDAO
             return null;
         }
 
-        String sql = "SELECT * FROM books WHERE id=?";
+        String sql = BOOK_SELECT + " WHERE b.id=?";
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
@@ -394,7 +401,8 @@ public class BookDAO
                 rs.getInt("quantity"),
                 rs.getString("shelf"),
                 rs.getString("rack"),
-                rs.getString("section")
+                rs.getString("section"),
+                rs.getInt("borrowed_count")
         );
     }
 }

@@ -75,6 +75,11 @@ public class BookController
         applyFiltersAndLoad();
     }
 
+    public void refreshBooks()
+    {
+        applyFiltersAndLoad();
+    }
+
     private void searchBooks()
     {
         applyFiltersAndLoad();
@@ -126,7 +131,7 @@ public class BookController
 
         for (Book book : books)
         {
-            String status = book.getQuantity() > 0 ? "Available" : "Unavailable";
+            String status = book.getAvailabilityStatus();
 
             tableModel.addRow(new Object[]{
                 book.getId(),
@@ -213,12 +218,13 @@ public class BookController
             addDetail(panel, "ISBN:", book.getIsbn());
             addDetail(panel, "Category:", book.getCategory());
             addDetail(panel, "Publication Date:", book.getPublicationDate());
-            addDetail(panel, "Quantity:", String.valueOf(book.getQuantity()));
+            addDetail(panel, "Available Copies:", String.valueOf(book.getQuantity()));
+            addDetail(panel, "Borrowed Copies:", String.valueOf(book.getBorrowedCount()));
             addDetail(panel, "Shelf:", displayPart(book.getShelf()));
             addDetail(panel, "Rack:", displayPart(book.getRack()));
             addDetail(panel, "Section:", displayPart(book.getSection()));
             addDetail(panel, "Location:", formatLocation(book));
-            addDetail(panel, "Status:", book.getQuantity() > 0 ? "Available" : "Unavailable");
+            addDetail(panel, "Status:", book.getAvailabilityStatus());
 
             JOptionPane.showMessageDialog(view, panel, "Book Details", JOptionPane.INFORMATION_MESSAGE);
         }
