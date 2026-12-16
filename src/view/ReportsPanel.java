@@ -1,10 +1,51 @@
 package view;
 
+import java.awt.event.ActionListener;
+import javax.swing.JComboBox;
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.JTable;
+
 public class ReportsPanel extends javax.swing.JPanel
 {
     public ReportsPanel()
     {
         initComponents();
+    }
+
+    public JComboBox<String> getReportMonthCombo()
+    {
+        return jComboBox1;
+    }
+
+    public JButton getRefreshButton()
+    {
+        return reportsrefreshbutton;
+    }
+
+    public JPanel getMostBorrowedBooksPanel()
+    {
+        return mostborrowedbookspanel1;
+    }
+
+    public JPanel getMostActiveMembersPanel()
+    {
+        return mostactivememberspanel;
+    }
+
+    public JTable getRecentActivityTable()
+    {
+        return recentactivitytable;
+    }
+
+    public void addRefreshListener(ActionListener listener)
+    {
+        reportsrefreshbutton.addActionListener(listener);
+    }
+
+    public void addMonthFilterListener(ActionListener listener)
+    {
+        jComboBox1.addActionListener(listener);
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
