@@ -1,10 +1,14 @@
 package controller;
 
 import dao.BookDAO;
+import dao.BorrowingDAO;
 import model.Book;
+import model.Borrowing;
 import model.UserSession;
 import view.BooksPanel;
 
+import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
@@ -13,8 +17,10 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -27,11 +33,13 @@ public class BookController
 {
     private final BooksPanel view;
     private final BookDAO bookDAO;
+    private final BorrowingDAO borrowingDAO;
 
     public BookController(BooksPanel view)
     {
         this.view = view;
         this.bookDAO = new BookDAO();
+        this.borrowingDAO = new BorrowingDAO();
 
         initializeListeners();
         loadBooks();
@@ -443,38 +451,67 @@ public class BookController
                 return;
             }
 
-            if (book.getQuantity() <= 0)
+            List<Borrowing> activeBorrowings =
+                    borrowingDAO.getActiveBorrowingsForBook(selectedId);
+
+            if (activeBorrowings.isEmpty())
             {
-                showMessage("There are no available copies of this book to report.");
+                showMessage("This book hasn't been borrowed yet.");
                 return;
             }
 
-            JComboBox<String> reportTypeField = new JComboBox<>(
-                    new String[]{"LOST", "DAMAGED"}
-            );
+            JComboBox<Borrowing> memberField =
+                    new JComboBox<>(activeBorrowings.toArray(new Borrowing[0]));
 
-            JTextField quantityField = new JTextField("1");
-            JTextField dateField = new JTextField(LocalDate.now().toString());
-            JTextArea descriptionField = new JTextArea(4, 20);
+            memberField.setRenderer(new DefaultListCellRenderer()
+            {
+                @Override
+                public Component getListCellRendererComponent(
+                        JList<?> list,
+                        Object value,
+                        int index,
+                        boolean isSelected,
+                        boolean cellHasFocus)
+                {
+                    super.getListCellRendererComponent(
+                            list, value, index, isSelected, cellHasFocus
+                    );
+
+                    if (value instanceof Borrowing)
+                    {
+                        Borrowing borrowing = (Borrowing) value;
+
+                        setText(
+                                borrowing.getMemberName()
+                                + " (" + borrowing.getMemberCode() + ")"
+                        );
+                    }
+
+                    return this;
+                }
+            });
+
+            JComboBox<String> reportTypeField =
+                    new JComboBox<>(new String[]{"LOST", "DAMAGED"});
+
+            JTextArea descriptionField = new JTextArea(3, 20);
             descriptionField.setLineWrap(true);
             descriptionField.setWrapStyleWord(true);
 
-            JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+            JPanel panel = new JPanel(new GridLayout(0, 2, 6, 6));
+            panel.setPreferredSize(new Dimension(380, 155));
 
             panel.add(new JLabel("Book:"));
             panel.add(new JLabel(book.getTitle()));
 
-            panel.add(new JLabel("Available Quantity:"));
-            panel.add(new JLabel(String.valueOf(book.getQuantity())));
+            panel.add(new JLabel("Borrowed By:"));
+            panel.add(memberField);
 
             panel.add(new JLabel("Report Type:"));
             panel.add(reportTypeField);
 
-            panel.add(new JLabel("Quantity:"));
-            panel.add(quantityField);
-
-            panel.add(new JLabel("Report Date (YYYY-MM-DD):"));
-            panel.add(dateField);
+            panel.add(new JLabel("Report Date:"));
+            panel.add(new JLabel(LocalDate.now().toString()));
 
             panel.add(new JLabel("Description:"));
             panel.add(new JScrollPane(descriptionField));
@@ -492,59 +529,28 @@ public class BookController
                 return;
             }
 
-            int quantity;
+            Borrowing selectedBorrowing =
+                    (Borrowing) memberField.getSelectedItem();
 
-            try
+            if (selectedBorrowing == null)
             {
-                quantity = Integer.parseInt(quantityField.getText().trim());
-            }
-            catch (NumberFormatException e)
-            {
-                showMessage("Quantity must be a valid whole number.");
-                return;
-            }
-
-            if (quantity <= 0)
-            {
-                showMessage("Quantity must be greater than zero.");
-                return;
-            }
-
-            if (quantity > book.getQuantity())
-            {
-                showMessage("Reported quantity cannot exceed the available quantity.");
-                return;
-            }
-
-            LocalDate reportDate;
-
-            try
-            {
-                reportDate = LocalDate.parse(dateField.getText().trim());
-            }
-            catch (DateTimeParseException e)
-            {
-                showMessage("Enter a valid report date in YYYY-MM-DD format.");
-                return;
-            }
-
-            if (reportDate.isAfter(LocalDate.now()))
-            {
-                showMessage("Report date cannot be in the future.");
+                showMessage("Please select a borrower.");
                 return;
             }
 
             String reportType = reportTypeField.getSelectedItem().toString();
             String description = descriptionField.getText().trim();
+            LocalDate reportDate = LocalDate.now();
 
             int confirmation = JOptionPane.showConfirmDialog(
                     view,
                     "Confirm the following report?\n\n"
                     + "Book: " + book.getTitle() + "\n"
+                    + "Borrower: " + selectedBorrowing.getMemberName()
+                    + " (" + selectedBorrowing.getMemberCode() + ")\n"
                     + "Type: " + reportType + "\n"
-                    + "Quantity: " + quantity + "\n"
                     + "Date: " + reportDate + "\n\n"
-                    + "The reported quantity will be deducted from available inventory.",
+                    + "This borrowing will be closed and the copy will not be returned to available stock.",
                     "Confirm Book Report",
                     JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE
@@ -557,8 +563,9 @@ public class BookController
 
             boolean recorded = bookDAO.recordBookReport(
                     selectedId,
+                    selectedBorrowing.getId(),
+                    selectedBorrowing.getMemberId(),
                     reportType,
-                    quantity,
                     Date.valueOf(reportDate),
                     description
             );
@@ -571,7 +578,7 @@ public class BookController
             else
             {
                 showMessage(
-                        "Unable to record the report. The book may no longer have enough available copies."
+                        "Unable to record the report. This borrowing may no longer be active."
                 );
                 loadBooks();
             }
