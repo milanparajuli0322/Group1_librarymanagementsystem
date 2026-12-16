@@ -52,7 +52,7 @@ public class BorrowingController
         view.addRefreshListener(e -> loadBorrowings());
         view.addClearListener(e -> clearFilters());
         view.addExportListener(e -> exportCSV());
-        view.addPrintListener(e -> printBorrowings());
+        view.addPrintListener(e -> printBorrowings(e));
     }
 
     private void issueBook(ActionEvent event)
