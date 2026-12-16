@@ -2,19 +2,24 @@ package controller;
 
 import dao.MemberDAO;
 import dao.MembershipDAO;
+import dao.BorrowingDAO;
 import model.Member;
 import model.Membership;
+import model.Borrowing;
 import model.UserSession;
 import view.MembersPanel;
 
 import java.awt.GridLayout;
+import java.awt.BorderLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
@@ -24,12 +29,14 @@ public class MembersController
     private final MembersPanel view;
     private final MemberDAO memberDAO;
     private final MembershipDAO membershipDAO;
+    private final BorrowingDAO borrowingDAO;
 
     public MembersController(MembersPanel view)
     {
         this.view = view;
         memberDAO = new MemberDAO();
         membershipDAO = new MembershipDAO();
+        borrowingDAO = new BorrowingDAO();
 
         initializeListeners();
         loadMembers();
@@ -278,25 +285,140 @@ public class MembersController
             return;
         }
 
-        JTable table = view.getMembersTable();
-        int row = table.convertRowIndexToModel(selectedRow);
+        try
+        {
+            JTable table = view.getMembersTable();
+            int row = table.convertRowIndexToModel(selectedRow);
 
-        JPanel panel = new JPanel(new GridLayout(0, 1, 5, 8));
+            int memberId = Integer.parseInt(
+                    table.getModel().getValueAt(row, 0).toString()
+            );
 
-        panel.add(new JLabel("Member ID: " + table.getModel().getValueAt(row, 1)));
-        panel.add(new JLabel("Full Name: " + table.getModel().getValueAt(row, 2)));
-        panel.add(new JLabel("Email: " + table.getModel().getValueAt(row, 3)));
-        panel.add(new JLabel("Phone: " + table.getModel().getValueAt(row, 4)));
-        panel.add(new JLabel("Address: " + table.getModel().getValueAt(row, 5)));
-        panel.add(new JLabel("Membership Type: " + table.getModel().getValueAt(row, 6)));
-        panel.add(new JLabel("Account Status: " + table.getModel().getValueAt(row, 7)));
+            String memberType =
+                    table.getModel().getValueAt(row, 6).toString();
 
-        JOptionPane.showMessageDialog(
-                view,
-                panel,
-                "Member Profile",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+            List<Membership> memberships =
+                    membershipDAO.getAllMemberships();
+
+            Membership selectedMembership = null;
+
+            for (Membership membership : memberships)
+            {
+                if (membership.getTypeName().equalsIgnoreCase(memberType))
+                {
+                    selectedMembership = membership;
+                    break;
+                }
+            }
+
+            if (selectedMembership == null)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Membership information could not be retrieved.",
+                        "Profile Error",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            List<Borrowing> activeBorrowings =
+                    borrowingDAO.getActiveBorrowingsForMember(memberId);
+
+            int borrowLimit = selectedMembership.getBorrowLimit();
+            int activeLoanCount = activeBorrowings.size();
+            int remainingLoans = Math.max(0, borrowLimit - activeLoanCount);
+
+            JPanel profilePanel = new JPanel(new GridLayout(0, 1, 5, 6));
+
+            profilePanel.add(new JLabel("PERSONAL DETAILS"));
+            profilePanel.add(new JLabel(
+                    "Member ID: " + table.getModel().getValueAt(row, 1)
+            ));
+            profilePanel.add(new JLabel(
+                    "Full Name: " + table.getModel().getValueAt(row, 2)
+            ));
+            profilePanel.add(new JLabel(
+                    "Email: " + table.getModel().getValueAt(row, 3)
+            ));
+            profilePanel.add(new JLabel(
+                    "Phone: " + table.getModel().getValueAt(row, 4)
+            ));
+            profilePanel.add(new JLabel(
+                    "Address: " + table.getModel().getValueAt(row, 5)
+            ));
+            profilePanel.add(new JLabel(
+                    "Membership Type: " + memberType
+            ));
+            profilePanel.add(new JLabel(
+                    "Account Status: " + table.getModel().getValueAt(row, 7)
+            ));
+
+            profilePanel.add(new JLabel(" "));
+            profilePanel.add(new JLabel("BORROWING INFORMATION"));
+            profilePanel.add(new JLabel(
+                    "Borrowing Limit: " + borrowLimit + " books"
+            ));
+            profilePanel.add(new JLabel(
+                    "Currently Borrowed: " + activeLoanCount + " books"
+            ));
+            profilePanel.add(new JLabel(
+                    "Remaining Loans: " + remainingLoans + " books"
+            ));
+
+            profilePanel.add(new JLabel(" "));
+            profilePanel.add(new JLabel("CURRENT LOANS"));
+
+            if (activeBorrowings.isEmpty())
+            {
+                profilePanel.add(new JLabel("No books currently borrowed."));
+            }
+            else
+            {
+                for (Borrowing borrowing : activeBorrowings)
+                {
+                    boolean overdue =
+                            borrowing.getDueDate().isBefore(LocalDate.now());
+
+                    profilePanel.add(new JLabel(
+                            "Book: " + borrowing.getBookTitle()
+                    ));
+
+                    profilePanel.add(new JLabel(
+                            "Borrowed Date: " + borrowing.getBorrowDate()
+                    ));
+
+                    profilePanel.add(new JLabel(
+                            "Due Date: " + borrowing.getDueDate()
+                    ));
+
+                    profilePanel.add(new JLabel(
+                            "Status: " + (overdue ? "OVERDUE" : "BORROWED")
+                    ));
+
+                    profilePanel.add(new JLabel(" "));
+                }
+            }
+
+            profilePanel.add(new JLabel("OUTSTANDING FINES"));
+            profilePanel.add(new JLabel(
+                    "Fine information is currently unavailable."
+            ));
+
+            JScrollPane scrollPane = new JScrollPane(profilePanel);
+            scrollPane.setPreferredSize(new java.awt.Dimension(430, 500));
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    scrollPane,
+                    "Member Profile",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+        catch (RuntimeException e)
+        {
+            showDatabaseError(e);
+        }
     }
 
     private void loadMembers()

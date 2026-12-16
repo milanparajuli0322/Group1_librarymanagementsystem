@@ -268,6 +268,61 @@ public class BorrowingDAO
         }
     }
 
+    public List<Borrowing> getActiveBorrowingsForMember(int memberId)
+    {
+        if (memberId <= 0)
+        {
+            return new ArrayList<>();
+        }
+
+        List<Borrowing> borrowings = new ArrayList<>();
+
+        String sql =
+                "SELECT b.id, b.member_id, b.book_id, "
+                + "m.name AS member_name, "
+                + "m.member_id AS member_code, "
+                + "bk.title AS book_title, "
+                + "b.borrow_date, b.due_date, b.status "
+                + "FROM borrowings b "
+                + "INNER JOIN members m ON b.member_id=m.id "
+                + "INNER JOIN books bk ON b.book_id=bk.id "
+                + "WHERE b.member_id=? AND b.status='BORROWED' "
+                + "ORDER BY b.due_date ASC, b.id DESC";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, memberId);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                while (rs.next())
+                {
+                    borrowings.add(new Borrowing(
+                            rs.getInt("id"),
+                            rs.getInt("member_id"),
+                            rs.getInt("book_id"),
+                            rs.getString("member_name"),
+                            rs.getString("member_code"),
+                            rs.getString("book_title"),
+                            rs.getDate("borrow_date").toLocalDate(),
+                            rs.getDate("due_date").toLocalDate(),
+                            rs.getString("status")
+                    ));
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                    "Failed to retrieve member borrowing records.", e);
+        }
+
+        return borrowings;
+    }
+
     public List<Borrowing> getActiveBorrowings(
             String keyword, LocalDate fromDate, LocalDate toDate)
     {
@@ -319,34 +374,18 @@ public class BorrowingDAO
         {
             sql.append(overdueOnly
                     ? "AND b.due_date >= ? "
-                    : "AND b.borrow_date >= ");
+                    : "AND b.borrow_date >= ? ");
 
-            if (overdueOnly)
-            {
-                parameters.add(Date.valueOf(fromDate));
-            }
-            else
-            {
-                sql.append("? ");
-                parameters.add(Date.valueOf(fromDate));
-            }
+            parameters.add(Date.valueOf(fromDate));
         }
 
         if (toDate != null)
         {
             sql.append(overdueOnly
                     ? "AND b.due_date <= ? "
-                    : "AND b.borrow_date <= ");
+                    : "AND b.borrow_date <= ? ");
 
-            if (overdueOnly)
-            {
-                parameters.add(Date.valueOf(toDate));
-            }
-            else
-            {
-                sql.append("? ");
-                parameters.add(Date.valueOf(toDate));
-            }
+            parameters.add(Date.valueOf(toDate));
         }
 
         sql.append(overdueOnly
