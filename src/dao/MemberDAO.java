@@ -260,11 +260,14 @@ public class MemberDAO
 
                 ActivityLogDAO.log(
                         "MEMBER_" + action,
-                        action + " member '" + memberName
+                        "Member '" + memberName
                                 + "' (" + memberCode + ", ID: " + id + ")"
+                                + " | Status changed from '"
+                                + (currentStatus == null ? "" : currentStatus)
+                                + "' to '" + status + "'"
                                 + (trimmedReason.isEmpty()
                                         ? ""
-                                        : " — Reason: " + trimmedReason)
+                                        : " | Reason: " + trimmedReason)
                 );
 
                 return true;
@@ -338,9 +341,11 @@ public class MemberDAO
                     ActivityLogDAO.log(
                             "MEMBER_ADDED",
                             "Registered member '" + name.trim()
-                                    + "' (" + memberId
-                                    + ", Email: " + email.trim()
-                                    + ", Membership ID: " + membershipId + ")"
+                                    + "' (" + memberId + ")"
+                                    + " | Email: " + email.trim()
+                                    + " | Phone: " + phone.trim()
+                                    + " | Address: " + address.trim()
+                                    + " | Membership ID: " + membershipId
                     );
 
                     return true;
@@ -367,6 +372,13 @@ public class MemberDAO
             return false;
         }
 
+        Member oldMember = getMemberById(id);
+
+        if (oldMember == null)
+        {
+            return false;
+        }
+
         String sql = "UPDATE members SET name=?, email=?, "
                 + "phone=?, address=?, membership_id=? WHERE id=?";
 
@@ -386,13 +398,23 @@ public class MemberDAO
 
             if (updated)
             {
+                StringBuilder changes = new StringBuilder();
+
+                appendChange(changes, "Name", oldMember.getName(), name);
+                appendChange(changes, "Email", oldMember.getEmail(), email);
+                appendChange(changes, "Phone", oldMember.getPhone(), phone);
+                appendChange(changes, "Address", oldMember.getAddress(), address);
+                appendChange(changes, "Membership Type",
+                        oldMember.getMembershipType(),
+                        String.valueOf(membershipId));
+
                 ActivityLogDAO.log(
                         "MEMBER_UPDATED",
-                        "Updated member ID " + id
-                                + " — Name: " + name.trim()
-                                + ", Email: " + email.trim()
-                                + ", Phone: " + phone.trim()
-                                + ", Membership ID: " + membershipId
+                        "Updated member '" + oldMember.getName()
+                                + "' (" + oldMember.getMemberId() + ")"
+                                + (changes.length() == 0
+                                        ? " — No field values changed."
+                                        : " — Changes: " + changes)
                 );
             }
 
@@ -401,6 +423,74 @@ public class MemberDAO
         catch (SQLException e)
         {
             throw new RuntimeException("Failed to update member.", e);
+        }
+    }
+
+    private Member getMemberById(int id)
+    {
+        if (id <= 0)
+        {
+            return null;
+        }
+
+        String sql = "SELECT m.id, m.member_id, m.name, m.email, "
+                + "m.phone, m.address, m.membership_id, "
+                + "mt.name AS membership_type, m.status "
+                + "FROM members m "
+                + "INNER JOIN membership_types mt ON m.membership_id = mt.id "
+                + "WHERE m.id = ?";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                if (rs.next())
+                {
+                    return new Member(
+                            rs.getInt("id"),
+                            rs.getString("member_id"),
+                            rs.getString("name"),
+                            rs.getString("email"),
+                            rs.getString("phone"),
+                            rs.getString("address"),
+                            rs.getInt("membership_id"),
+                            rs.getString("membership_type"),
+                            rs.getString("status")
+                    );
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to retrieve member.", e);
+        }
+
+        return null;
+    }
+
+    private void appendChange(StringBuilder changes, String field, String oldValue, String newValue)
+    {
+        String oldSafe = oldValue == null ? "" : oldValue.trim();
+        String newSafe = newValue == null ? "" : newValue.trim();
+
+        if (!oldSafe.equals(newSafe))
+        {
+            if (changes.length() > 0)
+            {
+                changes.append("; ");
+            }
+
+            changes.append(field)
+                    .append(" changed from '")
+                    .append(oldSafe)
+                    .append("' to '")
+                    .append(newSafe)
+                    .append("'");
         }
     }
 
@@ -439,48 +529,37 @@ public class MemberDAO
             return false;
         }
 
-        String selectSql = "SELECT name, member_id FROM members WHERE id=?";
+        Member oldMember = getMemberById(id);
+
+        if (oldMember == null)
+        {
+            return false;
+        }
+
         String sql = "DELETE FROM members WHERE id=?";
 
         Mysqlconnection mysql = new Mysqlconnection();
 
-        try (Connection connection = mysql.openConnection())
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
         {
-            String name = "";
-            String code = "";
+            statement.setInt(1, id);
 
-            try (PreparedStatement select =
-                    connection.prepareStatement(selectSql))
+            boolean deleted = statement.executeUpdate() > 0;
+
+            if (deleted)
             {
-                select.setInt(1, id);
-
-                try (ResultSet rs = select.executeQuery())
-                {
-                    if (rs.next())
-                    {
-                        name = rs.getString("name");
-                        code = rs.getString("member_id");
-                    }
-                }
+                ActivityLogDAO.log(
+                        "MEMBER_DELETED",
+                        "Deleted member '" + oldMember.getName()
+                                + "' (" + oldMember.getMemberId() + ")"
+                                + " | Email: " + oldMember.getEmail()
+                                + " | Phone: " + oldMember.getPhone()
+                                + " | Membership: " + oldMember.getMembershipType()
+                );
             }
 
-            try (PreparedStatement statement = connection.prepareStatement(sql))
-            {
-                statement.setInt(1, id);
-
-                boolean deleted = statement.executeUpdate() > 0;
-
-                if (deleted)
-                {
-                    ActivityLogDAO.log(
-                            "MEMBER_DELETED",
-                            "Deleted member '" + name
-                                    + "' (" + code + ", ID: " + id + ")"
-                    );
-                }
-
-                return deleted;
-            }
+            return deleted;
         }
         catch (SQLException e)
         {

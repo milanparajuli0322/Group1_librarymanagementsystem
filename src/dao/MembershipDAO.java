@@ -69,8 +69,8 @@ public class MembershipDAO
                 ActivityLogDAO.log(
                         "MEMBERSHIP_ADDED",
                         "Added membership type '" + name.trim()
-                                + "' (Borrow Limit: " + borrowLimit
-                                + ", Loan Days: " + loanDays + ")"
+                                + "' | Borrow Limit: " + borrowLimit
+                                + " | Loan Days: " + loanDays
                 );
             }
 
@@ -86,6 +86,13 @@ public class MembershipDAO
     {
         if (id <= 0 || !isValid(name, borrowLimit, loanDays)
                 || isNameExists(name, id))
+        {
+            return false;
+        }
+
+        Membership old = getMembershipById(id);
+
+        if (old == null)
         {
             return false;
         }
@@ -107,12 +114,21 @@ public class MembershipDAO
 
             if (updated)
             {
+                StringBuilder changes = new StringBuilder();
+
+                appendChange(changes, "Name", old.getTypeName(), name);
+                appendChange(changes, "Borrow Limit",
+                        String.valueOf(old.getBorrowLimit()), String.valueOf(borrowLimit));
+                appendChange(changes, "Loan Days",
+                        String.valueOf(old.getLoanDays()), String.valueOf(loanDays));
+
                 ActivityLogDAO.log(
                         "MEMBERSHIP_UPDATED",
                         "Updated membership type ID " + id
-                                + " to '" + name.trim()
-                                + "' (Borrow Limit: " + borrowLimit
-                                + ", Loan Days: " + loanDays + ")"
+                                + " ('" + old.getTypeName() + "')"
+                                + (changes.length() == 0
+                                        ? " — No field values changed."
+                                        : " — Changes: " + changes)
                 );
             }
 
@@ -124,6 +140,60 @@ public class MembershipDAO
         }
     }
 
+    private Membership getMembershipById(int id)
+    {
+        String sql = "SELECT id, name, borrow_limit, loan_days "
+                + "FROM membership_types WHERE id = ?";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                if (rs.next())
+                {
+                    return new Membership(
+                            rs.getInt("id"),
+                            rs.getString("name"),
+                            rs.getInt("borrow_limit"),
+                            rs.getInt("loan_days")
+                    );
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Failed to retrieve membership type.", e);
+        }
+
+        return null;
+    }
+
+    private void appendChange(StringBuilder changes, String field, String oldValue, String newValue)
+    {
+        String oldSafe = oldValue == null ? "" : oldValue.trim();
+        String newSafe = newValue == null ? "" : newValue.trim();
+
+        if (!oldSafe.equals(newSafe))
+        {
+            if (changes.length() > 0)
+            {
+                changes.append("; ");
+            }
+
+            changes.append(field)
+                    .append(" changed from '")
+                    .append(oldSafe)
+                    .append("' to '")
+                    .append(newSafe)
+                    .append("'");
+        }
+    }
+
     public boolean deleteMembership(int id)
     {
         if (id <= 0)
@@ -131,46 +201,37 @@ public class MembershipDAO
             return false;
         }
 
-        String selectSql = "SELECT name FROM membership_types WHERE id=?";
+        Membership old = getMembershipById(id);
+
+        if (old == null)
+        {
+            return false;
+        }
+
         String sql = "DELETE FROM membership_types WHERE id=?";
 
         Mysqlconnection mysql = new Mysqlconnection();
 
-        try (Connection connection = mysql.openConnection())
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
         {
-            String name = "";
+            statement.setInt(1, id);
 
-            try (PreparedStatement select =
-                    connection.prepareStatement(selectSql))
+            boolean deleted = statement.executeUpdate() > 0;
+
+            if (deleted)
             {
-                select.setInt(1, id);
-
-                try (ResultSet rs = select.executeQuery())
-                {
-                    if (rs.next())
-                    {
-                        name = rs.getString("name");
-                    }
-                }
+                ActivityLogDAO.log(
+                        "MEMBERSHIP_DELETED",
+                        "Deleted membership type '" + old.getTypeName()
+                                + "' (ID: " + id
+                                + ", Borrow Limit: " + old.getBorrowLimit()
+                                + ", Loan Days: " + old.getLoanDays()
+                                + ")"
+                );
             }
 
-            try (PreparedStatement statement = connection.prepareStatement(sql))
-            {
-                statement.setInt(1, id);
-
-                boolean deleted = statement.executeUpdate() > 0;
-
-                if (deleted)
-                {
-                    ActivityLogDAO.log(
-                            "MEMBERSHIP_DELETED",
-                            "Deleted membership type '" + name
-                                    + "' (ID: " + id + ")"
-                    );
-                }
-
-                return deleted;
-            }
+            return deleted;
         }
         catch (SQLException e)
         {

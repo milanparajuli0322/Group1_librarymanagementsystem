@@ -7,6 +7,7 @@ import model.ReportStatistic;
 import model.Book;
 import view.ReportsPanel;
 
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -17,11 +18,15 @@ import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.GridLayout;
 import java.awt.Rectangle;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 import java.awt.print.PageFormat;
 import java.awt.print.Printable;
+import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.print.DocFlavor;
@@ -50,6 +55,7 @@ import org.jfree.chart.ChartMouseListener;
 import org.jfree.chart.plot.CategoryPlot;
 import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.renderer.category.BarRenderer;
+import org.jfree.chart.renderer.category.StandardBarPainter;
 import org.jfree.chart.title.TextTitle;
 import org.jfree.data.category.DefaultCategoryDataset;
 
@@ -64,7 +70,11 @@ public class ReportsController
     private JFreeChart mostBorrowedChart;
     private JFreeChart mostActiveChart;
 
-    private static final Color BAR_COLOR = Color.decode("#475569");
+    private final List<ReportActivity> currentActivities = new ArrayList<>();
+
+    private static final Color BAR_COLOR = Color.decode("#F2F2F2");
+    private static final Color BAR_BORDER_COLOR = Color.decode("#1E293B");
+    private static final Color TOP_PANEL_COLOR = Color.decode("#F2F2F2");
     private static final Color TEXT_COLOR = new Color(30, 41, 59);
     private static final Color GRID_COLOR = new Color(226, 232, 240);
 
@@ -84,8 +94,11 @@ public class ReportsController
         reportDAO = new ReportDAO();
         bookDAO = new BookDAO();
 
+        view.setReportsTopPanelColor(TOP_PANEL_COLOR);
+
         initializeMonthFilter();
         initializeListeners();
+        initializeRecentActivityTableListener();
         refreshReports();
     }
 
@@ -123,6 +136,60 @@ public class ReportsController
         view.addExportMostActiveListener(
                 e -> exportChart(mostActiveChart, "most-active-members")
         );
+    }
+
+    private void initializeRecentActivityTableListener()
+    {
+        JTable table = view.getRecentActivityTable();
+
+        table.addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    int viewRow = table.rowAtPoint(e.getPoint());
+
+                    if (viewRow < 0)
+                    {
+                        return;
+                    }
+
+                    int modelRow = table.convertRowIndexToModel(viewRow);
+
+                    if (modelRow < 0 || modelRow >= currentActivities.size())
+                    {
+                        return;
+                    }
+
+                    ReportActivity activity = currentActivities.get(modelRow);
+
+                    String user = activity.getUsername();
+                    String action = activity.getAction();
+                    String when = activity.getDate();
+                    String details = activity.getDetails();
+
+                    if (details == null || details.trim().isEmpty())
+                    {
+                        details = "No additional details.";
+                    }
+
+                    String message =
+                            "User : " + user + "\n"
+                            + "Action : " + action + "\n"
+                            + "When : " + when + "\n\n"
+                            + "Details :\n" + details;
+
+                    JOptionPane.showMessageDialog(
+                            view,
+                            message,
+                            "Activity Details",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                }
+            }
+        });
     }
 
     public void refreshReports()
@@ -224,9 +291,15 @@ public class ReportsController
         plot.setOutlineVisible(false);
 
         BarRenderer renderer = (BarRenderer) plot.getRenderer();
+
+        renderer.setBarPainter(new StandardBarPainter());
         renderer.setSeriesPaint(0, BAR_COLOR);
+        renderer.setSeriesFillPaint(0, BAR_COLOR);
+        renderer.setBasePaint(BAR_COLOR);
+        renderer.setSeriesOutlinePaint(0, BAR_BORDER_COLOR);
+        renderer.setSeriesOutlineStroke(0, new BasicStroke(1.0f));
         renderer.setShadowVisible(false);
-        renderer.setDrawBarOutline(false);
+        renderer.setDrawBarOutline(true);
 
         NumberAxis rangeAxis = (NumberAxis) plot.getRangeAxis();
         rangeAxis.setStandardTickUnits(NumberAxis.createIntegerTickUnits());
@@ -624,8 +697,11 @@ public class ReportsController
 
     private void updateRecentActivityTable(List<ReportActivity> activities)
     {
+        currentActivities.clear();
+        currentActivities.addAll(activities);
+
         DefaultTableModel model = new DefaultTableModel(
-                new Object[]{"User", "Action", "Details", "When"},
+                new Object[]{"User", "Action", "When"},
                 0
         )
         {
@@ -638,10 +714,17 @@ public class ReportsController
 
         for (ReportActivity activity : activities)
         {
+            String action = activity.getAction();
+            String details = activity.getDetails();
+
+            if (details != null && !details.trim().isEmpty())
+            {
+                action = action + " - " + details;
+            }
+
             model.addRow(new Object[]{
                 activity.getUsername(),
-                activity.getAction(),
-                activity.getDetails(),
+                action,
                 activity.getDate()
             });
         }
