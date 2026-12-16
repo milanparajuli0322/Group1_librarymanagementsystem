@@ -21,7 +21,9 @@ public class DatabaseInitializer
             try (Connection connection = mysql.openConnection("db.url");
                  Statement statement = connection.createStatement())
             {
-                statement.executeUpdate("CREATE DATABASE IF NOT EXISTS librarymanagementsystem");
+                statement.executeUpdate(
+                    "CREATE DATABASE IF NOT EXISTS librarymanagementsystem"
+                );
             }
 
             try (Connection connection = mysql.openConnection("db.database"))
@@ -119,7 +121,7 @@ public class DatabaseInitializer
                         + "lock_until BIGINT NOT NULL DEFAULT 0"
                         + ") ENGINE=InnoDB"
                     );
-                    
+
                     statement.executeUpdate(
                         "CREATE TABLE IF NOT EXISTS borrowings ("
                         + "id INT PRIMARY KEY AUTO_INCREMENT, "
@@ -141,6 +143,24 @@ public class DatabaseInitializer
                         + "INDEX idx_borrowing_due_date (due_date)"
                         + ") ENGINE=InnoDB"
                     );
+
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS reservations ("
+                        + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                        + "member_id INT NOT NULL, "
+                        + "book_id INT NOT NULL, "
+                        + "reserved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                        + "status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', "
+                        + "CONSTRAINT fk_reservation_member "
+                        + "FOREIGN KEY (member_id) REFERENCES members(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "CONSTRAINT fk_reservation_book "
+                        + "FOREIGN KEY (book_id) REFERENCES books(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "INDEX idx_reservation_member_book_status "
+                        + "(member_id, book_id, status)"
+                        + ") ENGINE=InnoDB"
+                    );
                 }
 
                 try (PreparedStatement insert = connection.prepareStatement(
@@ -152,27 +172,53 @@ public class DatabaseInitializer
                     insert.executeUpdate();
                 }
 
-                addColumnIfMissing(connection, "users", "role",
-                    "ALTER TABLE users ADD COLUMN role VARCHAR(30) NOT NULL DEFAULT 'LIBRARIAN'");
+                addColumnIfMissing(
+                    connection,
+                    "users",
+                    "role",
+                    "ALTER TABLE users ADD COLUMN role VARCHAR(30) NOT NULL DEFAULT 'LIBRARIAN'"
+                );
 
-                addColumnIfMissing(connection, "users", "status",
-                    "ALTER TABLE users ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'");
+                addColumnIfMissing(
+                    connection,
+                    "users",
+                    "status",
+                    "ALTER TABLE users ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'"
+                );
 
-                addColumnIfMissing(connection, "members", "address",
-                    "ALTER TABLE members ADD COLUMN address VARCHAR(255) NOT NULL DEFAULT ''");
+                addColumnIfMissing(
+                    connection,
+                    "members",
+                    "address",
+                    "ALTER TABLE members ADD COLUMN address VARCHAR(255) NOT NULL DEFAULT ''"
+                );
 
-                addColumnIfMissing(connection, "books", "shelf",
-                    "ALTER TABLE books ADD COLUMN shelf VARCHAR(50) NOT NULL DEFAULT ''");
+                addColumnIfMissing(
+                    connection,
+                    "books",
+                    "shelf",
+                    "ALTER TABLE books ADD COLUMN shelf VARCHAR(50) NOT NULL DEFAULT ''"
+                );
 
-                addColumnIfMissing(connection, "books", "rack",
-                    "ALTER TABLE books ADD COLUMN rack VARCHAR(50) NOT NULL DEFAULT ''");
+                addColumnIfMissing(
+                    connection,
+                    "books",
+                    "rack",
+                    "ALTER TABLE books ADD COLUMN rack VARCHAR(50) NOT NULL DEFAULT ''"
+                );
 
-                addColumnIfMissing(connection, "books", "section",
-                    "ALTER TABLE books ADD COLUMN section VARCHAR(50) NOT NULL DEFAULT ''");
+                addColumnIfMissing(
+                    connection,
+                    "books",
+                    "section",
+                    "ALTER TABLE books ADD COLUMN section VARCHAR(50) NOT NULL DEFAULT ''"
+                );
 
                 try (Statement statement = connection.createStatement())
                 {
-                    statement.executeUpdate("ALTER TABLE users MODIFY password VARCHAR(255) NOT NULL");
+                    statement.executeUpdate(
+                        "ALTER TABLE users MODIFY password VARCHAR(255) NOT NULL"
+                    );
                 }
 
                 Properties props = new Properties();
@@ -187,10 +233,13 @@ public class DatabaseInitializer
                 String adminPassword = props.getProperty("admin.password");
 
                 if (adminUsername == null || adminEmail == null || adminPassword == null
-                    || adminUsername.trim().isEmpty() || adminEmail.trim().isEmpty()
+                    || adminUsername.trim().isEmpty()
+                    || adminEmail.trim().isEmpty()
                     || adminPassword.trim().isEmpty())
                 {
-                    throw new IllegalStateException("Admin configuration is missing in db.properties");
+                    throw new IllegalStateException(
+                        "Admin configuration is missing in db.properties"
+                    );
                 }
 
                 adminUsername = adminUsername.trim();
@@ -249,8 +298,10 @@ public class DatabaseInitializer
         String sql
     ) throws SQLException
     {
-        String checkSql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
-                + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?";
+        String checkSql =
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
+            + "WHERE TABLE_SCHEMA = DATABASE() "
+            + "AND TABLE_NAME = ? AND COLUMN_NAME = ?";
 
         try (PreparedStatement check = connection.prepareStatement(checkSql))
         {

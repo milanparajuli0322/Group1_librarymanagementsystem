@@ -1,11 +1,36 @@
 package view;
 
-public class ReservationsPanel extends javax.swing.JPanel {
+import javax.swing.JButton;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
 
+public class ReservationsPanel extends javax.swing.JPanel {
     public ReservationsPanel() {
         initComponents();
+
+        reservationstable.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
+        );
+
+        reservationstable.setAutoCreateRowSorter(true);
     }
 
+    public JButton getReserveButton() {
+        return reservationreservebutton;
+    }
+
+    public JButton getCancelButton() {
+        return reservationcancelbutton;
+    }
+
+    public JButton getRefreshButton() {
+        return reservationrefreshbutton;
+    }
+
+    public JTable getReservationTable() {
+        return reservationstable;
+    }
+    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
