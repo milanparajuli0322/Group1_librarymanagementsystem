@@ -77,6 +77,8 @@ public class DatabaseInitializer
                         "CREATE TABLE IF NOT EXISTS book_reports ("
                         + "id INT PRIMARY KEY AUTO_INCREMENT, "
                         + "book_id INT NOT NULL, "
+                        + "borrowing_id INT NULL, "
+                        + "member_id INT NULL, "
                         + "report_type VARCHAR(20) NOT NULL, "
                         + "quantity INT NOT NULL, "
                         + "report_date DATE NOT NULL, "
@@ -214,6 +216,40 @@ public class DatabaseInitializer
                     "ALTER TABLE books ADD COLUMN section VARCHAR(50) NOT NULL DEFAULT ''"
                 );
 
+                addColumnIfMissing(
+                    connection,
+                    "book_reports",
+                    "borrowing_id",
+                    "ALTER TABLE book_reports ADD COLUMN borrowing_id INT NULL"
+                );
+
+                addColumnIfMissing(
+                    connection,
+                    "book_reports",
+                    "member_id",
+                    "ALTER TABLE book_reports ADD COLUMN member_id INT NULL"
+                );
+
+                addForeignKeyIfMissing(
+                    connection,
+                    "book_reports",
+                    "fk_book_report_borrowing",
+                    "ALTER TABLE book_reports "
+                    + "ADD CONSTRAINT fk_book_report_borrowing "
+                    + "FOREIGN KEY (borrowing_id) REFERENCES borrowings(id) "
+                    + "ON UPDATE CASCADE ON DELETE RESTRICT"
+                );
+
+                addForeignKeyIfMissing(
+                    connection,
+                    "book_reports",
+                    "fk_book_report_member",
+                    "ALTER TABLE book_reports "
+                    + "ADD CONSTRAINT fk_book_report_member "
+                    + "FOREIGN KEY (member_id) REFERENCES members(id) "
+                    + "ON UPDATE CASCADE ON DELETE RESTRICT"
+                );
+
                 try (Statement statement = connection.createStatement())
                 {
                     statement.executeUpdate(
@@ -307,6 +343,38 @@ public class DatabaseInitializer
         {
             check.setString(1, tableName);
             check.setString(2, columnName);
+
+            try (ResultSet result = check.executeQuery())
+            {
+                if (result.next() && result.getInt(1) == 0)
+                {
+                    try (Statement statement = connection.createStatement())
+                    {
+                        statement.executeUpdate(sql);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void addForeignKeyIfMissing(
+        Connection connection,
+        String tableName,
+        String constraintName,
+        String sql
+    ) throws SQLException
+    {
+        String checkSql =
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS "
+            + "WHERE CONSTRAINT_SCHEMA = DATABASE() "
+            + "AND TABLE_NAME = ? "
+            + "AND CONSTRAINT_NAME = ? "
+            + "AND CONSTRAINT_TYPE = 'FOREIGN KEY'";
+
+        try (PreparedStatement check = connection.prepareStatement(checkSql))
+        {
+            check.setString(1, tableName);
+            check.setString(2, constraintName);
 
             try (ResultSet result = check.executeQuery())
             {
