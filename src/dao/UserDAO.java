@@ -121,6 +121,71 @@ public class UserDAO
         return false;
     }
 
+    public User findActiveUserByEmail(String email)
+    {
+        if (email == null || email.trim().isEmpty())
+        {
+            return null;
+        }
+
+        String sql = "SELECT id, username, email, role, status FROM users "
+                + "WHERE LOWER(email) = LOWER(?) AND status = 'ACTIVE' LIMIT 1";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, email.trim());
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                if (rs.next())
+                {
+                    return new User(
+                            rs.getInt("id"),
+                            rs.getString("username"),
+                            rs.getString("email"),
+                            "",
+                            rs.getString("role"),
+                            rs.getString("status")
+                    );
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            System.out.println("Find User By Email Error: " + e.getMessage());
+        }
+
+        return null;
+    }
+
+    public boolean changeOwnPasswordAfterVerification(int userId, String newPassword)
+    {
+        if (userId <= 0 || !isValidPassword(newPassword))
+        {
+            return false;
+        }
+
+        String sql = "UPDATE users SET password = ? WHERE id = ?";
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement = connection.prepareStatement(sql))
+        {
+            statement.setString(1, PasswordUtil.hashPassword(newPassword));
+            statement.setInt(2, userId);
+            return statement.executeUpdate() > 0;
+        }
+        catch (Exception e)
+        {
+            System.out.println("Change Own Password After Verification Error: " + e.getMessage());
+            return false;
+        }
+    }
+
     private void ensureLoginAttemptsTable(Connection connection)
             throws Exception
     {

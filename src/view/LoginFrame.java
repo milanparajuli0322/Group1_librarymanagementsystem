@@ -50,6 +50,11 @@ public class LoginFrame extends javax.swing.JFrame
         passwordfieldbox.addActionListener(listener);
     }
 
+    public void addForgotPasswordListener(ActionListener listener)
+    {
+        forgotpasswordbutton.addActionListener(listener);
+    }
+
     public void focusPassword()
     {
         passwordfieldbox.requestFocusInWindow();
