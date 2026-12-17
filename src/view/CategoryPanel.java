@@ -1,10 +1,37 @@
 package view;
 
-public class CategoryPanel extends javax.swing.JPanel 
+import java.awt.event.ActionListener;
+
+public class CategoryPanel extends javax.swing.JPanel
 {
-    public CategoryPanel() 
+    public CategoryPanel()
     {
         initComponents();
+    }
+
+    public javax.swing.JTable getCategoriesTable()
+    {
+        return categoriestable;
+    }
+
+    public void addAddListener(ActionListener listener)
+    {
+        categoriesaddbutton.addActionListener(listener);
+    }
+
+    public void addEditListener(ActionListener listener)
+    {
+        categorieseditbutton.addActionListener(listener);
+    }
+
+    public void addDeleteListener(ActionListener listener)
+    {
+        categoriesdeletebutton.addActionListener(listener);
+    }
+
+    public void addRefreshListener(ActionListener listener)
+    {
+        categoriesrefreshbutton.addActionListener(listener);
     }
 
     @SuppressWarnings("unchecked")
