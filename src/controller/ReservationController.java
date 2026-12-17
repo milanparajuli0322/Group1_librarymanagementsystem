@@ -7,6 +7,8 @@ import model.Member;
 import model.Reservation;
 import view.ReservationsPanel;
 
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -20,40 +22,149 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JScrollPane;
+import javax.swing.JViewport;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
-public class ReservationController {
-
+public class ReservationController
+{
     private final ReservationsPanel view;
     private final ReservationDAO reservationDAO;
     private final MemberDAO memberDAO;
 
-    public ReservationController(ReservationsPanel view) {
-
+    public ReservationController(ReservationsPanel view)
+    {
         this.view = view;
         this.reservationDAO = new ReservationDAO();
         this.memberDAO = new MemberDAO();
 
+        configureTableTransparency();
         initializeListeners();
         loadReservations();
     }
 
-    private void initializeListeners() {
+    private void configureTableTransparency()
+    {
+        JTable table = view.getReservationTable();
 
+        table.setOpaque(false);
+        table.setBackground(new Color(0, 0, 0, 0));
+        table.setForeground(Color.WHITE);
+        table.setSelectionBackground(new Color(71, 85, 105));
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(new Color(148, 163, 184, 100));
+        table.setFillsViewportHeight(true);
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                setOpaque(isSelected);
+
+                if (isSelected)
+                {
+                    setBackground(new Color(71, 85, 105));
+                    setForeground(Color.WHITE);
+                }
+                else
+                {
+                    setBackground(new Color(0, 0, 0, 0));
+                    setForeground(Color.WHITE);
+                }
+
+                return this;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        JTableHeader header = table.getTableHeader();
+
+        header.setOpaque(true);
+        header.setBackground(new Color(30, 41, 59));
+        header.setForeground(Color.WHITE);
+
+        header.setDefaultRenderer(new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                setOpaque(true);
+                setBackground(new Color(30, 41, 59));
+                setForeground(Color.WHITE);
+                setHorizontalAlignment(CENTER);
+
+                return this;
+            }
+        });
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+            viewport.setOpaque(false);
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane =
+                        (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.getViewport().setOpaque(false);
+            }
+        }
+    }
+
+    private void initializeListeners()
+    {
         view.getReserveButton().addActionListener(e -> reserveBook());
-
         view.getCancelButton().addActionListener(e -> cancelReservation());
-
         view.getRefreshButton().addActionListener(e -> loadReservations());
 
-        view.getReservationTable().addMouseListener(new MouseAdapter() {
+        view.getReservationTable().addMouseListener(new MouseAdapter()
+        {
             @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
                     JTable table = view.getReservationTable();
                     int row = table.rowAtPoint(e.getPoint());
 
-                    if (row >= 0) {
+                    if (row >= 0)
+                    {
                         table.setRowSelectionInterval(row, row);
                         showReservationDetails(row);
                     }
@@ -62,7 +173,8 @@ public class ReservationController {
         });
     }
 
-    private void showReservationDetails(int selectedRow) {
+    private void showReservationDetails(int selectedRow)
+    {
         JTable table = view.getReservationTable();
         int modelRow = table.convertRowIndexToModel(selectedRow);
 
@@ -88,15 +200,17 @@ public class ReservationController {
         );
     }
 
-    private void addDetail(JPanel panel, String label, String value) {
+    private void addDetail(JPanel panel, String label, String value)
+    {
         panel.add(new JLabel(label));
-        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
+        panel.add(new JLabel(value == null || value.trim().isEmpty()
+                ? "Not assigned" : value));
     }
 
-    private void loadReservations() {
-
-        try {
-
+    private void loadReservations()
+    {
+        try
+        {
             List<Reservation> reservations =
                     reservationDAO.getAllReservations();
 
@@ -108,10 +222,11 @@ public class ReservationController {
                                 "Book",
                                 "Reserved on",
                                 "Status"
-                            }, 0) {
-
+                            }, 0)
+                    {
                         @Override
-                        public boolean isCellEditable(int row, int column) {
+                        public boolean isCellEditable(int row, int column)
+                        {
                             return false;
                         }
                     };
@@ -119,8 +234,8 @@ public class ReservationController {
             SimpleDateFormat dateFormat =
                     new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
-            for (Reservation reservation : reservations) {
-
+            for (Reservation reservation : reservations)
+            {
                 String reservedDate = reservation.getReservedAt() == null
                         ? ""
                         : dateFormat.format(reservation.getReservedAt());
@@ -135,27 +250,27 @@ public class ReservationController {
             }
 
             view.getReservationTable().setModel(model);
-
-        } catch (SQLException e) {
-
+        }
+        catch (SQLException e)
+        {
             showError("Unable to load reservations: " + e.getMessage());
         }
     }
 
-    private void reserveBook() {
-
-        try {
-
+    private void reserveBook()
+    {
+        try
+        {
             List<Member> members = memberDAO.getAllMembers();
 
             DefaultComboBoxModel<MemberOption> memberModel =
                     new DefaultComboBoxModel<>();
 
-            for (Member member : members) {
-
+            for (Member member : members)
+            {
                 if (member.getStatus() != null
-                        && member.getStatus().equalsIgnoreCase("ACTIVE")) {
-
+                        && member.getStatus().equalsIgnoreCase("ACTIVE"))
+                {
                     memberModel.addElement(
                             new MemberOption(
                                     member.getId(),
@@ -165,7 +280,8 @@ public class ReservationController {
                 }
             }
 
-            if (memberModel.getSize() == 0) {
+            if (memberModel.getSize() == 0)
+            {
                 JOptionPane.showMessageDialog(
                         view,
                         "There are no active members available.",
@@ -178,7 +294,8 @@ public class ReservationController {
             List<ReservableBook> books =
                     reservationDAO.getUnavailableBooks();
 
-            if (books.isEmpty()) {
+            if (books.isEmpty())
+            {
                 JOptionPane.showMessageDialog(
                         view,
                         "There are currently no unavailable books to reserve.",
@@ -194,13 +311,11 @@ public class ReservationController {
             JComboBox<ReservableBook> bookCombo =
                     new JComboBox<>(books.toArray(new ReservableBook[0]));
 
-            javax.swing.JPanel panel = new javax.swing.JPanel(
-                    new java.awt.GridLayout(0, 1, 5, 5)
-            );
+            JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
 
-            panel.add(new javax.swing.JLabel("Select Member:"));
+            panel.add(new JLabel("Select Member:"));
             panel.add(memberCombo);
-            panel.add(new javax.swing.JLabel("Select Unavailable Book:"));
+            panel.add(new JLabel("Select Unavailable Book:"));
             panel.add(bookCombo);
 
             int result = JOptionPane.showConfirmDialog(
@@ -211,7 +326,8 @@ public class ReservationController {
                     JOptionPane.PLAIN_MESSAGE
             );
 
-            if (result != JOptionPane.OK_OPTION) {
+            if (result != JOptionPane.OK_OPTION)
+            {
                 return;
             }
 
@@ -221,7 +337,8 @@ public class ReservationController {
             ReservableBook selectedBook =
                     (ReservableBook) bookCombo.getSelectedItem();
 
-            if (selectedMember == null || selectedBook == null) {
+            if (selectedMember == null || selectedBook == null)
+            {
                 return;
             }
 
@@ -230,8 +347,8 @@ public class ReservationController {
                     selectedBook.getId()
             );
 
-            if (created) {
-
+            if (created)
+            {
                 JOptionPane.showMessageDialog(
                         view,
                         "Reservation created successfully.",
@@ -241,31 +358,30 @@ public class ReservationController {
 
                 loadReservations();
             }
-
-        } catch (SQLException e) {
-
+        }
+        catch (SQLException e)
+        {
             showError(e.getMessage());
-
-        } catch (Exception e) {
-
+        }
+        catch (Exception e)
+        {
             showError("Unable to create reservation: " + e.getMessage());
         }
     }
 
-    private void cancelReservation() {
-
+    private void cancelReservation()
+    {
         int selectedRow =
                 view.getReservationTable().getSelectedRow();
 
-        if (selectedRow == -1) {
-
+        if (selectedRow == -1)
+        {
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a reservation to cancel.",
                     "No Reservation Selected",
                     JOptionPane.WARNING_MESSAGE
             );
-
             return;
         }
 
@@ -284,15 +400,14 @@ public class ReservationController {
                 .getValueAt(selectedRow, 4)
                 .toString();
 
-        if (!"ACTIVE".equalsIgnoreCase(status)) {
-
+        if (!"ACTIVE".equalsIgnoreCase(status))
+        {
             JOptionPane.showMessageDialog(
                     view,
                     "Only active reservations can be cancelled.",
                     "Invalid Reservation",
                     JOptionPane.WARNING_MESSAGE
             );
-
             return;
         }
 
@@ -304,26 +419,27 @@ public class ReservationController {
                 JOptionPane.WARNING_MESSAGE
         );
 
-        if (confirmation != JOptionPane.YES_OPTION) {
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
             return;
         }
 
-        try {
-
+        try
+        {
             boolean cancelled =
                     reservationDAO.cancelReservation(reservationId);
 
-            if (cancelled) {
-
+            if (cancelled)
+            {
                 JOptionPane.showMessageDialog(
                         view,
                         "Reservation cancelled successfully.",
                         "Cancellation Successful",
                         JOptionPane.INFORMATION_MESSAGE
                 );
-
-            } else {
-
+            }
+            else
+            {
                 JOptionPane.showMessageDialog(
                         view,
                         "This reservation is no longer active.",
@@ -333,15 +449,15 @@ public class ReservationController {
             }
 
             loadReservations();
-
-        } catch (SQLException e) {
-
+        }
+        catch (SQLException e)
+        {
             showError("Unable to cancel reservation: " + e.getMessage());
         }
     }
 
-    private void showError(String message) {
-
+    private void showError(String message)
+    {
         JOptionPane.showMessageDialog(
                 view,
                 message,
@@ -350,22 +466,25 @@ public class ReservationController {
         );
     }
 
-    private static class MemberOption {
-
+    private static class MemberOption
+    {
         private final int id;
         private final String name;
 
-        public MemberOption(int id, String name) {
+        public MemberOption(int id, String name)
+        {
             this.id = id;
             this.name = name;
         }
 
-        public int getId() {
+        public int getId()
+        {
             return id;
         }
 
         @Override
-        public String toString() {
+        public String toString()
+        {
             return name + " (ID: " + id + ")";
         }
     }

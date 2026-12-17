@@ -46,6 +46,7 @@ public class ReservationsPanel extends javax.swing.JPanel
         reservationsdescriptionlabel = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setOpaque(false);
         setPreferredSize(new java.awt.Dimension(780, 680));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -71,6 +72,7 @@ public class ReservationsPanel extends javax.swing.JPanel
         add(reservationreservebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 110, 110, 30));
 
         reservationlistLabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        reservationlistLabel.setForeground(new java.awt.Color(255, 255, 255));
         reservationlistLabel.setText("Reservation List");
         add(reservationlistLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 150, 30));
 
@@ -94,23 +96,28 @@ public class ReservationsPanel extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
+        reservationstable.setOpaque(false);
         reservationstable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(reservationstable);
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 180, 720, 480));
 
         reservationsbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        reservationsbottompanel.setOpaque(false);
         reservationsbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
         add(reservationsbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 760, 520));
 
         reservationstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        reservationstoppanel.setOpaque(false);
         reservationstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         reservationslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        reservationslabel.setForeground(new java.awt.Color(255, 255, 255));
         reservationslabel.setText("Reservations");
         reservationstoppanel.add(reservationslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 225, 34));
 
         reservationsdescriptionlabel.setFont(new java.awt.Font("Liberation Sans", 0, 14)); // NOI18N
+        reservationsdescriptionlabel.setForeground(new java.awt.Color(255, 255, 255));
         reservationsdescriptionlabel.setText("Books reserved by members.");
         reservationstoppanel.add(reservationsdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 

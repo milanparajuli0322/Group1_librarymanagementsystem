@@ -3,6 +3,7 @@ package controller;
 import model.User;
 import view.MainWindow;
 import view.ManageAccountsPanel;
+import view.BackgroundPanel;
 
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
@@ -12,7 +13,15 @@ import javax.swing.JPanel;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.JTable;
+import javax.swing.JScrollPane;
+import javax.swing.JViewport;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.JTableHeader;
 import javax.swing.table.DefaultTableModel;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -74,9 +83,11 @@ public class ManageAccountController
         manageAccountsPanel.addRefreshListener(e -> loadAccounts());
 
         initializeTable();
+        configureTableTransparency();
         loadAccounts();
 
-        manageAccountsPanel.getAccountsTable().addMouseListener(new MouseAdapter()
+        manageAccountsPanel.getAccountsTable().addMouseListener(
+                new MouseAdapter()
         {
             @Override
             public void mouseClicked(MouseEvent e)
@@ -105,7 +116,20 @@ public class ManageAccountController
                 JDialog.DISPOSE_ON_CLOSE
         );
 
-        manageAccountsDialog.setContentPane(manageAccountsPanel);
+        BackgroundPanel dialogBackground =
+                new BackgroundPanel("/images/MainWallpaper.png");
+
+        dialogBackground.setLayout(new BorderLayout());
+
+        manageAccountsPanel.setOpaque(false);
+
+        dialogBackground.add(
+                manageAccountsPanel,
+                BorderLayout.CENTER
+        );
+
+        manageAccountsDialog.setContentPane(dialogBackground);
+
         manageAccountsDialog.setSize(820, 740);
         manageAccountsDialog.setLocationRelativeTo(parent);
 
@@ -122,9 +146,115 @@ public class ManageAccountController
         manageAccountsDialog.setVisible(true);
     }
 
+    private void configureTableTransparency()
+    {
+        JTable table = manageAccountsPanel.getAccountsTable();
+
+        table.setOpaque(false);
+        table.setBackground(new Color(0, 0, 0, 0));
+        table.setForeground(Color.WHITE);
+        table.setSelectionBackground(new Color(71, 85, 105));
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(new Color(148, 163, 184, 100));
+        table.setFillsViewportHeight(true);
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                setOpaque(isSelected);
+
+                if (isSelected)
+                {
+                    setBackground(new Color(71, 85, 105));
+                    setForeground(Color.WHITE);
+                }
+                else
+                {
+                    setBackground(new Color(0, 0, 0, 0));
+                    setForeground(Color.WHITE);
+                }
+
+                return this;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        JTableHeader header = table.getTableHeader();
+
+        header.setOpaque(true);
+        header.setBackground(new Color(30, 41, 59));
+        header.setForeground(Color.WHITE);
+
+        header.setDefaultRenderer(new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                setOpaque(true);
+                setBackground(new Color(30, 41, 59));
+                setForeground(Color.WHITE);
+                setHorizontalAlignment(CENTER);
+
+                return this;
+            }
+        });
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+
+            viewport.setOpaque(false);
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane =
+                        (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.getViewport().setOpaque(false);
+                scrollPane.setBackground(new Color(0, 0, 0, 0));
+                scrollPane.setBorder(null);
+            }
+        }
+    }
+
     private void showAccountDetails(int selectedRow)
     {
         JTable table = manageAccountsPanel.getAccountsTable();
+
         int modelRow = table.convertRowIndexToModel(selectedRow);
 
         String id = table.getModel().getValueAt(modelRow, 0).toString();
@@ -152,7 +282,12 @@ public class ManageAccountController
     private void addDetail(JPanel panel, String label, String value)
     {
         panel.add(new JLabel(label));
-        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
+
+        panel.add(new JLabel(
+                value == null || value.trim().isEmpty()
+                        ? "Not assigned"
+                        : value
+        ));
     }
 
     private void initializeTable()
@@ -218,7 +353,9 @@ public class ManageAccountController
         int modelRow = table.convertRowIndexToModel(selectedRow);
 
         return new User(
-                Integer.parseInt(table.getModel().getValueAt(modelRow, 0).toString()),
+                Integer.parseInt(
+                        table.getModel().getValueAt(modelRow, 0).toString()
+                ),
                 table.getModel().getValueAt(modelRow, 1).toString(),
                 table.getModel().getValueAt(modelRow, 2).toString(),
                 "",
@@ -273,7 +410,9 @@ public class ManageAccountController
 
         if (!userController.isValidUsername(username))
         {
-            showMessage("Username must contain 3–20 letters, numbers, or underscores.");
+            showMessage(
+                    "Username must contain 3–20 letters, numbers, or underscores."
+            );
             return;
         }
 
@@ -285,7 +424,9 @@ public class ManageAccountController
 
         if (!userController.isValidPassword(password))
         {
-            showMessage("Password must be at least 8 characters and contain uppercase, lowercase, and a number.");
+            showMessage(
+                    "Password must be at least 8 characters and contain uppercase, lowercase, and a number."
+            );
             return;
         }
 
@@ -304,7 +445,9 @@ public class ManageAccountController
         }
         else
         {
-            showMessage("Could not add account. Username or email may already exist.");
+            showMessage(
+                    "Could not add account. Username or email may already exist."
+            );
         }
     }
 
@@ -323,8 +466,11 @@ public class ManageAccountController
             return;
         }
 
-        JTextField usernameField = new JTextField(selectedUser.getUsername());
-        JTextField emailField = new JTextField(selectedUser.getEmail());
+        JTextField usernameField =
+                new JTextField(selectedUser.getUsername());
+
+        JTextField emailField =
+                new JTextField(selectedUser.getEmail());
 
         JComboBox<String> statusBox = new JComboBox<>(
                 new String[]{"ACTIVE", "INACTIVE"}
@@ -360,7 +506,9 @@ public class ManageAccountController
 
         if (!userController.isValidUsername(username))
         {
-            showMessage("Username must contain 3–20 letters, numbers, or underscores.");
+            showMessage(
+                    "Username must contain 3–20 letters, numbers, or underscores."
+            );
             return;
         }
 
@@ -381,7 +529,9 @@ public class ManageAccountController
         }
         else
         {
-            showMessage("Could not update account. You cannot deactivate your own account or the last active administrator.");
+            showMessage(
+                    "Could not update account. You cannot deactivate your own account or the last active administrator."
+            );
         }
     }
 
@@ -421,14 +571,16 @@ public class ManageAccountController
         }
         else
         {
-            showMessage("Could not delete account. You cannot delete your own account or the last active administrator.");
+            showMessage(
+                    "Could not delete account. You cannot delete your own account or the last active administrator."
+            );
         }
     }
 
     private void showMessage(String message)
     {
         JOptionPane.showMessageDialog(
-                parent,
+                manageAccountsDialog,
                 message,
                 "Account Management",
                 JOptionPane.INFORMATION_MESSAGE

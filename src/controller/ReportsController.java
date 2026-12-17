@@ -10,6 +10,7 @@ import view.ReportsPanel;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -41,7 +42,11 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JScrollPane;
+import javax.swing.JViewport;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -96,10 +101,113 @@ public final class ReportsController
         reportDAO = new ReportDAO();
         bookDAO = new BookDAO();
 
+        configureRecentActivityTableTransparency();
         initializeMonthFilter();
         initializeListeners();
         initializeRecentActivityTableListener();
         refreshReports();
+    }
+
+    private void configureRecentActivityTableTransparency()
+    {
+        JTable table = view.getRecentActivityTable();
+
+        table.setOpaque(false);
+        table.setBackground(new Color(0, 0, 0, 0));
+        table.setForeground(Color.WHITE);
+        table.setSelectionBackground(new Color(71, 85, 105));
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(new Color(148, 163, 184, 100));
+        table.setFillsViewportHeight(true);
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                setOpaque(isSelected);
+
+                if (isSelected)
+                {
+                    setBackground(new Color(71, 85, 105));
+                    setForeground(Color.WHITE);
+                }
+                else
+                {
+                    setBackground(new Color(0, 0, 0, 0));
+                    setForeground(Color.WHITE);
+                }
+
+                return this;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        JTableHeader header = table.getTableHeader();
+
+        header.setOpaque(true);
+        header.setBackground(new Color(30, 41, 59));
+        header.setForeground(Color.WHITE);
+
+        header.setDefaultRenderer(new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                setOpaque(true);
+                setBackground(new Color(30, 41, 59));
+                setForeground(Color.WHITE);
+                setHorizontalAlignment(CENTER);
+
+                return this;
+            }
+        });
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+            viewport.setOpaque(false);
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane =
+                        (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.getViewport().setOpaque(false);
+            }
+        }
     }
 
     private void initializeMonthFilter()
@@ -648,25 +756,31 @@ public final class ReportsController
 
                         Graphics2D graphics2D = (Graphics2D) graphics.create();
 
-                        double scale = Math.min(
-                                pageFormat.getImageableWidth() / 1200.0,
-                                pageFormat.getImageableHeight() / 700.0
-                        );
+                        try
+                        {
+                            double scale = Math.min(
+                                    pageFormat.getImageableWidth() / 1200.0,
+                                    pageFormat.getImageableHeight() / 700.0
+                            );
 
-                        graphics2D.translate(
-                                pageFormat.getImageableX(),
-                                pageFormat.getImageableY()
-                        );
+                            graphics2D.translate(
+                                    pageFormat.getImageableX(),
+                                    pageFormat.getImageableY()
+                            );
 
-                        graphics2D.scale(scale, scale);
+                            graphics2D.scale(scale, scale);
 
-                        chart.draw(
-                                graphics2D,
-                                new Rectangle2D.Double(0, 0, 1200, 700)
-                        );
+                            chart.draw(
+                                    graphics2D,
+                                    new Rectangle2D.Double(0, 0, 1200, 700)
+                            );
 
-                        graphics2D.dispose();
-                        return Printable.PAGE_EXISTS;
+                            return Printable.PAGE_EXISTS;
+                        }
+                        finally
+                        {
+                            graphics2D.dispose();
+                        }
                     }
             );
 

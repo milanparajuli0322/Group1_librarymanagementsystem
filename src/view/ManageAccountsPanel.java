@@ -8,6 +8,10 @@ public class ManageAccountsPanel extends javax.swing.JPanel
     public ManageAccountsPanel()
     {
         initComponents();
+
+        setOpaque(false);
+        manageaccountstoppanel.setOpaque(false);
+        manageaccountsbottomPanel.setOpaque(false);
     }
 
     public void addAddListener(ActionListener listener)
@@ -37,8 +41,8 @@ public class ManageAccountsPanel extends javax.swing.JPanel
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
+
         manageuseraccountslabel = new javax.swing.JLabel();
         manageaccountstoppanel = new javax.swing.JPanel();
         manageaccountslabel = new javax.swing.JLabel();
@@ -51,26 +55,32 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         manageaccountsrefreshbutton = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setOpaque(false);
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        manageuseraccountslabel.setFont(new java.awt.Font("Liberation Sans", 0, 18));
+        manageuseraccountslabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        manageuseraccountslabel.setForeground(new java.awt.Color(255, 255, 255));
         manageuseraccountslabel.setText("Manage user accounts");
         add(manageuseraccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 230, -1));
 
         manageaccountstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        manageaccountstoppanel.setOpaque(false);
         manageaccountstoppanel.setPreferredSize(new java.awt.Dimension(780, 46));
         manageaccountstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        manageaccountslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30));
+        manageaccountslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        manageaccountslabel.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountslabel.setText("Manage Accounts");
         manageaccountstoppanel.add(manageaccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
         add(manageaccountstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
         manageaccountsbottomPanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        manageaccountsbottomPanel.setOpaque(false);
         manageaccountsbottomPanel.setPreferredSize(new java.awt.Dimension(780, 500));
         manageaccountsbottomPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        manageaccountstable.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountstable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null},
@@ -81,7 +91,16 @@ public class ManageAccountsPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Username", "Email", "Role", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        manageaccountstable.setOpaque(false);
         jScrollPane1.setViewportView(manageaccountstable);
 
         manageaccountsbottomPanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 480));

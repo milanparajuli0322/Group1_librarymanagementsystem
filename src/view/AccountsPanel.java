@@ -37,11 +37,13 @@ public class AccountsPanel extends javax.swing.JPanel
         accountdescriptionlabel = new javax.swing.JLabel();
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setOpaque(false);
         setPreferredSize(new java.awt.Dimension(780, 680));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         accountsbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         accountsbottompanel.setForeground(new java.awt.Color(204, 204, 204));
+        accountsbottompanel.setOpaque(false);
         accountsbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         accountslogoutbutton.setBackground(new java.awt.Color(30, 41, 59));
@@ -63,6 +65,7 @@ public class AccountsPanel extends javax.swing.JPanel
         accountsbottompanel.add(accountsmanageaccountsbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 40, 160, 30));
 
         accountsoptionslabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        accountsoptionslabel.setForeground(new java.awt.Color(255, 255, 255));
         accountsoptionslabel.setText("Options :");
         accountsbottompanel.add(accountsoptionslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, -1, -1));
 
@@ -70,12 +73,15 @@ public class AccountsPanel extends javax.swing.JPanel
 
         accountstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         accountstoppanel.setForeground(new java.awt.Color(204, 204, 204));
+        accountstoppanel.setOpaque(false);
         accountstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         accountslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        accountslabel.setForeground(new java.awt.Color(255, 255, 255));
         accountslabel.setText("Accounts");
         accountstoppanel.add(accountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
+        accountdescriptionlabel.setForeground(new java.awt.Color(255, 255, 255));
         accountdescriptionlabel.setText("Manage system and profile.");
         accountstoppanel.add(accountdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 200, -1));
 

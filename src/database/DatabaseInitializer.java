@@ -145,7 +145,7 @@ public class DatabaseInitializer
                         + "INDEX idx_borrowing_due_date (due_date)"
                         + ") ENGINE=InnoDB"
                     );
-                    
+
                     statement.executeUpdate(
                         "CREATE TABLE IF NOT EXISTS categories ("
                         + "id INT PRIMARY KEY AUTO_INCREMENT, "
@@ -265,64 +265,51 @@ public class DatabaseInitializer
                     );
                 }
 
-                Properties props = new Properties();
-
-                try (FileInputStream input = new FileInputStream("db.properties"))
-                {
-                    props.load(input);
-                }
-
-                String adminUsername = props.getProperty("admin.username");
-                String adminEmail = props.getProperty("admin.email");
-                String adminPassword = props.getProperty("admin.password");
-
-                if (adminUsername == null || adminEmail == null || adminPassword == null
-                    || adminUsername.trim().isEmpty()
-                    || adminEmail.trim().isEmpty()
-                    || adminPassword.trim().isEmpty())
-                {
-                    throw new IllegalStateException(
-                        "Admin configuration is missing in db.properties"
-                    );
-                }
-
-                adminUsername = adminUsername.trim();
-                adminEmail = adminEmail.trim();
-
-                boolean adminExists;
+                int userCount = 0;
 
                 try (PreparedStatement check = connection.prepareStatement(
-                    "SELECT id FROM users WHERE username = ?"))
+                        "SELECT COUNT(*) FROM users");
+                     ResultSet result = check.executeQuery())
                 {
-                    check.setString(1, adminUsername);
-
-                    try (ResultSet result = check.executeQuery())
+                    if (result.next())
                     {
-                        adminExists = result.next();
+                        userCount = result.getInt(1);
                     }
                 }
 
-                if (!adminExists)
+                if (userCount == 0)
                 {
+                    Properties props = new Properties();
+
+                    try (FileInputStream input = new FileInputStream("db.properties"))
+                    {
+                        props.load(input);
+                    }
+
+                    String adminUsername = props.getProperty("admin.username");
+                    String adminEmail = props.getProperty("admin.email");
+                    String adminPassword = props.getProperty("admin.password");
+
+                    if (adminUsername == null || adminEmail == null || adminPassword == null
+                        || adminUsername.trim().isEmpty()
+                        || adminEmail.trim().isEmpty()
+                        || adminPassword.trim().isEmpty())
+                    {
+                        throw new IllegalStateException(
+                            "Admin configuration is missing in db.properties"
+                        );
+                    }
+
                     String sql = "INSERT INTO users "
                         + "(username, email, password, role, status) "
                         + "VALUES (?, ?, ?, 'ADMIN', 'ACTIVE')";
 
                     try (PreparedStatement insert = connection.prepareStatement(sql))
                     {
-                        insert.setString(1, adminUsername);
-                        insert.setString(2, adminEmail);
+                        insert.setString(1, adminUsername.trim());
+                        insert.setString(2, adminEmail.trim());
                         insert.setString(3, PasswordUtil.hashPassword(adminPassword));
                         insert.executeUpdate();
-                    }
-                }
-                else
-                {
-                    try (PreparedStatement update = connection.prepareStatement(
-                        "UPDATE users SET role = 'ADMIN' WHERE username = ?"))
-                    {
-                        update.setString(1, adminUsername);
-                        update.executeUpdate();
                     }
                 }
             }

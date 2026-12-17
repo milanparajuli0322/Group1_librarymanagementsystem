@@ -94,33 +94,42 @@ public class ReportsPanel extends javax.swing.JPanel
         jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setOpaque(false);
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         reportstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        reportstoppanel.setOpaque(false);
         reportstoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        reportsdescriptionlabel.setForeground(new java.awt.Color(255, 255, 255));
         reportsdescriptionlabel.setText("Borrowing statistics and activity.");
         reportstoppanel.add(reportsdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 220, -1));
 
         reportslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        reportslabel.setForeground(new java.awt.Color(255, 255, 255));
         reportslabel.setText("Reports");
         reportstoppanel.add(reportslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 120, 30));
 
         add(reportstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
         viewreportslabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        viewreportslabel.setForeground(new java.awt.Color(255, 255, 255));
         viewreportslabel.setText("View Reports");
         add(viewreportslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 150, 30));
 
         reportsbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        reportsbottompanel.setOpaque(false);
         reportsbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        mostactivememberslabel.setForeground(new java.awt.Color(255, 255, 255));
         mostactivememberslabel.setText("Most Active Members");
         reportsbottompanel.add(mostactivememberslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 270, 150, 30));
 
+        recentactivitylabel.setForeground(new java.awt.Color(255, 255, 255));
         recentactivitylabel.setText("Recent Activity");
         reportsbottompanel.add(recentactivitylabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 10, 120, 30));
 
+        mostborrowedbookslabel.setForeground(new java.awt.Color(255, 255, 255));
         mostborrowedbookslabel.setText("Most Borrowed Books");
         reportsbottompanel.add(mostborrowedbookslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 160, 30));
 
@@ -133,6 +142,7 @@ public class ReportsPanel extends javax.swing.JPanel
         reportsbottompanel.add(mostborrowedbookspanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, 360, 200));
 
         recentactivitytable.setBackground(new java.awt.Color(235, 235, 235));
+        recentactivitytable.setForeground(new java.awt.Color(255, 255, 255));
         recentactivitytable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null},
@@ -182,6 +192,8 @@ public class ReportsPanel extends javax.swing.JPanel
 
         add(reportsbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 760, 530));
 
+        jComboBox2.setBackground(new java.awt.Color(71, 85, 105));
+        jComboBox2.setForeground(new java.awt.Color(255, 255, 255));
         jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Default", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" }));
         add(jComboBox2, new org.netbeans.lib.awtextra.AbsoluteConstraints(576, 110, 100, 30));
 
