@@ -3,6 +3,7 @@ package controller;
 import view.MainWindow;
 import view.BooksPanel;
 import view.AccountsPanel;
+import view.CategoryPanel;
 import view.MembershipPanel;
 import view.MembersPanel;
 import view.SettingsPanel;
@@ -24,6 +25,7 @@ public class MainWindowController
     private final UserController userController;
     private final BookController bookController;
     private final AccountController accountController;
+    private final CategoryController categoryController;
     private final MembershipController membershipController;
     private final MembersController membersController;
     private final SettingsController settingsController;
@@ -42,6 +44,10 @@ public class MainWindowController
         BooksPanel booksPanel = new BooksPanel();
         view.getContentPanel().add(booksPanel, "BOOKS");
         bookController = new BookController(booksPanel);
+
+        CategoryPanel categoryPanel = new CategoryPanel();
+        view.getContentPanel().add(categoryPanel, "CATEGORIES");
+        categoryController = new CategoryController(categoryPanel);
 
         AccountsPanel accountsOptions = new AccountsPanel();
         view.getContentPanel().add(accountsOptions, "ACCOUNTS");
@@ -129,6 +135,7 @@ public class MainWindowController
     {
         view.addDashboardListener(e -> view.showPage("DASHBOARD"));
         view.addBooksListener(e -> view.showPage("BOOKS"));
+        view.addCategoriesListener(e -> view.showPage("CATEGORIES"));
         view.addMembersListener(e -> view.showPage("MEMBERS"));
 
         view.addMembershipListener(e ->

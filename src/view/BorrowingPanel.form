@@ -144,11 +144,11 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="30" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Borrowing"/>
+            <Property name="text" type="java.lang.String" value="Borrowings"/>
           </Properties>
           <Constraints>
             <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-              <AbsoluteConstraints x="10" y="10" width="170" height="40"/>
+              <AbsoluteConstraints x="10" y="10" width="190" height="40"/>
             </Constraint>
           </Constraints>
         </Component>
