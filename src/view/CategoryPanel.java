@@ -51,12 +51,15 @@ public class CategoryPanel extends javax.swing.JPanel
         categoriesaddbutton = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setOpaque(false);
         setPreferredSize(new java.awt.Dimension(780, 680));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         categoriesbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        categoriesbottompanel.setOpaque(false);
         categoriesbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        categoriestable.setForeground(new java.awt.Color(255, 255, 255));
         categoriestable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null},
@@ -76,6 +79,7 @@ public class CategoryPanel extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
+        categoriestable.setOpaque(false);
         jScrollPane1.setViewportView(categoriestable);
 
         categoriesbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 480));
@@ -83,18 +87,23 @@ public class CategoryPanel extends javax.swing.JPanel
         add(categoriesbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 160, 760, 520));
 
         categoriestoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        categoriestoppanel.setOpaque(false);
         categoriestoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         categorieslabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        categorieslabel.setForeground(new java.awt.Color(255, 255, 255));
         categorieslabel.setText("Categories");
         categoriestoppanel.add(categorieslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
+        categoriesdescriptionlabel.setBackground(new java.awt.Color(255, 255, 255));
+        categoriesdescriptionlabel.setForeground(new java.awt.Color(255, 255, 255));
         categoriesdescriptionlabel.setText("Configure book categories.");
         categoriestoppanel.add(categoriesdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 
         add(categoriestoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
         categorylistlabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        categorylistlabel.setForeground(new java.awt.Color(255, 255, 255));
         categorylistlabel.setText("Category List");
         add(categorylistlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, -1, 30));
 

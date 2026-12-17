@@ -18,7 +18,7 @@ public class DashboardPanel extends javax.swing.JPanel
         dashboarddescriptionlabel = new javax.swing.JLabel();
         dashboardbottompanel = new javax.swing.JPanel();
         dashboarddescriptionlabel1 = new javax.swing.JLabel();
-        jPanel1 = new javax.swing.JPanel();
+        dashboardfinespanel = new javax.swing.JPanel();
         dashboardmemberscard = new javax.swing.JPanel();
         dashboardbookscard = new javax.swing.JPanel();
         dashboardactiveloanscard = new javax.swing.JPanel();
@@ -29,47 +29,55 @@ public class DashboardPanel extends javax.swing.JPanel
         jScrollPane2.setViewportView(jTextPane1);
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setOpaque(false);
         setPreferredSize(new java.awt.Dimension(780, 680));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         dashboardtoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        dashboardtoppanel.setOpaque(false);
         dashboardtoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         dashboardlabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        dashboardlabel.setForeground(new java.awt.Color(255, 255, 255));
         dashboardlabel.setText("Dashboard");
-        dashboardtoppanel.add(dashboardlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 6, 164, 40));
+        dashboardtoppanel.add(dashboardlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 164, 40));
 
+        dashboarddescriptionlabel.setForeground(new java.awt.Color(255, 255, 255));
         dashboarddescriptionlabel.setText("Overview of library.");
-        dashboardtoppanel.add(dashboarddescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 52, 164, -1));
+        dashboardtoppanel.add(dashboarddescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 164, -1));
 
         add(dashboardtoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(21, 14, 760, 80));
 
         dashboardbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        dashboardbottompanel.setOpaque(false);
         dashboardbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         dashboarddescriptionlabel1.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        dashboarddescriptionlabel1.setForeground(new java.awt.Color(255, 255, 255));
         dashboarddescriptionlabel1.setText("Outstanding Fines");
         dashboardbottompanel.add(dashboarddescriptionlabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 164, -1));
 
-        jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
-        jPanel1.setForeground(new java.awt.Color(204, 51, 0));
+        dashboardfinespanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        dashboardfinespanel.setForeground(new java.awt.Color(255, 255, 255));
+        dashboardfinespanel.setOpaque(false);
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        javax.swing.GroupLayout dashboardfinespanelLayout = new javax.swing.GroupLayout(dashboardfinespanel);
+        dashboardfinespanel.setLayout(dashboardfinespanelLayout);
+        dashboardfinespanelLayout.setHorizontalGroup(
+            dashboardfinespanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 100, Short.MAX_VALUE)
         );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+        dashboardfinespanelLayout.setVerticalGroup(
+            dashboardfinespanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGap(0, 36, Short.MAX_VALUE)
         );
 
-        dashboardbottompanel.add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 140, -1, 40));
+        dashboardbottompanel.add(dashboardfinespanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 140, -1, 40));
 
         add(dashboardbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 290, 760, 390));
 
         dashboardmemberscard.setBackground(new java.awt.Color(16, 185, 129));
+        dashboardmemberscard.setForeground(new java.awt.Color(255, 255, 255));
 
         javax.swing.GroupLayout dashboardmemberscardLayout = new javax.swing.GroupLayout(dashboardmemberscard);
         dashboardmemberscard.setLayout(dashboardmemberscardLayout);
@@ -85,6 +93,7 @@ public class DashboardPanel extends javax.swing.JPanel
         add(dashboardmemberscard, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 110, 170, 130));
 
         dashboardbookscard.setBackground(new java.awt.Color(245, 158, 11));
+        dashboardbookscard.setForeground(new java.awt.Color(255, 255, 255));
 
         javax.swing.GroupLayout dashboardbookscardLayout = new javax.swing.GroupLayout(dashboardbookscard);
         dashboardbookscard.setLayout(dashboardbookscardLayout);
@@ -100,6 +109,7 @@ public class DashboardPanel extends javax.swing.JPanel
         add(dashboardbookscard, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 180, 130));
 
         dashboardactiveloanscard.setBackground(new java.awt.Color(99, 102, 241));
+        dashboardactiveloanscard.setForeground(new java.awt.Color(255, 255, 255));
 
         javax.swing.GroupLayout dashboardactiveloanscardLayout = new javax.swing.GroupLayout(dashboardactiveloanscard);
         dashboardactiveloanscard.setLayout(dashboardactiveloanscardLayout);
@@ -115,6 +125,7 @@ public class DashboardPanel extends javax.swing.JPanel
         add(dashboardactiveloanscard, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 110, 170, -1));
 
         dashboardoverduecard.setBackground(new java.awt.Color(239, 68, 68));
+        dashboardoverduecard.setForeground(new java.awt.Color(255, 255, 255));
 
         javax.swing.GroupLayout dashboardoverduecardLayout = new javax.swing.GroupLayout(dashboardoverduecard);
         dashboardoverduecard.setLayout(dashboardoverduecardLayout);
@@ -142,12 +153,12 @@ public class DashboardPanel extends javax.swing.JPanel
     private javax.swing.JPanel dashboardbottompanel;
     private javax.swing.JLabel dashboarddescriptionlabel;
     private javax.swing.JLabel dashboarddescriptionlabel1;
+    private javax.swing.JPanel dashboardfinespanel;
     private javax.swing.JLabel dashboardlabel;
     private javax.swing.JPanel dashboardmemberscard;
     private javax.swing.JPanel dashboardoverduecard;
     private javax.swing.JButton dashboardrefreshbutton;
     private javax.swing.JPanel dashboardtoppanel;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTextPane jTextPane1;
     // End of variables declaration//GEN-END:variables

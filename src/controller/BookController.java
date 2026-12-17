@@ -31,6 +31,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JTable;
+import javax.swing.JViewport;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 public class BookController
@@ -47,8 +49,66 @@ public class BookController
         this.borrowingDAO = new BorrowingDAO();
         this.categoryDAO = new CategoryDAO();
 
+        configureTableTransparency();
         initializeListeners();
         loadBooks();
+    }
+
+    private void configureTableTransparency()
+    {
+        JTable table = view.getBooksTable();
+
+        table.setOpaque(false);
+        table.setBackground(new java.awt.Color(0, 0, 0, 0));
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+
+            viewport.setOpaque(false);
+            viewport.setBackground(new java.awt.Color(0, 0, 0, 0));
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane = (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.setBackground(new java.awt.Color(0, 0, 0, 0));
+                scrollPane.getViewport().setOpaque(false);
+                scrollPane.getViewport().setBackground(new java.awt.Color(0, 0, 0, 0));
+            }
+        }
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                Component component = super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+
+                setOpaque(isSelected);
+
+                return component;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        table.setSelectionBackground(new java.awt.Color(71, 85, 105));
+        table.setSelectionForeground(java.awt.Color.WHITE);
+
+        table.setShowGrid(true);
+        table.setGridColor(new java.awt.Color(148, 163, 184, 100));
+
+        table.getTableHeader().setBackground(new java.awt.Color(30, 41, 59));
+        table.getTableHeader().setForeground(java.awt.Color.WHITE);
     }
 
     private void initializeListeners()

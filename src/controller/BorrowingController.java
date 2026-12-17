@@ -8,6 +8,8 @@ import model.Borrowing;
 import model.Member;
 import view.BorrowingPanel;
 
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.GridLayout;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
@@ -27,11 +29,16 @@ import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.JViewport;
 import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import javax.print.DocFlavor;
 import javax.print.PrintService;
 import javax.print.ServiceUI;
@@ -71,7 +78,101 @@ public class BorrowingController
         filterTimer.setRepeats(false);
 
         initializeListeners();
+        configureTableTransparency();
         loadBorrowings();
+    }
+
+    private void configureTableTransparency()
+    {
+        JTable table = view.getBorrowingTable();
+
+        table.setOpaque(false);
+        table.setBackground(new Color(0, 0, 0, 0));
+        table.setForeground(new Color(248, 250, 252));
+        table.setSelectionBackground(new Color(71, 85, 105));
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(new Color(148, 163, 184, 100));
+        table.setShowGrid(true);
+        table.setFillsViewportHeight(true);
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                if (isSelected)
+                {
+                    setOpaque(true);
+                    setBackground(new Color(71, 85, 105));
+                    setForeground(Color.WHITE);
+                }
+                else
+                {
+                    setOpaque(false);
+                    setForeground(new Color(248, 250, 252));
+                }
+
+                return this;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        JTableHeader header = table.getTableHeader();
+
+        if (header != null)
+        {
+            header.setOpaque(true);
+            header.setBackground(new Color(30, 41, 59));
+            header.setForeground(Color.WHITE);
+
+            DefaultTableCellRenderer headerRenderer =
+                    new DefaultTableCellRenderer();
+
+            headerRenderer.setHorizontalAlignment(JLabel.CENTER);
+            headerRenderer.setOpaque(true);
+            headerRenderer.setBackground(new Color(30, 41, 59));
+            headerRenderer.setForeground(Color.WHITE);
+
+            header.setDefaultRenderer(headerRenderer);
+        }
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+            viewport.setOpaque(false);
+            viewport.setBackground(new Color(0, 0, 0, 0));
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane =
+                        (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.setBackground(new Color(0, 0, 0, 0));
+                scrollPane.getViewport().setOpaque(false);
+                scrollPane.getViewport().setBackground(
+                        new Color(0, 0, 0, 0)
+                );
+            }
+        }
+
+        table.repaint();
     }
 
     private void initializeListeners()
@@ -146,7 +247,9 @@ public class BorrowingController
         JTable table = view.getBorrowingTable();
         int modelRow = table.convertRowIndexToModel(selectedRow);
 
-        int borrowingId = Integer.parseInt(table.getModel().getValueAt(modelRow, 0).toString());
+        int borrowingId = Integer.parseInt(
+                table.getModel().getValueAt(modelRow, 0).toString()
+        );
         String memberInfo = table.getModel().getValueAt(modelRow, 1).toString();
         String bookTitle = table.getModel().getValueAt(modelRow, 2).toString();
         String borrowDate = table.getModel().getValueAt(modelRow, 3).toString();
@@ -167,7 +270,11 @@ public class BorrowingController
         addDetail(panel, "Borrowed Date:", borrowDate);
         addDetail(panel, "Due Date:", dueDate);
         addDetail(panel, "Status:", status);
-        addDetail(panel, "Days Late:", daysLate > 0 ? String.valueOf(daysLate) : "Not overdue");
+        addDetail(
+                panel,
+                "Days Late:",
+                daysLate > 0 ? String.valueOf(daysLate) : "Not overdue"
+        );
 
         JOptionPane.showMessageDialog(
                 view,
@@ -180,7 +287,11 @@ public class BorrowingController
     private void addDetail(JPanel panel, String label, String value)
     {
         panel.add(new JLabel(label));
-        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
+        panel.add(new JLabel(
+                value == null || value.trim().isEmpty()
+                        ? "Not assigned"
+                        : value
+        ));
     }
 
     private void scheduleFilter()

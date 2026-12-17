@@ -57,24 +57,30 @@ public class MembershipPanel extends javax.swing.JPanel
         membershipeditbutton = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setOpaque(false);
         setPreferredSize(new java.awt.Dimension(780, 680));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         membershiptoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        membershiptoppanel.setOpaque(false);
         membershiptoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         membershiplabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        membershiplabel.setForeground(new java.awt.Color(255, 255, 255));
         membershiplabel.setText("Membership Types");
         membershiptoppanel.add(membershiplabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
+        membershipdescriptionlabel.setForeground(new java.awt.Color(255, 255, 255));
         membershipdescriptionlabel.setText("Configure borrow limits and loan periods.");
         membershiptoppanel.add(membershipdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 290, -1));
 
         add(membershiptoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
         membershipbottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        membershipbottompanel.setOpaque(false);
         membershipbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        membershiptable.setForeground(new java.awt.Color(255, 255, 255));
         membershiptable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null},
@@ -94,6 +100,7 @@ public class MembershipPanel extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
+        membershiptable.setOpaque(false);
         jScrollPane1.setViewportView(membershiptable);
 
         membershipbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 490));
@@ -119,6 +126,7 @@ public class MembershipPanel extends javax.swing.JPanel
         add(membeshiprefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 110, -1, 30));
 
         membershipplanslabel.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        membershipplanslabel.setForeground(new java.awt.Color(255, 255, 255));
         membershipplanslabel.setText("Membership Plans");
         add(membershipplanslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, -1, 30));
 

@@ -140,7 +140,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarsettingsbutton = new javax.swing.JButton();
         sidebaraccountsbutton9 = new javax.swing.JButton();
         sidebarmembersbutton1 = new javax.swing.JButton();
-        contentpanel = new javax.swing.JPanel();
+        contentpanel = new BackgroundPanel("/images/MainWallpaper.png");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setResizable(false);
@@ -262,10 +262,10 @@ public class MainWindow extends javax.swing.JFrame
         sidebarmembersbutton1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         sidebarpanel.add(sidebarmembersbutton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 240, 210, 40));
 
-        getContentPane().add(sidebarpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 700));
+        getContentPane().add(sidebarpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 710));
 
         contentpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-        getContentPane().add(contentpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(216, 0, 800, 700));
+        getContentPane().add(contentpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(206, 0, 810, 700));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents

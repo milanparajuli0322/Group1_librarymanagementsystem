@@ -42,7 +42,7 @@
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="0" y="0" width="210" height="700"/>
+          <AbsoluteConstraints x="0" y="0" width="210" height="710"/>
         </Constraint>
       </Constraints>
 
@@ -377,9 +377,12 @@
       </SubComponents>
     </Container>
     <Container class="javax.swing.JPanel" name="contentpanel">
+      <AuxValues>
+        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new BackgroundPanel(&quot;/images/MainWallpaper.png&quot;)"/>
+      </AuxValues>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="216" y="0" width="800" height="700"/>
+          <AbsoluteConstraints x="206" y="0" width="810" height="700"/>
         </Constraint>
       </Constraints>
 
