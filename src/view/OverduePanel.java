@@ -124,7 +124,7 @@ public class OverduePanel extends javax.swing.JPanel
         overduetoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         overduelabel.setFont(new java.awt.Font("Segoe UI", 1, 30)); // NOI18N
-        overduelabel.setText("Overdue");
+        overduelabel.setText("Overdues");
         overduetoppanel.add(overduelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
         overduedescriptionlabel.setText("Loans past their due data.");

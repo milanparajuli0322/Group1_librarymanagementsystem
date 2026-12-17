@@ -56,7 +56,7 @@ public class CategoryDAO
              PreparedStatement statement = connection.prepareStatement(sql))
         {
             statement.setString(1, name.trim());
-            statement.setString(2, description == null ? "" : description.trim());
+            statement.setString(2, description.trim());
 
             boolean added = statement.executeUpdate() > 0;
 
@@ -91,7 +91,7 @@ public class CategoryDAO
              PreparedStatement statement = connection.prepareStatement(sql))
         {
             statement.setString(1, name.trim());
-            statement.setString(2, description == null ? "" : description.trim());
+            statement.setString(2, description.trim());
             statement.setInt(3, id);
 
             boolean updated = statement.executeUpdate() > 0;
@@ -174,6 +174,8 @@ public class CategoryDAO
         return name != null
                 && !name.trim().isEmpty()
                 && name.trim().length() <= 100
-                && (description == null || description.trim().length() <= 255);
+                && description != null
+                && !description.trim().isEmpty()
+                && description.trim().length() <= 255;
     }
 }

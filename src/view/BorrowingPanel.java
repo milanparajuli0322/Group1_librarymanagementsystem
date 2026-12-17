@@ -124,8 +124,8 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingtoppanel.add(borrowingdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, 20));
 
         borrowinglabel.setFont(new java.awt.Font("Segoe UI", 1, 30)); // NOI18N
-        borrowinglabel.setText("Borrowing");
-        borrowingtoppanel.add(borrowinglabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 170, 40));
+        borrowinglabel.setText("Borrowings");
+        borrowingtoppanel.add(borrowinglabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, 190, 40));
 
         add(borrowingtoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 

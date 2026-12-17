@@ -645,6 +645,15 @@ public class BookController
         JDateChooser dateChooser = new JDateChooser();
         dateChooser.setDateFormatString("yyyy-MM-dd");
 
+        if (dateChooser.getDateEditor() != null)
+        {
+            if (dateChooser.getDateEditor().getUiComponent() instanceof JTextField)
+            {
+                JTextField editor = (JTextField) dateChooser.getDateEditor().getUiComponent();
+                editor.setEditable(false);
+            }
+        }
+
         if (book != null && book.getPublicationDate() != null)
         {
             try
@@ -704,13 +713,19 @@ public class BookController
 
         if (selectedDate == null)
         {
-            showMessage("Please select a publication date.");
+            showMessage("Please select a publication date from the calendar.");
             return null;
         }
 
         LocalDate localDate = selectedDate.toInstant()
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate();
+
+        if (localDate.isAfter(LocalDate.now()))
+        {
+            showMessage("Publication date cannot be in the future.");
+            return null;
+        }
 
         return new String[]{
             titleField.getText().trim(),

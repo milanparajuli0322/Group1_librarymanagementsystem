@@ -108,6 +108,17 @@ public class CategoryController
             return;
         }
 
+        if (description.isEmpty())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Description is required.",
+                    "Invalid Input",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
         try
         {
             if (!categoryDAO.addCategory(name, description))
@@ -185,6 +196,17 @@ public class CategoryController
             JOptionPane.showMessageDialog(
                     view,
                     "Category name is required.",
+                    "Invalid Input",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        if (newDesc.isEmpty())
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Description is required.",
                     "Invalid Input",
                     JOptionPane.WARNING_MESSAGE
             );

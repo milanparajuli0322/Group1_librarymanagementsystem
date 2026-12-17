@@ -193,7 +193,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarborrowingbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarborrowingbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         sidebarborrowingbutton.setForeground(new java.awt.Color(255, 255, 255));
-        sidebarborrowingbutton.setText("Borrowing");
+        sidebarborrowingbutton.setText("Borrowings");
         sidebarborrowingbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarborrowingbutton.setFocusPainted(false);
         sidebarborrowingbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
@@ -202,7 +202,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebaroverduebutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebaroverduebutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         sidebaroverduebutton.setForeground(new java.awt.Color(255, 255, 255));
-        sidebaroverduebutton.setText("Overdue");
+        sidebaroverduebutton.setText("Overdues");
         sidebaroverduebutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebaroverduebutton.setFocusPainted(false);
         sidebaroverduebutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
