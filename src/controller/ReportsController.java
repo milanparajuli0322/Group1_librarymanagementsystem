@@ -13,7 +13,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
@@ -80,10 +79,12 @@ public final class ReportsController
     private final Map<String, Integer> bookNameToId = new HashMap<>();
     private final Map<String, Integer> memberNameToId = new HashMap<>();
 
-    private static final Color BAR_COLOR = Color.decode("#F2F2F2");
-    private static final Color BAR_BORDER_COLOR = Color.decode("#1E293B");
-    private static final Color TEXT_COLOR = new Color(30, 41, 59);
-    private static final Color GRID_COLOR = new Color(226, 232, 240);
+    private static final Color BAR_COLOR = Color.WHITE;
+    private static final Color BAR_BORDER_COLOR = Color.WHITE;
+    private static final Color TEXT_COLOR = Color.WHITE;
+    private static final Color GRID_COLOR = new Color(255, 255, 255, 65);
+    private static final Color CHART_BACKGROUND = new Color(0, 0, 0, 0);
+    private static final Color EXPORT_BACKGROUND = new Color(30, 41, 59);
 
     public ReportsController(ReportsPanel view)
     {
@@ -227,6 +228,7 @@ public final class ReportsController
     private void initializeListeners()
     {
         view.addRefreshListener(e -> refreshReports());
+
         view.addMonthFilterListener(e -> refreshReports());
 
         view.addPrintMostBorrowedListener(
@@ -389,17 +391,18 @@ public final class ReportsController
                 false
         );
 
-        chart.getTitle().setFont(new Font("Liberation Sans", Font.PLAIN, 16));
+        chart.getTitle().setFont(new Font("Liberation Sans", Font.BOLD, 16));
+        chart.getTitle().setPaint(TEXT_COLOR);
 
         TextTitle periodSubtitle = new TextTitle(getSelectedPeriod());
         periodSubtitle.setPaint(TEXT_COLOR);
         periodSubtitle.setFont(new Font("Liberation Sans", Font.PLAIN, 12));
         chart.addSubtitle(periodSubtitle);
 
-        chart.setBackgroundPaint(Color.WHITE);
+        chart.setBackgroundPaint(CHART_BACKGROUND);
 
         CategoryPlot plot = chart.getCategoryPlot();
-        plot.setBackgroundPaint(Color.WHITE);
+        plot.setBackgroundPaint(CHART_BACKGROUND);
         plot.setRangeGridlinePaint(GRID_COLOR);
         plot.setDomainGridlinePaint(GRID_COLOR);
         plot.setOutlineVisible(false);
@@ -456,8 +459,12 @@ public final class ReportsController
     {
         container.removeAll();
         container.setLayout(new BorderLayout());
+        container.setOpaque(false);
+        container.setBackground(CHART_BACKGROUND);
 
         ChartPanel chartPanel = new ChartPanel(chart);
+        chartPanel.setOpaque(false);
+        chartPanel.setBackground(CHART_BACKGROUND);
         chartPanel.setMouseWheelEnabled(true);
         chartPanel.setPreferredSize(new Dimension(600, 350));
 
@@ -486,8 +493,10 @@ public final class ReportsController
                 }
 
                 String name = item.getColumnKey().toString();
+
                 Map<String, Integer> idMap =
                         isBookChart ? bookNameToId : memberNameToId;
+
                 Integer id = idMap.get(name);
 
                 if (id == null)
@@ -660,7 +669,17 @@ public final class ReportsController
 
         try
         {
-            ChartUtilities.saveChartAsPNG(file, chart, 1600, 900);
+            JFreeChart exportChart = (JFreeChart) chart.clone();
+
+            exportChart.setBackgroundPaint(EXPORT_BACKGROUND);
+            exportChart.getCategoryPlot().setBackgroundPaint(EXPORT_BACKGROUND);
+
+            ChartUtilities.saveChartAsPNG(
+                    file,
+                    exportChart,
+                    1600,
+                    900
+            );
 
             JOptionPane.showMessageDialog(
                     view,
@@ -747,7 +766,7 @@ public final class ReportsController
             printerJob.setPrintService(selectedService);
 
             printerJob.setPrintable(
-                    (Graphics graphics, PageFormat pageFormat, int pageIndex) ->
+                    (java.awt.Graphics graphics, PageFormat pageFormat, int pageIndex) ->
                     {
                         if (pageIndex > 0)
                         {

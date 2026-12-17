@@ -7,6 +7,9 @@ public class LoginFrame extends javax.swing.JFrame
     public LoginFrame()
     {
         initComponents();
+        setSize(1016, 700);
+        setResizable(false);
+        setLocationRelativeTo(null);
     }
 
     public String getUsername()
@@ -64,7 +67,7 @@ public class LoginFrame extends javax.swing.JFrame
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        wallpaperpanel = new view.BackgroundPanel("/images/wallpaper.png");
+        wallpaperpanel = new view.BackgroundPanel("/images/MainWallpaper.png");
         librabiglogo = new javax.swing.JLabel();
         loginboxpanel = new view.RoundedPanel();
         usernamelabel = new javax.swing.JLabel();
@@ -77,32 +80,35 @@ public class LoginFrame extends javax.swing.JFrame
         logiintocontinuelabel = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(1016, 700));
         setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         wallpaperpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         librabiglogo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/images/Logo.png"))); // NOI18N
-        wallpaperpanel.add(librabiglogo, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 70, 590, 210));
+        wallpaperpanel.add(librabiglogo, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 100, 580, 180));
 
         loginboxpanel.setBackground(new java.awt.Color(255, 255, 255));
         loginboxpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         usernamelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        usernamelabel.setForeground(new java.awt.Color(21, 0, 0));
+        usernamelabel.setForeground(new java.awt.Color(255, 255, 255));
         usernamelabel.setText("Username or Email :");
-        loginboxpanel.add(usernamelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, 210, 30));
+        loginboxpanel.add(usernamelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, 190, 30));
 
         passwordlabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
-        passwordlabel.setForeground(new java.awt.Color(30, 0, 0));
+        passwordlabel.setForeground(new java.awt.Color(255, 255, 255));
         passwordlabel.setText("Password :");
         loginboxpanel.add(passwordlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 80, 100, 30));
 
+        usernamefieldbox.setBackground(new java.awt.Color(71, 85, 105));
         usernamefieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        usernamefieldbox.setForeground(new java.awt.Color(255, 255, 255));
         loginboxpanel.add(usernamefieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 40, 260, 30));
 
+        passwordfieldbox.setBackground(new java.awt.Color(71, 85, 105));
         passwordfieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        passwordfieldbox.setForeground(new java.awt.Color(255, 255, 255));
         loginboxpanel.add(passwordfieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 80, 260, 30));
 
         loginbutton.setBackground(new java.awt.Color(30, 41, 59));

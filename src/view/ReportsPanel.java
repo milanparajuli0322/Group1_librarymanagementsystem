@@ -135,10 +135,12 @@ public class ReportsPanel extends javax.swing.JPanel
 
         mostactivememberspanel.setBackground(new java.awt.Color(255, 255, 255));
         mostactivememberspanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        mostactivememberspanel.setOpaque(false);
         reportsbottompanel.add(mostactivememberspanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 310, 360, 200));
 
         mostborrowedbookspanel1.setBackground(new java.awt.Color(255, 255, 255));
         mostborrowedbookspanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        mostborrowedbookspanel1.setOpaque(false);
         reportsbottompanel.add(mostborrowedbookspanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, 360, 200));
 
         recentactivitytable.setBackground(new java.awt.Color(235, 235, 235));
