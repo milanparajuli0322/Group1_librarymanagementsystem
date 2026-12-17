@@ -145,6 +145,14 @@ public class DatabaseInitializer
                         + "INDEX idx_borrowing_due_date (due_date)"
                         + ") ENGINE=InnoDB"
                     );
+                    
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS categories ("
+                        + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                        + "name VARCHAR(100) NOT NULL UNIQUE, "
+                        + "description VARCHAR(255) NOT NULL DEFAULT ''"
+                        + ") ENGINE=InnoDB"
+                    );
 
                     statement.executeUpdate(
                         "CREATE TABLE IF NOT EXISTS reservations ("
