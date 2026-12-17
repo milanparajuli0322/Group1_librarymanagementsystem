@@ -6,8 +6,11 @@ import view.OverduePanel;
 
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
+import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -16,7 +19,9 @@ import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import javax.swing.JFileChooser;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
@@ -57,6 +62,25 @@ public class OverdueController
         view.addExportListener(e -> exportCSV());
         view.addPrintListener(this::printOverdueRecords);
 
+        view.getOverdueTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    JTable table = view.getOverdueTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showOverdueDetails(row);
+                    }
+                }
+            }
+        });
+
         DocumentListener listener = new DocumentListener()
         {
             @Override
@@ -86,6 +110,42 @@ public class OverdueController
 
         view.getToDateField().getDocument()
                 .addDocumentListener(listener);
+    }
+
+    private void showOverdueDetails(int selectedRow)
+    {
+        JTable table = view.getOverdueTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        String id = table.getModel().getValueAt(modelRow, 0).toString();
+        String memberInfo = table.getModel().getValueAt(modelRow, 1).toString();
+        String bookTitle = table.getModel().getValueAt(modelRow, 2).toString();
+        String borrowDate = table.getModel().getValueAt(modelRow, 3).toString();
+        String dueDate = table.getModel().getValueAt(modelRow, 4).toString();
+        String daysLate = table.getModel().getValueAt(modelRow, 5).toString();
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        addDetail(panel, "Borrowing ID:", id);
+        addDetail(panel, "Member:", memberInfo);
+        addDetail(panel, "Book:", bookTitle);
+        addDetail(panel, "Borrowed Date:", borrowDate);
+        addDetail(panel, "Due Date:", dueDate);
+        addDetail(panel, "Days Late:", daysLate);
+        addDetail(panel, "Status:", "OVERDUE");
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Overdue Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void addDetail(JPanel panel, String label, String value)
+    {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
     }
 
     private void scheduleFilter()

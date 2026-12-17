@@ -13,6 +13,8 @@ import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -89,6 +91,25 @@ public class BorrowingController
             }
         });
 
+        view.getBorrowingTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    JTable table = view.getBorrowingTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showBorrowingDetails(row);
+                    }
+                }
+            }
+        });
+
         DocumentListener listener = new DocumentListener()
         {
             @Override
@@ -118,6 +139,48 @@ public class BorrowingController
 
         view.getToDateField().getDocument()
                 .addDocumentListener(listener);
+    }
+
+    private void showBorrowingDetails(int selectedRow)
+    {
+        JTable table = view.getBorrowingTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        int borrowingId = Integer.parseInt(table.getModel().getValueAt(modelRow, 0).toString());
+        String memberInfo = table.getModel().getValueAt(modelRow, 1).toString();
+        String bookTitle = table.getModel().getValueAt(modelRow, 2).toString();
+        String borrowDate = table.getModel().getValueAt(modelRow, 3).toString();
+        String dueDate = table.getModel().getValueAt(modelRow, 4).toString();
+        String status = table.getModel().getValueAt(modelRow, 5).toString();
+
+        LocalDate due = LocalDate.parse(dueDate);
+        LocalDate today = LocalDate.now();
+        long daysLate = due.isBefore(today)
+                ? java.time.temporal.ChronoUnit.DAYS.between(due, today)
+                : 0;
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        addDetail(panel, "Borrowing ID:", String.valueOf(borrowingId));
+        addDetail(panel, "Member:", memberInfo);
+        addDetail(panel, "Book:", bookTitle);
+        addDetail(panel, "Borrowed Date:", borrowDate);
+        addDetail(panel, "Due Date:", dueDate);
+        addDetail(panel, "Status:", status);
+        addDetail(panel, "Days Late:", daysLate > 0 ? String.valueOf(daysLate) : "Not overdue");
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Borrowing Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void addDetail(JPanel panel, String label, String value)
+    {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
     }
 
     private void scheduleFilter()

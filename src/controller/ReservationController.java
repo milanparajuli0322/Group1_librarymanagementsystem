@@ -7,13 +7,19 @@ import model.Member;
 import model.Reservation;
 import view.ReservationsPanel;
 
+import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 public class ReservationController {
@@ -39,6 +45,52 @@ public class ReservationController {
         view.getCancelButton().addActionListener(e -> cancelReservation());
 
         view.getRefreshButton().addActionListener(e -> loadReservations());
+
+        view.getReservationTable().addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    JTable table = view.getReservationTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0) {
+                        table.setRowSelectionInterval(row, row);
+                        showReservationDetails(row);
+                    }
+                }
+            }
+        });
+    }
+
+    private void showReservationDetails(int selectedRow) {
+        JTable table = view.getReservationTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        String id = table.getModel().getValueAt(modelRow, 0).toString();
+        String member = table.getModel().getValueAt(modelRow, 1).toString();
+        String book = table.getModel().getValueAt(modelRow, 2).toString();
+        String reservedOn = table.getModel().getValueAt(modelRow, 3).toString();
+        String status = table.getModel().getValueAt(modelRow, 4).toString();
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        addDetail(panel, "Reservation ID:", id);
+        addDetail(panel, "Member:", member);
+        addDetail(panel, "Book:", book);
+        addDetail(panel, "Reserved On:", reservedOn);
+        addDetail(panel, "Status:", status);
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Reservation Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void addDetail(JPanel panel, String label, String value) {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
     }
 
     private void loadReservations() {

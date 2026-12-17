@@ -14,6 +14,8 @@ import javax.swing.JTextField;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
@@ -74,6 +76,25 @@ public class ManageAccountController
         initializeTable();
         loadAccounts();
 
+        manageAccountsPanel.getAccountsTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    JTable table = manageAccountsPanel.getAccountsTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showAccountDetails(row);
+                    }
+                }
+            }
+        });
+
         manageAccountsDialog = new JDialog(
                 parent,
                 "Manage Accounts",
@@ -99,6 +120,39 @@ public class ManageAccountController
         });
 
         manageAccountsDialog.setVisible(true);
+    }
+
+    private void showAccountDetails(int selectedRow)
+    {
+        JTable table = manageAccountsPanel.getAccountsTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        String id = table.getModel().getValueAt(modelRow, 0).toString();
+        String username = table.getModel().getValueAt(modelRow, 1).toString();
+        String email = table.getModel().getValueAt(modelRow, 2).toString();
+        String role = table.getModel().getValueAt(modelRow, 3).toString();
+        String status = table.getModel().getValueAt(modelRow, 4).toString();
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        addDetail(panel, "User ID:", id);
+        addDetail(panel, "Username:", username);
+        addDetail(panel, "Email:", email);
+        addDetail(panel, "Role:", role);
+        addDetail(panel, "Status:", status);
+
+        JOptionPane.showMessageDialog(
+                manageAccountsPanel,
+                panel,
+                "Account Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void addDetail(JPanel panel, String label, String value)
+    {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
     }
 
     private void initializeTable()

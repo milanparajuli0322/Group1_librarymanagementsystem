@@ -6,6 +6,8 @@ import model.UserSession;
 import view.MembershipPanel;
 
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -34,6 +36,72 @@ public class MembershipController
         view.editMembershipListener(e -> editMembership());
         view.deleteMembershipListener(e -> deleteMembership());
         view.refreshMembershipListener(e -> loadMemberships());
+
+        view.getMembershipTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    JTable table = view.getMembershipTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showMembershipDetails(row);
+                    }
+                }
+            }
+        });
+    }
+
+    private void showMembershipDetails(int selectedRow)
+    {
+        JTable table = view.getMembershipTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        String typeName = table.getModel().getValueAt(modelRow, 0).toString();
+        int borrowLimit = Integer.parseInt(table.getModel().getValueAt(modelRow, 1).toString());
+        int loanDays = Integer.parseInt(table.getModel().getValueAt(modelRow, 2).toString());
+
+        Membership membership = findMembership(typeName);
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        addDetail(panel, "Membership ID:", membership == null ? "N/A" : String.valueOf(membership.getId()));
+        addDetail(panel, "Membership Type:", typeName);
+        addDetail(panel, "Borrow Limit:", String.valueOf(borrowLimit) + " books");
+        addDetail(panel, "Loan Days:", String.valueOf(loanDays) + " days");
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Membership Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void addDetail(JPanel panel, String label, String value)
+    {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(value == null || value.trim().isEmpty() ? "Not assigned" : value));
+    }
+
+    private Membership findMembership(String typeName)
+    {
+        List<Membership> memberships = membershipDAO.getAllMemberships();
+
+        for (Membership membership : memberships)
+        {
+            if (membership.getTypeName().equalsIgnoreCase(typeName))
+            {
+                return membership;
+            }
+        }
+
+        return null;
     }
 
     private void loadMemberships()
@@ -161,12 +229,14 @@ public class MembershipController
             return;
         }
 
-        String oldName = table.getValueAt(selectedRow, 0).toString();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        String oldName = table.getModel().getValueAt(modelRow, 0).toString();
         int borrowLimit = Integer.parseInt(
-                table.getValueAt(selectedRow, 1).toString()
+                table.getModel().getValueAt(modelRow, 1).toString()
         );
         int loanDays = Integer.parseInt(
-                table.getValueAt(selectedRow, 2).toString()
+                table.getModel().getValueAt(modelRow, 2).toString()
         );
 
         JTextField nameField = new JTextField(oldName);
@@ -268,7 +338,8 @@ public class MembershipController
             return;
         }
 
-        String name = table.getValueAt(selectedRow, 0).toString();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+        String name = table.getModel().getValueAt(modelRow, 0).toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
