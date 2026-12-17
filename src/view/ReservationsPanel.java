@@ -2,32 +2,31 @@ package view;
 
 import javax.swing.JButton;
 import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
 
-public class ReservationsPanel extends javax.swing.JPanel {
-    public ReservationsPanel() {
+public class ReservationsPanel extends javax.swing.JPanel
+{
+    public ReservationsPanel()
+    {
         initComponents();
-
-        reservationstable.setSelectionMode(
-                ListSelectionModel.SINGLE_SELECTION
-        );
-
-        reservationstable.setAutoCreateRowSorter(true);
     }
 
-    public JButton getReserveButton() {
+    public JButton getReserveButton()
+    {
         return reservationreservebutton;
     }
 
-    public JButton getCancelButton() {
+    public JButton getCancelButton()
+    {
         return reservationcancelbutton;
     }
 
-    public JButton getRefreshButton() {
+    public JButton getRefreshButton()
+    {
         return reservationrefreshbutton;
     }
 
-    public JTable getReservationTable() {
+    public JTable getReservationTable()
+    {
         return reservationstable;
     }
     
@@ -75,6 +74,7 @@ public class ReservationsPanel extends javax.swing.JPanel {
         reservationlistLabel.setText("Reservation List");
         add(reservationlistLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 150, 30));
 
+        reservationstable.setAutoCreateRowSorter(true);
         reservationstable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null},
@@ -85,7 +85,16 @@ public class ReservationsPanel extends javax.swing.JPanel {
             new String [] {
                 "ID", "Member", "Book", "Reserved on ", "Status"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        reservationstable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(reservationstable);
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 180, 720, 480));

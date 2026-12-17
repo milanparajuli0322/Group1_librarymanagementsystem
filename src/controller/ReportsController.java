@@ -23,7 +23,6 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 import java.awt.print.PageFormat;
 import java.awt.print.Printable;
-import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.util.ArrayList;
@@ -61,7 +60,7 @@ import org.jfree.chart.renderer.category.StandardBarPainter;
 import org.jfree.chart.title.TextTitle;
 import org.jfree.data.category.DefaultCategoryDataset;
 
-public class ReportsController
+public final class ReportsController
 {
     private final ReportsPanel view;
     private final ReportDAO reportDAO;
@@ -78,7 +77,6 @@ public class ReportsController
 
     private static final Color BAR_COLOR = Color.decode("#F2F2F2");
     private static final Color BAR_BORDER_COLOR = Color.decode("#1E293B");
-    private static final Color TOP_PANEL_COLOR = Color.decode("#F2F2F2");
     private static final Color TEXT_COLOR = new Color(30, 41, 59);
     private static final Color GRID_COLOR = new Color(226, 232, 240);
 
@@ -97,8 +95,6 @@ public class ReportsController
         this.membersController = membersController;
         reportDAO = new ReportDAO();
         bookDAO = new BookDAO();
-
-        view.setReportsTopPanelColor(TOP_PANEL_COLOR);
 
         initializeMonthFilter();
         initializeListeners();

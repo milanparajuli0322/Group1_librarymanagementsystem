@@ -11,9 +11,7 @@ public class SettingsPanel extends javax.swing.JPanel
 
     public int getTimeoutMinutes()
     {
-        return Integer.parseInt(
-                sessiontimeoutcombobox.getSelectedItem().toString()
-        );
+        return Integer.parseInt(sessiontimeoutcombobox.getSelectedItem().toString());
     }
 
     public void setTimeoutMinutes(int minutes)

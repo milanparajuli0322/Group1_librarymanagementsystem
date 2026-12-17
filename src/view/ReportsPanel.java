@@ -1,6 +1,5 @@
 package view;
 
-import java.awt.Color;
 import java.awt.event.ActionListener;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -12,13 +11,6 @@ public class ReportsPanel extends javax.swing.JPanel
     public ReportsPanel()
     {
         initComponents();
-    }
-
-    public void setReportsTopPanelColor(Color color)
-    {
-        reportstoppanel.setBackground(color);
-        reportstoppanel.setOpaque(true);
-        reportstoppanel.repaint();
     }
 
     public JComboBox<String> getReportMonthCombo()
@@ -153,7 +145,7 @@ public class ReportsPanel extends javax.swing.JPanel
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                true, false, false
+                false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {

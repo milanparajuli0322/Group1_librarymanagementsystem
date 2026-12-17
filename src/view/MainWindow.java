@@ -1,13 +1,12 @@
 package view;
 
-import controller.SessionTimeoutManager;
 import java.awt.CardLayout;
 import java.awt.event.ActionListener;
 
 public class MainWindow extends javax.swing.JFrame
 {
     private final CardLayout cardLayout = new CardLayout();
-    private SessionTimeoutManager sessionTimeoutManager;
+    private Runnable stopTimeoutCallback;
 
     public MainWindow()
     {
@@ -105,16 +104,16 @@ public class MainWindow extends javax.swing.JFrame
         sidebarsettingsbutton.setVisible(visible);
     }
 
-    public void setSessionTimeoutManager(SessionTimeoutManager manager)
+    public void setStopTimeoutCallback(Runnable callback)
     {
-        sessionTimeoutManager = manager;
+        stopTimeoutCallback = callback;
     }
 
     public void stopSessionTimeout()
     {
-        if (sessionTimeoutManager != null)
+        if (stopTimeoutCallback != null)
         {
-            sessionTimeoutManager.stop();
+            stopTimeoutCallback.run();
         }
     }
 

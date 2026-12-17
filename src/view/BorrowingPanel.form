@@ -212,7 +212,7 @@
         <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
           <StringArray count="6">
             <StringItem index="0" value="All"/>
-            <StringItem index="1" value="Borrowed"/>
+            <StringItem index="1" value="Active"/>
             <StringItem index="2" value="Returned"/>
             <StringItem index="3" value="Damaged"/>
             <StringItem index="4" value="Lost"/>

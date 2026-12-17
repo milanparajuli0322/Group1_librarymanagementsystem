@@ -3,36 +3,12 @@ package view;
 import java.awt.event.ActionListener;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.table.DefaultTableModel;
 
 public class OverduePanel extends javax.swing.JPanel
 {
     public OverduePanel()
     {
         initComponents();
-
-        overduetable.setModel(new DefaultTableModel(
-                new Object[][]{},
-                new String[]{
-                    "ID", "Member", "Book",
-                    "Borrowed", "Due", "Days Late", "Fine"
-                }
-        )
-        {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {
-                return false;
-            }
-        });
-
-        overduetable.setSelectionMode(
-                javax.swing.ListSelectionModel.SINGLE_SELECTION
-        );
-
-        overduedescriptionlabel.setText(
-                "Active loans that have passed their due date."
-        );
     }
 
     public JTable getOverdueTable()

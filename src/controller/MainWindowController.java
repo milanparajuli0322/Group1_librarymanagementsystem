@@ -84,7 +84,7 @@ public class MainWindowController
         SessionTimeoutManager sessionTimeoutManager =
                 new SessionTimeoutManager(view);
 
-        view.setSessionTimeoutManager(sessionTimeoutManager);
+        view.setStopTimeoutCallback(sessionTimeoutManager::stop);
 
         settingsController = new SettingsController(
                 settingsPanel,

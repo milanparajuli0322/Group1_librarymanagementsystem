@@ -4,44 +4,12 @@ import java.awt.event.ActionListener;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JComboBox;
-import javax.swing.table.DefaultTableModel;
 
 public class BorrowingPanel extends javax.swing.JPanel
 {
     public BorrowingPanel()
     {
         initComponents();
-
-        borrowingstatuscombobox.setModel(
-                new javax.swing.DefaultComboBoxModel<>(
-                        new String[]{
-                            "All",
-                            "Active",
-                            "Returned",
-                            "Damaged",
-                            "Lost"
-                        }
-                )
-        );
-
-        borrowingtable.setModel(new DefaultTableModel(
-                new Object[][]{},
-                new String[]{
-                    "ID", "Member", "Book",
-                    "Borrowed", "Due", "Status"
-                }
-        )
-        {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {
-                return false;
-            }
-        });
-
-        borrowingtable.setSelectionMode(
-                javax.swing.ListSelectionModel.SINGLE_SELECTION
-        );
     }
 
     public JTable getBorrowingTable()
@@ -177,7 +145,7 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingfromlabel.setText("From(yyyyy-mm-dd) :");
         add(borrowingfromlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 150, -1, 30));
 
-        borrowingstatuscombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Borrowed", "Returned", "Damaged", "Lost", " " }));
+        borrowingstatuscombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Active", "Returned", "Damaged", "Lost", " " }));
         add(borrowingstatuscombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 150, 90, 30));
         add(borrowingmemberfromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 150, 90, 30));
         add(borrowingmembertofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 150, 80, 30));
