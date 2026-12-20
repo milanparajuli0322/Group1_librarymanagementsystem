@@ -192,7 +192,7 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingrenewbutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingrenewbutton.setText("Renew");
         borrowingrenewbutton.setFocusPainted(false);
-        add(borrowingrenewbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 110, 90, 30));
+        add(borrowingrenewbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 110, 90, 30));
 
         borrowingprintbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingprintbutton.setForeground(new java.awt.Color(255, 255, 255));
@@ -216,7 +216,7 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingissuebutton.setForeground(new java.awt.Color(255, 255, 255));
         borrowingissuebutton.setText("+Issue");
         borrowingissuebutton.setFocusPainted(false);
-        add(borrowingissuebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 110, -1, 30));
+        add(borrowingissuebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 110, -1, 30));
 
         borrowingclearbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingclearbutton.setForeground(new java.awt.Color(255, 255, 255));

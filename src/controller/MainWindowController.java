@@ -12,13 +12,10 @@ import view.OverduePanel;
 import view.ReservationsPanel;
 import view.ReportsPanel;
 import view.DashboardPanel;
+import view.FinesPanel;
 
 import javax.swing.JPanel;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.SwingConstants;
-
-import java.awt.Font;
 
 public class MainWindowController
 {
@@ -91,6 +88,9 @@ public class MainWindowController
                 membersController
         );
 
+        FinesPanel finesPanel = new FinesPanel();
+        view.getContentPanel().add(finesPanel, "FINES");
+
         SettingsPanel settingsPanel = new SettingsPanel();
         view.getContentPanel().add(settingsPanel, "SETTINGS");
 
@@ -118,24 +118,8 @@ public class MainWindowController
         JPanel contentPanel = view.getContentPanel();
 
         contentPanel.add(dashboardPanel, "DASHBOARD");
-        contentPanel.add(createPlaceholder("Fines"), "FINES");
 
         view.showPage("DASHBOARD");
-    }
-
-    private JPanel createPlaceholder(String title)
-    {
-        JPanel panel = new JPanel();
-
-        JLabel label = new JLabel(
-                title + " Page",
-                SwingConstants.CENTER
-        );
-
-        label.setFont(new Font("Arial", Font.BOLD, 24));
-        panel.add(label);
-
-        return panel;
     }
 
     private void initializeListeners()
