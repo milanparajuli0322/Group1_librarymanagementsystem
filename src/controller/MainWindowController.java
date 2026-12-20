@@ -11,6 +11,7 @@ import view.BorrowingPanel;
 import view.OverduePanel;
 import view.ReservationsPanel;
 import view.ReportsPanel;
+import view.DashboardPanel;
 
 import javax.swing.JPanel;
 import javax.swing.JLabel;
@@ -23,6 +24,7 @@ public class MainWindowController
 {
     private final MainWindow view;
     private final UserController userController;
+    private final DashboardController dashboardController;
     private final BookController bookController;
     private final AccountController accountController;
     private final CategoryController categoryController;
@@ -39,7 +41,12 @@ public class MainWindowController
         this.view = view;
         userController = new UserController();
 
-        initializePages();
+        DashboardPanel dashboardPanel = new DashboardPanel();
+
+        initializePages(dashboardPanel);
+
+        dashboardController =
+                new DashboardController(dashboardPanel);
 
         BooksPanel booksPanel = new BooksPanel();
         view.getContentPanel().add(booksPanel, "BOOKS");
@@ -104,13 +111,13 @@ public class MainWindowController
         sessionTimeoutManager.start();
     }
 
-    private void initializePages()
+    private void initializePages(DashboardPanel dashboardPanel)
     {
         view.setContentLayout();
 
         JPanel contentPanel = view.getContentPanel();
 
-        contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
+        contentPanel.add(dashboardPanel, "DASHBOARD");
         contentPanel.add(createPlaceholder("Fines"), "FINES");
 
         view.showPage("DASHBOARD");
@@ -133,7 +140,12 @@ public class MainWindowController
 
     private void initializeListeners()
     {
-        view.addDashboardListener(e -> view.showPage("DASHBOARD"));
+        view.addDashboardListener(e ->
+        {
+            view.showPage("DASHBOARD");
+            dashboardController.refreshDashboard();
+        });
+
         view.addBooksListener(e -> view.showPage("BOOKS"));
         view.addCategoriesListener(e -> view.showPage("CATEGORIES"));
         view.addMembersListener(e -> view.showPage("MEMBERS"));
