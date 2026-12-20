@@ -104,11 +104,13 @@ public class LoginFrame extends javax.swing.JFrame
         usernamefieldbox.setBackground(new java.awt.Color(71, 85, 105));
         usernamefieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         usernamefieldbox.setForeground(new java.awt.Color(255, 255, 255));
+        usernamefieldbox.setCaretColor(new java.awt.Color(255, 255, 255));
         loginboxpanel.add(usernamefieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 40, 260, 30));
 
         passwordfieldbox.setBackground(new java.awt.Color(71, 85, 105));
         passwordfieldbox.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         passwordfieldbox.setForeground(new java.awt.Color(255, 255, 255));
+        passwordfieldbox.setCaretColor(new java.awt.Color(255, 255, 255));
         loginboxpanel.add(passwordfieldbox, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 80, 260, 30));
 
         loginbutton.setBackground(new java.awt.Color(30, 41, 59));

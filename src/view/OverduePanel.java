@@ -182,14 +182,17 @@ public class OverduePanel extends javax.swing.JPanel
 
         overduefromfield.setBackground(new java.awt.Color(71, 85, 105));
         overduefromfield.setForeground(new java.awt.Color(255, 255, 255));
+        overduefromfield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(overduefromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 150, 140, 30));
 
         overduememberfield.setBackground(new java.awt.Color(71, 85, 105));
         overduememberfield.setForeground(new java.awt.Color(255, 255, 255));
+        overduememberfield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(overduememberfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, 100, 30));
 
         overduetofield.setBackground(new java.awt.Color(71, 85, 105));
         overduetofield.setForeground(new java.awt.Color(255, 255, 255));
+        overduetofield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(overduetofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 150, 130, 30));
     }// </editor-fold>//GEN-END:initComponents
 

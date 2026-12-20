@@ -213,6 +213,7 @@ public class BooksPanel extends javax.swing.JPanel
 
         bookssearchfield.setBackground(new java.awt.Color(71, 85, 105));
         bookssearchfield.setForeground(new java.awt.Color(255, 255, 255));
+        bookssearchfield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(bookssearchfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 150, 320, 30));
 
         booksfiltercombobox.setBackground(new java.awt.Color(71, 85, 105));

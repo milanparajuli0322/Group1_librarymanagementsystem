@@ -178,14 +178,17 @@ public class BorrowingPanel extends javax.swing.JPanel
 
         borrowingmemberfromfield.setBackground(new java.awt.Color(71, 85, 105));
         borrowingmemberfromfield.setForeground(new java.awt.Color(255, 255, 255));
+        borrowingmemberfromfield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(borrowingmemberfromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 150, 90, 30));
 
         borrowingmembertofield.setBackground(new java.awt.Color(71, 85, 105));
         borrowingmembertofield.setForeground(new java.awt.Color(255, 255, 255));
+        borrowingmembertofield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(borrowingmembertofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(440, 150, 80, 30));
 
         borrowingmembertextfield.setBackground(new java.awt.Color(71, 85, 105));
         borrowingmembertextfield.setForeground(new java.awt.Color(255, 255, 255));
+        borrowingmembertextfield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(borrowingmembertextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, 60, 30));
 
         borrowingrenewbutton.setBackground(new java.awt.Color(71, 85, 105));

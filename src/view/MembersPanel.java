@@ -193,6 +193,7 @@ public class MembersPanel extends javax.swing.JPanel
 
         memberssearchtextfield.setBackground(new java.awt.Color(71, 85, 105));
         memberssearchtextfield.setForeground(new java.awt.Color(255, 255, 255));
+        memberssearchtextfield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(memberssearchtextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(255, 150, 320, 30));
 
         memberdirectorylabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
