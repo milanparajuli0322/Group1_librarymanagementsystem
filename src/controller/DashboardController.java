@@ -7,8 +7,6 @@ import view.DashboardPanel;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.event.ActionListener;
-
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -132,10 +130,9 @@ public class DashboardController
         }
         catch (RuntimeException e)
         {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Unable to load dashboard statistics.\n"
-                    + "Please check the database connection.",
+            JOptionPane.showMessageDialog(view, """
+                    Unable to load dashboard statistics.
+                    Please check the database connection.""",
                     "Dashboard Loading Error",
                     JOptionPane.ERROR_MESSAGE
             );

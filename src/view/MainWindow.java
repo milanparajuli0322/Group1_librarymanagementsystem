@@ -265,7 +265,7 @@ public class MainWindow extends javax.swing.JFrame
         getContentPane().add(sidebarpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 710));
 
         contentpanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-        getContentPane().add(contentpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(206, 0, 810, 700));
+        getContentPane().add(contentpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(206, 0, 810, 710));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents

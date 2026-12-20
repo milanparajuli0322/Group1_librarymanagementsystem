@@ -46,6 +46,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         manageuseraccountslabel = new javax.swing.JLabel();
         manageaccountstoppanel = new javax.swing.JPanel();
         manageaccountslabel = new javax.swing.JLabel();
+        manageaccountsdescriptionlabel = new javax.swing.JLabel();
         manageaccountsbottomPanel = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         manageaccountstable = new javax.swing.JTable();
@@ -60,8 +61,8 @@ public class ManageAccountsPanel extends javax.swing.JPanel
 
         manageuseraccountslabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
         manageuseraccountslabel.setForeground(new java.awt.Color(255, 255, 255));
-        manageuseraccountslabel.setText("Manage user accounts");
-        add(manageuseraccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 230, -1));
+        manageuseraccountslabel.setText("Account Details ");
+        add(manageuseraccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 230, 30));
 
         manageaccountstoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         manageaccountstoppanel.setOpaque(false);
@@ -72,6 +73,10 @@ public class ManageAccountsPanel extends javax.swing.JPanel
         manageaccountslabel.setForeground(new java.awt.Color(255, 255, 255));
         manageaccountslabel.setText("Manage Accounts");
         manageaccountstoppanel.add(manageaccountslabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
+
+        manageaccountsdescriptionlabel.setForeground(new java.awt.Color(255, 255, 255));
+        manageaccountsdescriptionlabel.setText("Configure user accounts.");
+        manageaccountstoppanel.add(manageaccountsdescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, 190, -1));
 
         add(manageaccountstoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
@@ -137,6 +142,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
     private javax.swing.JButton manageaccountsaddbutton;
     private javax.swing.JPanel manageaccountsbottomPanel;
     private javax.swing.JButton manageaccountsdeletebutton;
+    private javax.swing.JLabel manageaccountsdescriptionlabel;
     private javax.swing.JButton manageaccountseditbutton;
     private javax.swing.JLabel manageaccountslabel;
     private javax.swing.JButton manageaccountsrefreshbutton;

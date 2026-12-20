@@ -138,35 +138,13 @@ public class DashboardPanel extends javax.swing.JPanel
 
         dashboardactiveloanscard.setBackground(new java.awt.Color(99, 102, 241));
         dashboardactiveloanscard.setForeground(new java.awt.Color(255, 255, 255));
-
-        javax.swing.GroupLayout dashboardactiveloanscardLayout = new javax.swing.GroupLayout(dashboardactiveloanscard);
-        dashboardactiveloanscard.setLayout(dashboardactiveloanscardLayout);
-        dashboardactiveloanscardLayout.setHorizontalGroup(
-            dashboardactiveloanscardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 170, Short.MAX_VALUE)
-        );
-        dashboardactiveloanscardLayout.setVerticalGroup(
-            dashboardactiveloanscardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 130, Short.MAX_VALUE)
-        );
-
-        add(dashboardactiveloanscard, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 110, 170, -1));
+        dashboardactiveloanscard.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        add(dashboardactiveloanscard, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 110, 170, 130));
 
         dashboardoverduecard.setBackground(new java.awt.Color(239, 68, 68));
         dashboardoverduecard.setForeground(new java.awt.Color(255, 255, 255));
-
-        javax.swing.GroupLayout dashboardoverduecardLayout = new javax.swing.GroupLayout(dashboardoverduecard);
-        dashboardoverduecard.setLayout(dashboardoverduecardLayout);
-        dashboardoverduecardLayout.setHorizontalGroup(
-            dashboardoverduecardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 180, Short.MAX_VALUE)
-        );
-        dashboardoverduecardLayout.setVerticalGroup(
-            dashboardoverduecardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 130, Short.MAX_VALUE)
-        );
-
-        add(dashboardoverduecard, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 110, -1, -1));
+        dashboardoverduecard.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        add(dashboardoverduecard, new org.netbeans.lib.awtextra.AbsoluteConstraints(600, 110, 180, 130));
 
         dashboardrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
         dashboardrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
