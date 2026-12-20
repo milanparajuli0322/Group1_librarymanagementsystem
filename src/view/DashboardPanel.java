@@ -1,10 +1,38 @@
 package view;
 
-public class DashboardPanel extends javax.swing.JPanel 
+import java.awt.event.ActionListener;
+import javax.swing.JPanel;
+
+public class DashboardPanel extends javax.swing.JPanel
 {
-    public DashboardPanel() 
+    public DashboardPanel()
     {
         initComponents();
+    }
+
+    public JPanel getDashboardBookscard()
+    {
+        return dashboardbookscard;
+    }
+
+    public JPanel getDashboardMemberscard()
+    {
+        return dashboardmemberscard;
+    }
+
+    public JPanel getDashboardActiveloanscard()
+    {
+        return dashboardactiveloanscard;
+    }
+
+    public JPanel getDashboardOverduecard()
+    {
+        return dashboardoverduecard;
+    }
+
+    public void addRefreshListener(ActionListener listener)
+    {
+        dashboardrefreshbutton.addActionListener(listener);
     }
 
     @SuppressWarnings("unchecked")
