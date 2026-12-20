@@ -133,6 +133,7 @@ public class DatabaseInitializer
                         + "due_date DATE NOT NULL, "
                         + "returned_at DATE NULL, "
                         + "status VARCHAR(20) NOT NULL DEFAULT 'BORROWED', "
+                        + "renewal_count INT NOT NULL DEFAULT 0, "
                         + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
                         + "CONSTRAINT fk_borrowing_member "
                         + "FOREIGN KEY (member_id) REFERENCES members(id) "
@@ -172,6 +173,14 @@ public class DatabaseInitializer
                         + ") ENGINE=InnoDB"
                     );
                 }
+
+                addColumnIfMissing(
+                    connection,
+                    "borrowings",
+                    "renewal_count",
+                    "ALTER TABLE borrowings "
+                    + "ADD COLUMN renewal_count INT NOT NULL DEFAULT 0"
+                );
 
                 try (PreparedStatement insert = connection.prepareStatement(
                     "INSERT IGNORE INTO application_settings "
@@ -281,19 +290,26 @@ public class DatabaseInitializer
                 {
                     Properties props = new Properties();
 
-                    try (FileInputStream input = new FileInputStream("db.properties"))
+                    try (FileInputStream input =
+                            new FileInputStream("db.properties"))
                     {
                         props.load(input);
                     }
 
-                    String adminUsername = props.getProperty("admin.username");
-                    String adminEmail = props.getProperty("admin.email");
-                    String adminPassword = props.getProperty("admin.password");
+                    String adminUsername =
+                            props.getProperty("admin.username");
 
-                    if (adminUsername == null || adminEmail == null || adminPassword == null
-                        || adminUsername.trim().isEmpty()
-                        || adminEmail.trim().isEmpty()
-                        || adminPassword.trim().isEmpty())
+                    String adminEmail =
+                            props.getProperty("admin.email");
+
+                    String adminPassword =
+                            props.getProperty("admin.password");
+
+                    if (adminUsername == null || adminEmail == null
+                            || adminPassword == null
+                            || adminUsername.trim().isEmpty()
+                            || adminEmail.trim().isEmpty()
+                            || adminPassword.trim().isEmpty())
                     {
                         throw new IllegalStateException(
                             "Admin configuration is missing in db.properties"
@@ -304,11 +320,14 @@ public class DatabaseInitializer
                         + "(username, email, password, role, status) "
                         + "VALUES (?, ?, ?, 'ADMIN', 'ACTIVE')";
 
-                    try (PreparedStatement insert = connection.prepareStatement(sql))
+                    try (PreparedStatement insert =
+                            connection.prepareStatement(sql))
                     {
                         insert.setString(1, adminUsername.trim());
                         insert.setString(2, adminEmail.trim());
-                        insert.setString(3, PasswordUtil.hashPassword(adminPassword));
+                        insert.setString(
+                                3,
+                                PasswordUtil.hashPassword(adminPassword));
                         insert.executeUpdate();
                     }
                 }
@@ -318,7 +337,8 @@ public class DatabaseInitializer
         }
         catch (Exception e)
         {
-            throw new RuntimeException("Database initialization failed.", e);
+            throw new RuntimeException(
+                    "Database initialization failed.", e);
         }
     }
 
@@ -334,7 +354,8 @@ public class DatabaseInitializer
             + "WHERE TABLE_SCHEMA = DATABASE() "
             + "AND TABLE_NAME = ? AND COLUMN_NAME = ?";
 
-        try (PreparedStatement check = connection.prepareStatement(checkSql))
+        try (PreparedStatement check =
+                connection.prepareStatement(checkSql))
         {
             check.setString(1, tableName);
             check.setString(2, columnName);
@@ -343,7 +364,8 @@ public class DatabaseInitializer
             {
                 if (result.next() && result.getInt(1) == 0)
                 {
-                    try (Statement statement = connection.createStatement())
+                    try (Statement statement =
+                            connection.createStatement())
                     {
                         statement.executeUpdate(sql);
                     }
@@ -366,7 +388,8 @@ public class DatabaseInitializer
             + "AND CONSTRAINT_NAME = ? "
             + "AND CONSTRAINT_TYPE = 'FOREIGN KEY'";
 
-        try (PreparedStatement check = connection.prepareStatement(checkSql))
+        try (PreparedStatement check =
+                connection.prepareStatement(checkSql))
         {
             check.setString(1, tableName);
             check.setString(2, constraintName);
@@ -375,7 +398,8 @@ public class DatabaseInitializer
             {
                 if (result.next() && result.getInt(1) == 0)
                 {
-                    try (Statement statement = connection.createStatement())
+                    try (Statement statement =
+                            connection.createStatement())
                     {
                         statement.executeUpdate(sql);
                     }

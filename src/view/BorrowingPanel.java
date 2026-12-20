@@ -47,6 +47,11 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingreturnbutton.addActionListener(listener);
     }
 
+    public void addRenewListener(ActionListener listener)
+    {
+        borrowingrenewbutton.addActionListener(listener);
+    }
+
     public void addRefreshListener(ActionListener listener)
     {
         borrowingrefreshbutton.addActionListener(listener);
@@ -86,12 +91,13 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingmemberfromfield = new javax.swing.JTextField();
         borrowingmembertofield = new javax.swing.JTextField();
         borrowingmembertextfield = new javax.swing.JTextField();
-        borrowingrefreshbutton = new javax.swing.JButton();
+        borrowingrenewbutton = new javax.swing.JButton();
         borrowingprintbutton = new javax.swing.JButton();
         borrowingexportbutton = new javax.swing.JButton();
         borrowingreturnbutton = new javax.swing.JButton();
         borrowingissuebutton = new javax.swing.JButton();
         borrowingclearbutton = new javax.swing.JButton();
+        borrowingrefreshbutton = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setOpaque(false);
@@ -167,7 +173,7 @@ public class BorrowingPanel extends javax.swing.JPanel
 
         borrowingstatuscombobox.setBackground(new java.awt.Color(71, 85, 105));
         borrowingstatuscombobox.setForeground(new java.awt.Color(255, 255, 255));
-        borrowingstatuscombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Active", "Returned", "Damaged", "Lost", " " }));
+        borrowingstatuscombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "All", "Active", "Returned", "Damaged", "Lost", "Renewed" }));
         add(borrowingstatuscombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 150, 90, 30));
 
         borrowingmemberfromfield.setBackground(new java.awt.Color(71, 85, 105));
@@ -182,11 +188,11 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingmembertextfield.setForeground(new java.awt.Color(255, 255, 255));
         add(borrowingmembertextfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, 60, 30));
 
-        borrowingrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
-        borrowingrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
-        borrowingrefreshbutton.setText("Refresh");
-        borrowingrefreshbutton.setBorderPainted(false);
-        add(borrowingrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
+        borrowingrenewbutton.setBackground(new java.awt.Color(71, 85, 105));
+        borrowingrenewbutton.setForeground(new java.awt.Color(255, 255, 255));
+        borrowingrenewbutton.setText("Renew");
+        borrowingrenewbutton.setFocusPainted(false);
+        add(borrowingrenewbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(230, 110, 90, 30));
 
         borrowingprintbutton.setBackground(new java.awt.Color(71, 85, 105));
         borrowingprintbutton.setForeground(new java.awt.Color(255, 255, 255));
@@ -217,6 +223,13 @@ public class BorrowingPanel extends javax.swing.JPanel
         borrowingclearbutton.setText("Clear");
         borrowingclearbutton.setFocusPainted(false);
         add(borrowingclearbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 150, 90, 30));
+
+        borrowingrefreshbutton.setBackground(new java.awt.Color(71, 85, 105));
+        borrowingrefreshbutton.setForeground(new java.awt.Color(255, 255, 255));
+        borrowingrefreshbutton.setText("Refresh");
+        borrowingrefreshbutton.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
+        borrowingrefreshbutton.setFocusPainted(false);
+        add(borrowingrefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -234,6 +247,7 @@ public class BorrowingPanel extends javax.swing.JPanel
     private javax.swing.JTextField borrowingmembertofield;
     private javax.swing.JButton borrowingprintbutton;
     private javax.swing.JButton borrowingrefreshbutton;
+    private javax.swing.JButton borrowingrenewbutton;
     private javax.swing.JButton borrowingreturnbutton;
     private javax.swing.JComboBox<String> borrowingstatuscombobox;
     private javax.swing.JLabel borrowingstatuslabel;

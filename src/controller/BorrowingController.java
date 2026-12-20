@@ -107,13 +107,7 @@ public class BorrowingController
                     int column)
             {
                 super.getTableCellRendererComponent(
-                        table,
-                        value,
-                        isSelected,
-                        hasFocus,
-                        row,
-                        column
-                );
+                        table, value, isSelected, hasFocus, row, column);
 
                 if (isSelected)
                 {
@@ -167,8 +161,7 @@ public class BorrowingController
                 scrollPane.setBackground(new Color(0, 0, 0, 0));
                 scrollPane.getViewport().setOpaque(false);
                 scrollPane.getViewport().setBackground(
-                        new Color(0, 0, 0, 0)
-                );
+                        new Color(0, 0, 0, 0));
             }
         }
 
@@ -179,6 +172,7 @@ public class BorrowingController
     {
         view.addIssueListener(this::issueBook);
         view.addReturnListener(this::returnBook);
+        view.addRenewListener(this::renewBorrowing);
         view.addRefreshListener(e -> loadBorrowings());
         view.addClearListener(e -> clearFilters());
         view.addExportListener(e -> exportCSV());
@@ -248,16 +242,26 @@ public class BorrowingController
         int modelRow = table.convertRowIndexToModel(selectedRow);
 
         int borrowingId = Integer.parseInt(
-                table.getModel().getValueAt(modelRow, 0).toString()
-        );
-        String memberInfo = table.getModel().getValueAt(modelRow, 1).toString();
-        String bookTitle = table.getModel().getValueAt(modelRow, 2).toString();
-        String borrowDate = table.getModel().getValueAt(modelRow, 3).toString();
-        String dueDate = table.getModel().getValueAt(modelRow, 4).toString();
-        String status = table.getModel().getValueAt(modelRow, 5).toString();
+                table.getModel().getValueAt(modelRow, 0).toString());
+
+        String memberInfo =
+                table.getModel().getValueAt(modelRow, 1).toString();
+
+        String bookTitle =
+                table.getModel().getValueAt(modelRow, 2).toString();
+
+        String borrowDate =
+                table.getModel().getValueAt(modelRow, 3).toString();
+
+        String dueDate =
+                table.getModel().getValueAt(modelRow, 4).toString();
+
+        String status =
+                table.getModel().getValueAt(modelRow, 5).toString();
 
         LocalDate due = LocalDate.parse(dueDate);
         LocalDate today = LocalDate.now();
+
         long daysLate = due.isBefore(today)
                 ? java.time.temporal.ChronoUnit.DAYS.between(due, today)
                 : 0;
@@ -270,18 +274,17 @@ public class BorrowingController
         addDetail(panel, "Borrowed Date:", borrowDate);
         addDetail(panel, "Due Date:", dueDate);
         addDetail(panel, "Status:", status);
+
         addDetail(
                 panel,
                 "Days Late:",
-                daysLate > 0 ? String.valueOf(daysLate) : "Not overdue"
-        );
+                daysLate > 0 ? String.valueOf(daysLate) : "Not overdue");
 
         JOptionPane.showMessageDialog(
                 view,
                 panel,
                 "Borrowing Details",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void addDetail(JPanel panel, String label, String value)
@@ -290,8 +293,7 @@ public class BorrowingController
         panel.add(new JLabel(
                 value == null || value.trim().isEmpty()
                         ? "Not assigned"
-                        : value
-        ));
+                        : value));
     }
 
     private void scheduleFilter()
@@ -315,13 +317,7 @@ public class BorrowingController
         List<Member> members = memberDAO.getAllMembers();
         List<Book> books = bookDAO.getAllBooks();
 
-        List<Member> availableMembers = new ArrayList<>();
-
-        for (Member member : members)
-        {
-            availableMembers.add(member);
-        }
-
+        List<Member> availableMembers = new ArrayList<>(members);
         List<Book> availableBooks = new ArrayList<>();
 
         for (Book book : books)
@@ -338,8 +334,7 @@ public class BorrowingController
                     view,
                     "There are no registered members available.",
                     "No Members",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -349,8 +344,7 @@ public class BorrowingController
                     view,
                     "There are no books currently available.",
                     "No Available Books",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -380,8 +374,7 @@ public class BorrowingController
                 panel,
                 "Issue Book",
                 JOptionPane.OK_CANCEL_OPTION,
-                JOptionPane.PLAIN_MESSAGE
-        );
+                JOptionPane.PLAIN_MESSAGE);
 
         if (result != JOptionPane.OK_OPTION)
         {
@@ -407,8 +400,7 @@ public class BorrowingController
                 "Issue \"" + book.getTitle() + "\" to "
                 + member.getName() + "?",
                 "Confirm Issue",
-                JOptionPane.YES_NO_OPTION
-        );
+                JOptionPane.YES_NO_OPTION);
 
         if (confirmation != JOptionPane.YES_OPTION)
         {
@@ -418,8 +410,7 @@ public class BorrowingController
         BorrowingDAO.IssueResult issueResult =
                 borrowingDAO.issueBookWithResult(
                         member.getId(),
-                        book.getId()
-                );
+                        book.getId());
 
         switch (issueResult)
         {
@@ -428,8 +419,7 @@ public class BorrowingController
                         view,
                         "Book issued successfully.",
                         "Success",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+                        JOptionPane.INFORMATION_MESSAGE);
 
                 loadBorrowings();
                 refreshBooks();
@@ -442,8 +432,7 @@ public class BorrowingController
                         + "This member has now reached their borrowing limit.\n"
                         + "They must return a borrowed book before borrowing another.",
                         "Borrowing Limit Reached",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
 
                 loadBorrowings();
                 refreshBooks();
@@ -455,8 +444,7 @@ public class BorrowingController
                         "This member has already borrowed this book.\n\n"
                         + "Please return it before borrowing the same book again.",
                         "Book Already Borrowed",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
                 break;
 
             case MEMBER_INACTIVE:
@@ -465,8 +453,7 @@ public class BorrowingController
                         "This member is inactive and cannot borrow books.\n"
                         + "Reactivate the member before issuing a book.",
                         "Member Inactive",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
                 break;
 
             case BORROW_LIMIT_REACHED:
@@ -475,8 +462,7 @@ public class BorrowingController
                         "This member has reached their borrowing limit.\n"
                         + "Return an existing borrowed book before issuing another.",
                         "Borrowing Limit Reached",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
                 break;
 
             case BOOK_UNAVAILABLE:
@@ -484,8 +470,7 @@ public class BorrowingController
                         view,
                         "This book is no longer available.",
                         "Book Unavailable",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
                 break;
 
             case MEMBER_NOT_FOUND:
@@ -493,8 +478,7 @@ public class BorrowingController
                         view,
                         "The selected member could not be found.",
                         "Member Not Found",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
                 break;
 
             case MEMBERSHIP_NOT_FOUND:
@@ -502,8 +486,7 @@ public class BorrowingController
                         view,
                         "The member's membership type could not be found.",
                         "Membership Not Found",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
                 break;
 
             case BOOK_NOT_FOUND:
@@ -511,8 +494,7 @@ public class BorrowingController
                         view,
                         "The selected book could not be found.",
                         "Book Not Found",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
                 break;
 
             case INVALID_INPUT:
@@ -520,8 +502,7 @@ public class BorrowingController
                         view,
                         "Invalid member or book selection.",
                         "Invalid Selection",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
                 break;
 
             default:
@@ -529,8 +510,187 @@ public class BorrowingController
                         view,
                         "The book could not be issued.",
                         "Issue Failed",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
+                break;
+        }
+    }
+
+    private void renewBorrowing(ActionEvent event)
+    {
+        JTable table = view.getBorrowingTable();
+        int selectedRow = table.getSelectedRow();
+
+        if (selectedRow == -1)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a borrowing record to renew.",
+                    "No Selection",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        Object idValue = table.getModel().getValueAt(modelRow, 0);
+
+        if (idValue == null || !idValue.toString().matches("\\d+"))
+        {
+            return;
+        }
+
+        int borrowingId = Integer.parseInt(idValue.toString());
+
+        BorrowingDAO.RenewalInfo info =
+                borrowingDAO.getRenewalInfo(borrowingId);
+
+        if (info == null)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The borrowing record could not be found.",
+                    "Record Not Found",
+                    JOptionPane.WARNING_MESSAGE);
+            loadBorrowings();
+            return;
+        }
+
+        if (info.getRenewalCount() > 0)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "This book has already been renewed.",
+                    "Already Renewed",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (!"BORROWED".equalsIgnoreCase(info.getStatus()))
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Only active borrowings can be renewed.",
+                    "Renewal Not Allowed",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (info.getLoanDays() <= 0)
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "The member's membership type has an invalid loan duration.",
+                    "Invalid Loan Duration",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        LocalDate newDueDate = info.getNewDueDate();
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        addDetail(panel, "Book:", info.getBookTitle());
+
+        addDetail(
+                panel,
+                "Member:",
+                info.getMemberName() + " (" + info.getMemberCode() + ")");
+
+        addDetail(
+                panel,
+                "Current Due Date:",
+                info.getCurrentDueDate().toString());
+
+        addDetail(
+                panel,
+                "Additional Duration:",
+                info.getLoanDays() + " days");
+
+        addDetail(
+                panel,
+                "New Due Date:",
+                newDueDate.toString());
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                view,
+                panel,
+                "Confirm Borrowing Renewal",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
+
+        if (confirmation != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        BorrowingDAO.RenewalResult result =
+                borrowingDAO.renewBorrowing(borrowingId);
+
+        switch (result)
+        {
+            case SUCCESS:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Borrowing renewed successfully.\n\n"
+                        + "New due date: " + newDueDate,
+                        "Renewal Successful",
+                        JOptionPane.INFORMATION_MESSAGE);
+
+                loadBorrowings();
+                break;
+
+            case ALREADY_RENEWED:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This book has already been renewed.",
+                        "Already Renewed",
+                        JOptionPane.WARNING_MESSAGE);
+
+                loadBorrowings();
+                break;
+
+            case NOT_FOUND:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The borrowing record could not be found.",
+                        "Record Not Found",
+                        JOptionPane.WARNING_MESSAGE);
+
+                loadBorrowings();
+                break;
+
+            case NOT_ACTIVE:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Only active borrowings can be renewed.",
+                        "Renewal Not Allowed",
+                        JOptionPane.WARNING_MESSAGE);
+
+                loadBorrowings();
+                break;
+
+            case MEMBERSHIP_NOT_FOUND:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The member's membership type could not be found.",
+                        "Membership Not Found",
+                        JOptionPane.WARNING_MESSAGE);
+                break;
+
+            case INVALID_LOAN_PERIOD:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The membership loan duration is invalid.",
+                        "Invalid Loan Duration",
+                        JOptionPane.WARNING_MESSAGE);
+                break;
+
+            default:
+                JOptionPane.showMessageDialog(
+                        view,
+                        "The borrowing could not be renewed.",
+                        "Renewal Failed",
+                        JOptionPane.ERROR_MESSAGE);
                 break;
         }
     }
@@ -546,8 +706,7 @@ public class BorrowingController
                     view,
                     "Please select a borrowing record to return.",
                     "No Selection",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -565,7 +724,8 @@ public class BorrowingController
                 ? ""
                 : statusValue.toString().trim();
 
-        if (!"BORROWED".equalsIgnoreCase(status))
+        if (!"BORROWED".equalsIgnoreCase(status)
+                && !"RENEWED".equalsIgnoreCase(status))
         {
             String message;
 
@@ -588,8 +748,7 @@ public class BorrowingController
                     view,
                     message,
                     "Return Not Allowed",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -606,8 +765,7 @@ public class BorrowingController
                 "Confirm return of \"" + bookTitle
                 + "\" borrowed by " + memberName + "?",
                 "Confirm Return",
-                JOptionPane.YES_NO_OPTION
-        );
+                JOptionPane.YES_NO_OPTION);
 
         if (confirmation != JOptionPane.YES_OPTION)
         {
@@ -622,8 +780,7 @@ public class BorrowingController
                     view,
                     "Book returned successfully.",
                     "Success",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+                    JOptionPane.INFORMATION_MESSAGE);
 
             loadBorrowings();
             refreshBooks();
@@ -635,8 +792,7 @@ public class BorrowingController
                     "The book could not be returned. "
                     + "It may already have been returned or reported as lost or damaged.",
                     "Return Failed",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
 
             loadBorrowings();
         }
@@ -676,15 +832,19 @@ public class BorrowingController
                     view.getStatusComboBox().getSelectedItem() == null
                     ? "All"
                     : view.getStatusComboBox()
-                            .getSelectedItem().toString();
+                            .getSelectedItem().toString().trim();
+
+            if (selectedStatus.isEmpty())
+            {
+                selectedStatus = "All";
+            }
 
             List<Borrowing> borrowings =
                     borrowingDAO.getBorrowingsByStatus(
                             keyword,
                             fromDate,
                             toDate,
-                            selectedStatus
-                    );
+                            selectedStatus);
 
             DefaultTableModel model =
                     (DefaultTableModel) view.getBorrowingTable().getModel();
@@ -725,8 +885,7 @@ public class BorrowingController
                             view,
                             "No results found.",
                             "No Results",
-                            JOptionPane.INFORMATION_MESSAGE
-                    );
+                            JOptionPane.INFORMATION_MESSAGE);
                 }
             }
             else
@@ -742,8 +901,7 @@ public class BorrowingController
                     view,
                     "Unable to load borrowing records.",
                     "Loading Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -824,9 +982,7 @@ public class BorrowingController
                     writer.append(",");
                 }
 
-                writer.append(csvValue(
-                        table.getColumnName(column)
-                ));
+                writer.append(csvValue(table.getColumnName(column)));
             }
 
             writer.append("\n");
@@ -845,8 +1001,7 @@ public class BorrowingController
                     Object value = table.getValueAt(row, column);
 
                     writer.append(csvValue(
-                            value == null ? "" : value.toString()
-                    ));
+                            value == null ? "" : value.toString()));
                 }
 
                 writer.append("\n");
@@ -856,8 +1011,7 @@ public class BorrowingController
                     view,
                     "Borrowing records exported successfully.",
                     "Export Successful",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+                    JOptionPane.INFORMATION_MESSAGE);
         }
         catch (IOException e)
         {
@@ -865,8 +1019,7 @@ public class BorrowingController
                     view,
                     "Failed to export borrowing records: " + e.getMessage(),
                     "Export Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -888,8 +1041,7 @@ public class BorrowingController
                         view,
                         "No printers are available.",
                         "Print Error",
-                        JOptionPane.ERROR_MESSAGE
-                );
+                        JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
@@ -915,8 +1067,7 @@ public class BorrowingController
                             ? services[0]
                             : job.getPrintService(),
                     DocFlavor.SERVICE_FORMATTED.PRINTABLE,
-                    attributes
-            );
+                    attributes);
 
             if (selectedService == null)
             {
@@ -929,9 +1080,7 @@ public class BorrowingController
                     view.getBorrowingTable().getPrintable(
                             JTable.PrintMode.FIT_WIDTH,
                             null,
-                            null
-                    )
-            );
+                            null));
 
             job.print(attributes);
 
@@ -939,8 +1088,7 @@ public class BorrowingController
                     view,
                     "Borrowing records printed successfully.",
                     "Print",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
+                    JOptionPane.INFORMATION_MESSAGE);
         }
         catch (Exception e)
         {
@@ -948,8 +1096,7 @@ public class BorrowingController
                     view,
                     "Unable to print borrowing records: " + e.getMessage(),
                     "Print Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
