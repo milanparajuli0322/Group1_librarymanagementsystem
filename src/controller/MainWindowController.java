@@ -32,6 +32,7 @@ public class MainWindowController
     private final OverdueController overdueController;
     private final ReservationController reservationController;
     private final ReportsController reportsController;
+    private final FinesController finesController;
 
     public MainWindowController(MainWindow view)
     {
@@ -90,6 +91,7 @@ public class MainWindowController
 
         FinesPanel finesPanel = new FinesPanel();
         view.getContentPanel().add(finesPanel, "FINES");
+        finesController = new FinesController(finesPanel);
 
         SettingsPanel settingsPanel = new SettingsPanel();
         view.getContentPanel().add(settingsPanel, "SETTINGS");
