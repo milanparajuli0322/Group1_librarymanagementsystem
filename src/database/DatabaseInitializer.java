@@ -172,6 +172,54 @@ public class DatabaseInitializer
                         + "(member_id, book_id, status)"
                         + ") ENGINE=InnoDB"
                     );
+
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS fines ("
+                        + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                        + "member_id INT NOT NULL, "
+                        + "borrowing_id INT NULL, "
+                        + "report_id INT NULL, "
+                        + "reason VARCHAR(30) NOT NULL, "
+                        + "total_amount DECIMAL(10,2) NOT NULL, "
+                        + "paid_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00, "
+                        + "status VARCHAR(20) NOT NULL DEFAULT 'UNPAID', "
+                        + "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                        + "updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP "
+                        + "ON UPDATE CURRENT_TIMESTAMP, "
+                        + "CONSTRAINT fk_fine_member "
+                        + "FOREIGN KEY (member_id) REFERENCES members(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "CONSTRAINT fk_fine_borrowing "
+                        + "FOREIGN KEY (borrowing_id) REFERENCES borrowings(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "CONSTRAINT fk_fine_report "
+                        + "FOREIGN KEY (report_id) REFERENCES book_reports(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "UNIQUE KEY uq_fine_borrowing (borrowing_id), "
+                        + "UNIQUE KEY uq_fine_report (report_id), "
+                        + "INDEX idx_fine_member (member_id), "
+                        + "INDEX idx_fine_status (status)"
+                        + ") ENGINE=InnoDB"
+                    );
+
+                    statement.executeUpdate(
+                        "CREATE TABLE IF NOT EXISTS fine_payments ("
+                        + "id INT PRIMARY KEY AUTO_INCREMENT, "
+                        + "fine_id INT NOT NULL, "
+                        + "amount DECIMAL(10,2) NOT NULL, "
+                        + "payment_method VARCHAR(50) NOT NULL, "
+                        + "reference VARCHAR(100) NULL, "
+                        + "notes VARCHAR(255) NULL, "
+                        + "recorded_by INT NULL, "
+                        + "recorded_by_username VARCHAR(100) NOT NULL DEFAULT 'SYSTEM', "
+                        + "payment_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                        + "CONSTRAINT fk_payment_fine "
+                        + "FOREIGN KEY (fine_id) REFERENCES fines(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "INDEX idx_payment_fine (fine_id), "
+                        + "INDEX idx_payment_date (payment_date)"
+                        + ") ENGINE=InnoDB"
+                    );
                 }
 
                 addColumnIfMissing(
