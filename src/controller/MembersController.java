@@ -3,9 +3,12 @@ package controller;
 import dao.MemberDAO;
 import dao.MembershipDAO;
 import dao.BorrowingDAO;
+import dao.FineDAO;
 import model.Member;
 import model.Membership;
 import model.Borrowing;
+import model.Fine;
+import model.FinePayment;
 import model.UserSession;
 import view.MembersPanel;
 
@@ -14,6 +17,7 @@ import java.awt.Component;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JComboBox;
@@ -34,6 +38,7 @@ public class MembersController
     private final MemberDAO memberDAO;
     private final MembershipDAO membershipDAO;
     private final BorrowingDAO borrowingDAO;
+    private final FineDAO fineDAO;
 
     public MembersController(MembersPanel view)
     {
@@ -41,6 +46,7 @@ public class MembersController
         memberDAO = new MemberDAO();
         membershipDAO = new MembershipDAO();
         borrowingDAO = new BorrowingDAO();
+        fineDAO = new FineDAO();
 
         initializeListeners();
         configureTableTransparency();
@@ -151,7 +157,8 @@ public class MembersController
         view.addSortChangeListener(e -> loadMembers());
         view.addSearchListener(e -> searchMembers());
 
-        view.addClearListener(e -> {
+        view.addClearListener(e ->
+        {
             view.clearFilters();
             loadMembers();
         });
@@ -509,10 +516,7 @@ public class MembersController
                 }
             }
 
-            profilePanel.add(new JLabel("OUTSTANDING FINES"));
-            profilePanel.add(new JLabel(
-                    "Fine information is currently unavailable."
-            ));
+            addFineInformation(profilePanel, memberId);
 
             JScrollPane scrollPane = new JScrollPane(profilePanel);
             scrollPane.setPreferredSize(new java.awt.Dimension(430, 500));
@@ -527,6 +531,92 @@ public class MembersController
         catch (RuntimeException e)
         {
             showDatabaseError(e);
+        }
+    }
+
+    private void addFineInformation(JPanel profilePanel, int memberId)
+    {
+        profilePanel.add(new JLabel("OUTSTANDING FINES"));
+
+        List<Fine> memberFines = fineDAO.getFinesByMemberId(memberId);
+
+        BigDecimal outstandingTotal =
+                fineDAO.getOutstandingAmount(memberId);
+
+        profilePanel.add(new JLabel(
+                "Total Outstanding: NPR " + outstandingTotal.toPlainString()
+        ));
+
+        if (memberFines.isEmpty())
+        {
+            profilePanel.add(new JLabel("No fine records found."));
+        }
+        else
+        {
+            for (Fine fine : memberFines)
+            {
+                profilePanel.add(new JLabel(
+                        "Fine ID: " + fine.getId()
+                ));
+                profilePanel.add(new JLabel(
+                        "Reason: " + fine.getReason()
+                ));
+                profilePanel.add(new JLabel(
+                        "Total: NPR " + fine.getTotalAmount().toPlainString()
+                ));
+                profilePanel.add(new JLabel(
+                        "Paid: NPR " + fine.getPaidAmount().toPlainString()
+                ));
+                profilePanel.add(new JLabel(
+                        "Outstanding: NPR "
+                        + fine.getOutstandingAmount().toPlainString()
+                ));
+                profilePanel.add(new JLabel(
+                        "Status: " + fine.getStatus()
+                ));
+                profilePanel.add(new JLabel(" "));
+            }
+        }
+
+        profilePanel.add(new JLabel("PAYMENT HISTORY"));
+
+        List<FinePayment> paymentHistory =
+                fineDAO.getPaymentsByMemberId(memberId);
+
+        if (paymentHistory.isEmpty())
+        {
+            profilePanel.add(new JLabel("No payments recorded."));
+        }
+        else
+        {
+            for (FinePayment payment : paymentHistory)
+            {
+                profilePanel.add(new JLabel(
+                        "Fine ID: " + payment.getFineId()
+                ));
+                profilePanel.add(new JLabel(
+                        "Amount: NPR " + payment.getAmount().toPlainString()
+                ));
+                profilePanel.add(new JLabel(
+                        "Payment Method: " + payment.getPaymentMethod()
+                ));
+                profilePanel.add(new JLabel(
+                        "Payment Date: " + payment.getPaymentDate()
+                ));
+                profilePanel.add(new JLabel(
+                        "Recorded By: " + payment.getRecordedByUsername()
+                ));
+
+                if (payment.getReference() != null
+                        && !payment.getReference().trim().isEmpty())
+                {
+                    profilePanel.add(new JLabel(
+                            "Reference: " + payment.getReference()
+                    ));
+                }
+
+                profilePanel.add(new JLabel(" "));
+            }
         }
     }
 
@@ -896,6 +986,18 @@ public class MembersController
                         + "one or more active loans. Please process all "
                         + "outstanding book returns first.",
                         "Active Loans Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            if (fineDAO.hasFineRecordsForMember(id))
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member cannot be deleted because financial "
+                        + "records exist. Preserve the member's payment history.",
+                        "Financial Records Found",
                         JOptionPane.WARNING_MESSAGE
                 );
                 return;
