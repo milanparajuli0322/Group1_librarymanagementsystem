@@ -178,6 +178,7 @@ public class DatabaseInitializer
                         + "id INT PRIMARY KEY AUTO_INCREMENT, "
                         + "member_id INT NOT NULL, "
                         + "borrowing_id INT NULL, "
+                        + "overdue_borrowing_id INT NULL, "
                         + "report_id INT NULL, "
                         + "reason VARCHAR(30) NOT NULL, "
                         + "total_amount DECIMAL(10,2) NOT NULL, "
@@ -192,10 +193,14 @@ public class DatabaseInitializer
                         + "CONSTRAINT fk_fine_borrowing "
                         + "FOREIGN KEY (borrowing_id) REFERENCES borrowings(id) "
                         + "ON UPDATE CASCADE ON DELETE RESTRICT, "
+                        + "CONSTRAINT fk_fine_overdue_borrowing "
+                        + "FOREIGN KEY (overdue_borrowing_id) REFERENCES borrowings(id) "
+                        + "ON UPDATE CASCADE ON DELETE RESTRICT, "
                         + "CONSTRAINT fk_fine_report "
                         + "FOREIGN KEY (report_id) REFERENCES book_reports(id) "
                         + "ON UPDATE CASCADE ON DELETE RESTRICT, "
                         + "UNIQUE KEY uq_fine_borrowing (borrowing_id), "
+                        + "UNIQUE KEY uq_fine_overdue_borrowing (overdue_borrowing_id), "
                         + "UNIQUE KEY uq_fine_report (report_id), "
                         + "INDEX idx_fine_member (member_id), "
                         + "INDEX idx_fine_status (status)"
@@ -228,6 +233,34 @@ public class DatabaseInitializer
                     "renewal_count",
                     "ALTER TABLE borrowings "
                     + "ADD COLUMN renewal_count INT NOT NULL DEFAULT 0"
+                );
+
+                addColumnIfMissing(
+                    connection,
+                    "fines",
+                    "overdue_borrowing_id",
+                    "ALTER TABLE fines "
+                    + "ADD COLUMN overdue_borrowing_id INT NULL"
+                );
+
+                addForeignKeyIfMissing(
+                    connection,
+                    "fines",
+                    "fk_fine_overdue_borrowing",
+                    "ALTER TABLE fines "
+                    + "ADD CONSTRAINT fk_fine_overdue_borrowing "
+                    + "FOREIGN KEY (overdue_borrowing_id) "
+                    + "REFERENCES borrowings(id) "
+                    + "ON UPDATE CASCADE ON DELETE RESTRICT"
+                );
+
+                addUniqueKeyIfMissing(
+                    connection,
+                    "fines",
+                    "uq_fine_overdue_borrowing",
+                    "ALTER TABLE fines "
+                    + "ADD UNIQUE KEY uq_fine_overdue_borrowing "
+                    + "(overdue_borrowing_id)"
                 );
 
                 try (PreparedStatement insert = connection.prepareStatement(
@@ -441,6 +474,40 @@ public class DatabaseInitializer
         {
             check.setString(1, tableName);
             check.setString(2, constraintName);
+
+            try (ResultSet result = check.executeQuery())
+            {
+                if (result.next() && result.getInt(1) == 0)
+                {
+                    try (Statement statement =
+                            connection.createStatement())
+                    {
+                        statement.executeUpdate(sql);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void addUniqueKeyIfMissing(
+        Connection connection,
+        String tableName,
+        String indexName,
+        String sql
+    ) throws SQLException
+    {
+        String checkSql =
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS "
+            + "WHERE TABLE_SCHEMA = DATABASE() "
+            + "AND TABLE_NAME = ? "
+            + "AND INDEX_NAME = ? "
+            + "AND NON_UNIQUE = 0";
+
+        try (PreparedStatement check =
+                connection.prepareStatement(checkSql))
+        {
+            check.setString(1, tableName);
+            check.setString(2, indexName);
 
             try (ResultSet result = check.executeQuery())
             {
