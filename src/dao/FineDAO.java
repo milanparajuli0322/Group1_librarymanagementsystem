@@ -14,13 +14,147 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class FineDAO
 {
+    private static final BigDecimal OVERDUE_RATE =
+            new BigDecimal("100.00");
+
+    public int synchronizeOverdueFines()
+    {
+        String selectSql =
+                "SELECT b.id AS borrowing_id, b.member_id, "
+                + "DATEDIFF(COALESCE(b.returned_at, CURRENT_DATE), "
+                + "b.due_date) AS days_late "
+                + "FROM borrowings b "
+                + "WHERE b.status IN ('BORROWED', 'RETURNED') "
+                + "AND COALESCE(b.returned_at, CURRENT_DATE) > b.due_date";
+
+        String upsertSql =
+                "INSERT INTO fines "
+                + "(member_id, overdue_borrowing_id, reason, "
+                + "total_amount, paid_amount, status) "
+                + "VALUES (?, ?, 'OVERDUE', ?, 0.00, 'UNPAID') "
+                + "ON DUPLICATE KEY UPDATE "
+                + "total_amount = GREATEST(VALUES(total_amount), paid_amount), "
+                + "status = CASE "
+                + "WHEN paid_amount >= GREATEST(VALUES(total_amount), paid_amount) "
+                + "THEN 'PAID' "
+                + "WHEN paid_amount > 0 THEN 'PARTIALLY_PAID' "
+                + "ELSE 'UNPAID' END";
+
+        int processed = 0;
+
+        Mysqlconnection mysql = new Mysqlconnection();
+
+        try (Connection connection = mysql.openConnection())
+        {
+            connection.setAutoCommit(false);
+
+            try
+            {
+                try (PreparedStatement select =
+                        connection.prepareStatement(selectSql);
+                     ResultSet result = select.executeQuery();
+                     PreparedStatement upsert =
+                        connection.prepareStatement(upsertSql))
+                {
+                    while (result.next())
+                    {
+                        int borrowingId =
+                                result.getInt("borrowing_id");
+
+                        int memberId =
+                                result.getInt("member_id");
+
+                        long daysLate =
+                                result.getLong("days_late");
+
+                        if (daysLate <= 0)
+                        {
+                            continue;
+                        }
+
+                        BigDecimal amount = OVERDUE_RATE.multiply(
+                                BigDecimal.valueOf(daysLate)
+                        );
+
+                        upsert.setInt(1, memberId);
+                        upsert.setInt(2, borrowingId);
+                        upsert.setBigDecimal(3, amount);
+                        upsert.executeUpdate();
+
+                        processed++;
+                    }
+                }
+
+                connection.commit();
+                return processed;
+            }
+            catch (SQLException e)
+            {
+                connection.rollback();
+                throw e;
+            }
+            finally
+            {
+                connection.setAutoCommit(true);
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                    "Failed to synchronize overdue fines.", e);
+        }
+    }
+
+    public Map<Integer, BigDecimal> getOverdueFineAmounts()
+    {
+        String sql =
+                "SELECT overdue_borrowing_id, total_amount "
+                + "FROM fines "
+                + "WHERE reason = 'OVERDUE' "
+                + "AND overdue_borrowing_id IS NOT NULL";
+
+        Map<Integer, BigDecimal> amounts = new HashMap<>();
+
+        try
+        {
+            Mysqlconnection mysql = new Mysqlconnection();
+
+            try (Connection connection = mysql.openConnection();
+                 PreparedStatement statement =
+                        connection.prepareStatement(sql);
+                 ResultSet result = statement.executeQuery())
+            {
+                while (result.next())
+                {
+                    amounts.put(
+                            result.getInt("overdue_borrowing_id"),
+                            result.getBigDecimal("total_amount")
+                    );
+                }
+            }
+
+            return amounts;
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                    "Failed to retrieve overdue fine amounts.", e);
+        }
+    }
+
     public List<Fine> getAllFines()
     {
-        String sql = "SELECT f.*, m.name AS member_name, "
+        String sql =
+                "SELECT f.*, "
+                + "COALESCE(f.overdue_borrowing_id, f.borrowing_id) "
+                + "AS linked_borrowing_id, "
+                + "m.name AS member_name, "
                 + "m.member_id AS member_code "
                 + "FROM fines f "
                 + "JOIN members m ON f.member_id = m.id "
@@ -33,7 +167,8 @@ public class FineDAO
             Mysqlconnection mysql = new Mysqlconnection();
 
             try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql);
+                 PreparedStatement statement =
+                        connection.prepareStatement(sql);
                  ResultSet result = statement.executeQuery())
             {
                 while (result.next())
@@ -52,7 +187,11 @@ public class FineDAO
 
     public List<Fine> getFinesByMemberId(int memberId)
     {
-        String sql = "SELECT f.*, m.name AS member_name, "
+        String sql =
+                "SELECT f.*, "
+                + "COALESCE(f.overdue_borrowing_id, f.borrowing_id) "
+                + "AS linked_borrowing_id, "
+                + "m.name AS member_name, "
                 + "m.member_id AS member_code "
                 + "FROM fines f "
                 + "JOIN members m ON f.member_id = m.id "
@@ -66,7 +205,8 @@ public class FineDAO
             Mysqlconnection mysql = new Mysqlconnection();
 
             try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql))
+                 PreparedStatement statement =
+                        connection.prepareStatement(sql))
             {
                 statement.setInt(1, memberId);
 
@@ -83,13 +223,18 @@ public class FineDAO
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve member fines.", e);
+            throw new RuntimeException(
+                    "Failed to retrieve member fines.", e);
         }
     }
 
     public Fine getFineById(int fineId)
     {
-        String sql = "SELECT f.*, m.name AS member_name, "
+        String sql =
+                "SELECT f.*, "
+                + "COALESCE(f.overdue_borrowing_id, f.borrowing_id) "
+                + "AS linked_borrowing_id, "
+                + "m.name AS member_name, "
                 + "m.member_id AS member_code "
                 + "FROM fines f "
                 + "JOIN members m ON f.member_id = m.id "
@@ -100,7 +245,8 @@ public class FineDAO
             Mysqlconnection mysql = new Mysqlconnection();
 
             try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql))
+                 PreparedStatement statement =
+                        connection.prepareStatement(sql))
             {
                 statement.setInt(1, fineId);
 
@@ -123,7 +269,8 @@ public class FineDAO
 
     public List<FinePayment> getPaymentsByFineId(int fineId)
     {
-        String sql = "SELECT * FROM fine_payments "
+        String sql =
+                "SELECT * FROM fine_payments "
                 + "WHERE fine_id = ? "
                 + "ORDER BY payment_date DESC, id DESC";
 
@@ -134,7 +281,8 @@ public class FineDAO
             Mysqlconnection mysql = new Mysqlconnection();
 
             try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql))
+                 PreparedStatement statement =
+                        connection.prepareStatement(sql))
             {
                 statement.setInt(1, fineId);
 
@@ -151,13 +299,15 @@ public class FineDAO
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve payment history.", e);
+            throw new RuntimeException(
+                    "Failed to retrieve payment history.", e);
         }
     }
 
     public List<FinePayment> getPaymentsByMemberId(int memberId)
     {
-        String sql = "SELECT p.* FROM fine_payments p "
+        String sql =
+                "SELECT p.* FROM fine_payments p "
                 + "JOIN fines f ON p.fine_id = f.id "
                 + "WHERE f.member_id = ? "
                 + "ORDER BY p.payment_date DESC, p.id DESC";
@@ -169,7 +319,8 @@ public class FineDAO
             Mysqlconnection mysql = new Mysqlconnection();
 
             try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql))
+                 PreparedStatement statement =
+                        connection.prepareStatement(sql))
             {
                 statement.setInt(1, memberId);
 
@@ -186,13 +337,15 @@ public class FineDAO
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve member payment history.", e);
+            throw new RuntimeException(
+                    "Failed to retrieve member payment history.", e);
         }
     }
 
     public BigDecimal getOutstandingAmount(int memberId)
     {
-        String sql = "SELECT COALESCE(SUM(total_amount - paid_amount), 0) "
+        String sql =
+                "SELECT COALESCE(SUM(total_amount - paid_amount), 0) "
                 + "FROM fines WHERE member_id = ?";
 
         try
@@ -200,7 +353,8 @@ public class FineDAO
             Mysqlconnection mysql = new Mysqlconnection();
 
             try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql))
+                 PreparedStatement statement =
+                        connection.prepareStatement(sql))
             {
                 statement.setInt(1, memberId);
 
@@ -217,20 +371,23 @@ public class FineDAO
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve outstanding fines.", e);
+            throw new RuntimeException(
+                    "Failed to retrieve outstanding fines.", e);
         }
     }
 
     public boolean hasFineRecordsForMember(int memberId)
     {
-        String sql = "SELECT COUNT(*) FROM fines WHERE member_id = ?";
+        String sql =
+                "SELECT COUNT(*) FROM fines WHERE member_id = ?";
 
         try
         {
             Mysqlconnection mysql = new Mysqlconnection();
 
             try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql))
+                 PreparedStatement statement =
+                        connection.prepareStatement(sql))
             {
                 statement.setInt(1, memberId);
 
@@ -242,7 +399,8 @@ public class FineDAO
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to check member fine records.", e);
+            throw new RuntimeException(
+                    "Failed to check member fine records.", e);
         }
     }
 
@@ -255,7 +413,8 @@ public class FineDAO
     {
         if (quantity <= 0)
         {
-            throw new IllegalArgumentException("Quantity must be greater than zero.");
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero.");
         }
 
         String normalizedType = reportType == null
@@ -275,15 +434,15 @@ public class FineDAO
         else
         {
             throw new IllegalArgumentException(
-                    "Report type must be LOST or DAMAGED."
-            );
+                    "Report type must be LOST or DAMAGED.");
         }
 
         BigDecimal totalAmount = unitAmount.multiply(
                 BigDecimal.valueOf(quantity)
         );
 
-        String sql = "INSERT INTO fines "
+        String sql =
+                "INSERT INTO fines "
                 + "(member_id, borrowing_id, report_id, reason, "
                 + "total_amount, paid_amount, status) "
                 + "VALUES (?, ?, ?, ?, ?, 0.00, 'UNPAID')";
@@ -293,9 +452,10 @@ public class FineDAO
             Mysqlconnection mysql = new Mysqlconnection();
 
             try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(
-                         sql,
-                         Statement.RETURN_GENERATED_KEYS))
+                 PreparedStatement statement =
+                        connection.prepareStatement(
+                                sql,
+                                Statement.RETURN_GENERATED_KEYS))
             {
                 statement.setInt(1, memberId);
 
@@ -320,8 +480,11 @@ public class FineDAO
                     {
                         ActivityLogDAO.log(
                                 "FINE_CREATED",
-                                normalizedType + " fine created for member ID "
-                                + memberId + ", amount NPR " + totalAmount
+                                normalizedType
+                                + " fine created for member ID "
+                                + memberId
+                                + ", amount NPR "
+                                + totalAmount
                         );
 
                         return keys.getInt(1);
@@ -329,11 +492,13 @@ public class FineDAO
                 }
             }
 
-            throw new SQLException("Fine record could not be created.");
+            throw new SQLException(
+                    "Fine record could not be created.");
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to create fine record.", e);
+            throw new RuntimeException(
+                    "Failed to create fine record.", e);
         }
     }
 
@@ -344,36 +509,38 @@ public class FineDAO
             String reference,
             String notes)
     {
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0)
+        if (amount == null
+                || amount.compareTo(BigDecimal.ZERO) <= 0)
         {
             throw new IllegalArgumentException(
-                    "Payment amount must be greater than zero."
-            );
+                    "Payment amount must be greater than zero.");
         }
 
-        if (paymentMethod == null || paymentMethod.trim().isEmpty())
+        if (paymentMethod == null
+                || paymentMethod.trim().isEmpty())
         {
             throw new IllegalArgumentException(
-                    "Payment method is required."
-            );
+                    "Payment method is required.");
         }
 
         if (amount.scale() > 2)
         {
             throw new IllegalArgumentException(
-                    "Payment amount cannot have more than two decimal places."
-            );
+                    "Payment amount cannot have more than two decimal places.");
         }
 
-        String fineSql = "SELECT total_amount, paid_amount "
+        String fineSql =
+                "SELECT total_amount, paid_amount "
                 + "FROM fines WHERE id = ? FOR UPDATE";
 
-        String paymentSql = "INSERT INTO fine_payments "
+        String paymentSql =
+                "INSERT INTO fine_payments "
                 + "(fine_id, amount, payment_method, reference, notes, "
                 + "recorded_by, recorded_by_username) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-        String updateSql = "UPDATE fines "
+        String updateSql =
+                "UPDATE fines "
                 + "SET paid_amount = ?, status = ? WHERE id = ?";
 
         try
@@ -399,28 +566,32 @@ public class FineDAO
                             if (!result.next())
                             {
                                 throw new IllegalArgumentException(
-                                        "Fine record was not found."
-                                );
+                                        "Fine record was not found.");
                             }
 
-                            totalAmount = result.getBigDecimal("total_amount");
-                            paidAmount = result.getBigDecimal("paid_amount");
+                            totalAmount =
+                                    result.getBigDecimal("total_amount");
+
+                            paidAmount =
+                                    result.getBigDecimal("paid_amount");
                         }
                     }
 
-                    BigDecimal outstanding = totalAmount.subtract(paidAmount);
+                    BigDecimal outstanding =
+                            totalAmount.subtract(paidAmount);
 
                     if (amount.compareTo(outstanding) > 0)
                     {
                         throw new IllegalArgumentException(
                                 "Payment exceeds the outstanding amount of NPR "
-                                + outstanding.toPlainString()
-                        );
+                                + outstanding.toPlainString());
                     }
 
-                    BigDecimal newPaidAmount = paidAmount.add(amount);
+                    BigDecimal newPaidAmount =
+                            paidAmount.add(amount);
 
-                    String newStatus = newPaidAmount.compareTo(totalAmount) == 0
+                    String newStatus =
+                            newPaidAmount.compareTo(totalAmount) == 0
                             ? "PAID"
                             : "PARTIALLY_PAID";
 
@@ -430,7 +601,8 @@ public class FineDAO
                     if (UserSession.getCurrentUser() != null)
                     {
                         userId = UserSession.getCurrentUser().getId();
-                        username = UserSession.getCurrentUser().getUsername();
+                        username =
+                                UserSession.getCurrentUser().getUsername();
                     }
 
                     try (PreparedStatement statement =
@@ -468,8 +640,10 @@ public class FineDAO
 
                     ActivityLogDAO.log(
                             "FINE_PAYMENT_RECORDED",
-                            "Payment of NPR " + amount.toPlainString()
-                            + " recorded for fine ID " + fineId
+                            "Payment of NPR "
+                            + amount.toPlainString()
+                            + " recorded for fine ID "
+                            + fineId
                     );
 
                     return true;
@@ -493,7 +667,8 @@ public class FineDAO
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to record fine payment.", e);
+            throw new RuntimeException(
+                    "Failed to record fine payment.", e);
         }
     }
 
@@ -509,20 +684,22 @@ public class FineDAO
 
     private Fine mapFine(ResultSet result) throws SQLException
     {
-        Integer borrowingId = result.getInt("borrowing_id");
-        if (result.wasNull())
-        {
-            borrowingId = null;
-        }
+        int borrowingIdValue =
+                result.getInt("linked_borrowing_id");
 
-        Integer reportId = result.getInt("report_id");
-        if (result.wasNull())
-        {
-            reportId = null;
-        }
+        Integer borrowingId =
+                result.wasNull() ? null : borrowingIdValue;
 
-        BigDecimal total = result.getBigDecimal("total_amount");
-        BigDecimal paid = result.getBigDecimal("paid_amount");
+        int reportIdValue = result.getInt("report_id");
+
+        Integer reportId =
+                result.wasNull() ? null : reportIdValue;
+
+        BigDecimal total =
+                result.getBigDecimal("total_amount");
+
+        BigDecimal paid =
+                result.getBigDecimal("paid_amount");
 
         return new Fine(
                 result.getInt("id"),
@@ -540,12 +717,16 @@ public class FineDAO
         );
     }
 
-    private FinePayment mapPayment(ResultSet result) throws SQLException
+    private FinePayment mapPayment(ResultSet result)
+            throws SQLException
     {
         int recordedByValue = result.getInt("recorded_by");
-        Integer recordedBy = result.wasNull() ? null : recordedByValue;
 
-        Timestamp paymentTimestamp = result.getTimestamp("payment_date");
+        Integer recordedBy =
+                result.wasNull() ? null : recordedByValue;
+
+        Timestamp paymentTimestamp =
+                result.getTimestamp("payment_date");
 
         return new FinePayment(
                 result.getInt("id"),
