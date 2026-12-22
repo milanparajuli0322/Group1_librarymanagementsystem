@@ -7,9 +7,13 @@ import view.FinesPanel;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.GridLayout;
+import java.awt.Window;
+import java.awt.Toolkit;
 import java.math.BigDecimal;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -18,6 +22,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JViewport;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -395,69 +400,161 @@ public class FinesController
             List<FinePayment> payments =
                     fineDAO.getPaymentsByFineId(fineId);
 
-            DefaultTableModel model = new DefaultTableModel(
-                    new Object[]{
-                        "Payment ID",
-                        "Amount",
-                        "Method",
-                        "Reference",
-                        "Recorded By",
-                        "Payment Date",
-                        "Notes"
-                    },
-                    0
-            )
-            {
-                @Override
-                public boolean isCellEditable(int row, int column)
-                {
-                    return false;
-                }
-            };
+            JPanel historyPanel = new JPanel(
+                    new GridLayout(0, 1, 4, 5)
+            );
 
-            for (FinePayment payment : payments)
+            historyPanel.setBorder(
+                    BorderFactory.createEmptyBorder(10, 14, 10, 14)
+            );
+
+            historyPanel.add(createSectionLabel("FINE INFORMATION"));
+            historyPanel.add(createDetailLabel(
+                    "Fine ID: " + fine.getId()
+            ));
+            historyPanel.add(createDetailLabel(
+                    "Member: " + fine.getMemberName()
+            ));
+            historyPanel.add(createDetailLabel(
+                    "Member ID: " + fine.getMemberCode()
+            ));
+            historyPanel.add(createDetailLabel(
+                    "Reason: " + fine.getReason()
+            ));
+            historyPanel.add(createDetailLabel(
+                    "Created On: " + fine.getCreatedAt()
+            ));
+
+            if (fine.getBorrowingId() != null)
             {
-                model.addRow(new Object[]{
-                    payment.getId(),
-                    "NPR " + payment.getAmount().toPlainString(),
-                    payment.getPaymentMethod(),
-                    payment.getReference() == null
-                            ? "" : payment.getReference(),
-                    payment.getRecordedByUsername(),
-                    payment.getPaymentDate(),
-                    payment.getNotes() == null
-                            ? "" : payment.getNotes()
-                });
+                historyPanel.add(createDetailLabel(
+                        "Borrowing ID: " + fine.getBorrowingId()
+                ));
             }
 
-            JTable historyTable = new JTable(model);
-            historyTable.setAutoCreateRowSorter(true);
+            if (fine.getReportId() != null)
+            {
+                historyPanel.add(createDetailLabel(
+                        "Report ID: " + fine.getReportId()
+                ));
+            }
 
-            JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
-
-            panel.add(new JLabel("Fine ID: " + fine.getId()));
-            panel.add(new JLabel("Member: " + fine.getMemberName()));
-            panel.add(new JLabel("Reason: " + fine.getReason()));
-            panel.add(new JLabel(
-                    "Total: NPR " + fine.getTotalAmount().toPlainString()));
-            panel.add(new JLabel(
-                    "Paid: NPR " + fine.getPaidAmount().toPlainString()));
-            panel.add(new JLabel(
+            historyPanel.add(createDetailLabel(
+                    "Total Amount: NPR "
+                    + fine.getTotalAmount().toPlainString()
+            ));
+            historyPanel.add(createDetailLabel(
+                    "Total Paid: NPR "
+                    + fine.getPaidAmount().toPlainString()
+            ));
+            historyPanel.add(createDetailLabel(
                     "Outstanding: NPR "
-                    + fine.getOutstandingAmount().toPlainString()));
-            panel.add(new JLabel("Status: " + fine.getStatus()));
-            panel.add(new JLabel("Payment Transactions"));
+                    + fine.getOutstandingAmount().toPlainString()
+            ));
+            historyPanel.add(createDetailLabel(
+                    "Current Status: " + fine.getStatus()
+            ));
 
-            JScrollPane scrollPane = new JScrollPane(historyTable);
-            scrollPane.setPreferredSize(new java.awt.Dimension(750, 250));
-            panel.add(scrollPane);
+            historyPanel.add(createSectionLabel("PAYMENT HISTORY"));
 
-            JOptionPane.showMessageDialog(
-                    view,
-                    panel,
-                    "Fine Payment History",
-                    JOptionPane.INFORMATION_MESSAGE
+            if (payments.isEmpty())
+            {
+                historyPanel.add(createDetailLabel(
+                        "No payments have been recorded for this fine."
+                ));
+            }
+            else
+            {
+                int paymentNumber = 1;
+
+                for (FinePayment payment : payments)
+                {
+                    historyPanel.add(createDetailLabel(
+                            "PAYMENT " + paymentNumber++
+                    ));
+
+                    historyPanel.add(createDetailLabel(
+                            "Payment ID: " + payment.getId()
+                    ));
+                    historyPanel.add(createDetailLabel(
+                            "Amount: NPR "
+                            + payment.getAmount().toPlainString()
+                    ));
+                    historyPanel.add(createDetailLabel(
+                            "Payment Method: " + payment.getPaymentMethod()
+                    ));
+                    historyPanel.add(createDetailLabel(
+                            "Paid On: " + payment.getPaymentDate()
+                    ));
+                    historyPanel.add(createDetailLabel(
+                            "Recorded By: "
+                            + payment.getRecordedByUsername()
+                    ));
+
+                    if (payment.getReference() != null
+                            && !payment.getReference().trim().isEmpty())
+                    {
+                        historyPanel.add(createDetailLabel(
+                                "Reference: " + payment.getReference()
+                        ));
+                    }
+
+                    if (payment.getNotes() != null
+                            && !payment.getNotes().trim().isEmpty())
+                    {
+                        historyPanel.add(createDetailLabel(
+                                "Notes: " + payment.getNotes()
+                        ));
+                    }
+
+                    historyPanel.add(new JLabel(" "));
+                }
+            }
+
+            JScrollPane scrollPane = new JScrollPane(historyPanel);
+
+            scrollPane.setBorder(
+                    BorderFactory.createEmptyBorder()
             );
+
+            scrollPane.setHorizontalScrollBarPolicy(
+                    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+            );
+
+            Dimension screenSize =
+                    Toolkit.getDefaultToolkit().getScreenSize();
+
+            int preferredHeight =
+                    historyPanel.getPreferredSize().height + 5;
+
+            int preferredWidth = 430;
+
+            int maximumHeight =
+                    Math.max(250, screenSize.height - 160);
+
+            int dialogHeight =
+                    Math.min(preferredHeight, maximumHeight);
+
+            scrollPane.setPreferredSize(
+                    new Dimension(preferredWidth, dialogHeight)
+            );
+
+            Window parent = javax.swing.SwingUtilities.getWindowAncestor(view);
+
+            JOptionPane optionPane = new JOptionPane(
+                    scrollPane,
+                    JOptionPane.INFORMATION_MESSAGE,
+                    JOptionPane.DEFAULT_OPTION
+            );
+
+            javax.swing.JDialog dialog = optionPane.createDialog(
+                    parent,
+                    "Fine Payment History"
+            );
+
+            dialog.setResizable(false);
+            dialog.setLocationRelativeTo(view);
+            dialog.setVisible(true);
         }
         catch (RuntimeException e)
         {
@@ -468,5 +565,24 @@ public class FinesController
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    private JLabel createSectionLabel(String text)
+    {
+        JLabel label = new JLabel(text);
+        label.setFont(label.getFont().deriveFont(
+                java.awt.Font.BOLD, 13f
+        ));
+        label.setBorder(
+                BorderFactory.createEmptyBorder(8, 0, 3, 0)
+        );
+        return label;
+    }
+
+    private JLabel createDetailLabel(String text)
+    {
+        JLabel label = new JLabel(text);
+        label.setFont(label.getFont().deriveFont(12f));
+        return label;
     }
 }

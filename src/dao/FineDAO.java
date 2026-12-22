@@ -47,7 +47,6 @@ public class FineDAO
                 + "ELSE 'UNPAID' END";
 
         int processed = 0;
-
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection())
@@ -64,14 +63,9 @@ public class FineDAO
                 {
                     while (result.next())
                     {
-                        int borrowingId =
-                                result.getInt("borrowing_id");
-
-                        int memberId =
-                                result.getInt("member_id");
-
-                        long daysLate =
-                                result.getLong("days_late");
+                        int borrowingId = result.getInt("borrowing_id");
+                        int memberId = result.getInt("member_id");
+                        long daysLate = result.getLong("days_late");
 
                         if (daysLate <= 0)
                         {
@@ -272,7 +266,7 @@ public class FineDAO
         String sql =
                 "SELECT * FROM fine_payments "
                 + "WHERE fine_id = ? "
-                + "ORDER BY payment_date DESC, id DESC";
+                + "ORDER BY payment_date ASC, id ASC";
 
         List<FinePayment> payments = new ArrayList<>();
 
