@@ -1,5 +1,6 @@
 package controller;
 
+import dao.FineDAO;
 import view.MainWindow;
 import view.BooksPanel;
 import view.AccountsPanel;
@@ -38,6 +39,8 @@ public class MainWindowController
     {
         this.view = view;
         userController = new UserController();
+
+        new FineDAO().synchronizeOverdueFines();
 
         DashboardPanel dashboardPanel = new DashboardPanel();
 
@@ -79,7 +82,8 @@ public class MainWindowController
 
         ReservationsPanel reservationsPanel = new ReservationsPanel();
         view.getContentPanel().add(reservationsPanel, "RESERVATIONS");
-        reservationController = new ReservationController(reservationsPanel);
+        reservationController =
+                new ReservationController(reservationsPanel);
 
         ReportsPanel reportsPanel = new ReportsPanel();
         view.getContentPanel().add(reportsPanel, "REPORTS");
