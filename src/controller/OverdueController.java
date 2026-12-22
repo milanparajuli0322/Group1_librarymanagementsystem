@@ -1,27 +1,43 @@
 package controller;
 
 import dao.BorrowingDAO;
+import dao.FineDAO;
 import model.Borrowing;
 import view.OverduePanel;
 
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
+import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import javax.swing.JFileChooser;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.Timer;
+import javax.swing.JViewport;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import javax.print.DocFlavor;
 import javax.print.PrintService;
 import javax.print.ServiceUI;
@@ -33,21 +49,112 @@ public class OverdueController
 {
     private final OverduePanel view;
     private final BorrowingDAO borrowingDAO;
+    private final FineDAO fineDAO;
     private final Timer filterTimer;
 
     private boolean clearingFilters;
+    private boolean reminderShown;
     private String lastNoResultsQuery = "";
 
     public OverdueController(OverduePanel view)
     {
         this.view = view;
         borrowingDAO = new BorrowingDAO();
+        fineDAO = new FineDAO();
 
         filterTimer = new Timer(350, e -> loadOverdueBorrowings());
         filterTimer.setRepeats(false);
 
+        configureTableTransparency();
         initializeListeners();
         loadOverdueBorrowings();
+    }
+
+    private void configureTableTransparency()
+    {
+        JTable table = view.getOverdueTable();
+
+        table.setOpaque(false);
+        table.setBackground(new Color(0, 0, 0, 0));
+        table.setForeground(Color.WHITE);
+        table.setSelectionBackground(new Color(71, 85, 105));
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(new Color(148, 163, 184, 100));
+        table.setFillsViewportHeight(true);
+
+        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+
+                setOpaque(isSelected);
+
+                if (isSelected)
+                {
+                    setBackground(new Color(71, 85, 105));
+                    setForeground(Color.WHITE);
+                }
+                else
+                {
+                    setBackground(new Color(0, 0, 0, 0));
+                    setForeground(Color.WHITE);
+                }
+
+                return this;
+            }
+        });
+
+        JTableHeader header = table.getTableHeader();
+        header.setOpaque(true);
+        header.setBackground(new Color(30, 41, 59));
+        header.setForeground(Color.WHITE);
+
+        header.setDefaultRenderer(new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+
+                setOpaque(true);
+                setBackground(new Color(30, 41, 59));
+                setForeground(Color.WHITE);
+                setHorizontalAlignment(CENTER);
+
+                return this;
+            }
+        });
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+            viewport.setOpaque(false);
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane =
+                        (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.getViewport().setOpaque(false);
+            }
+        }
     }
 
     private void initializeListeners()
@@ -56,6 +163,25 @@ public class OverdueController
         view.addClearListener(e -> clearFilters());
         view.addExportListener(e -> exportCSV());
         view.addPrintListener(this::printOverdueRecords);
+
+        view.getOverdueTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    JTable table = view.getOverdueTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showOverdueDetails(row);
+                    }
+                }
+            }
+        });
 
         DocumentListener listener = new DocumentListener()
         {
@@ -86,6 +212,52 @@ public class OverdueController
 
         view.getToDateField().getDocument()
                 .addDocumentListener(listener);
+    }
+
+    private void showOverdueDetails(int selectedRow)
+    {
+        JTable table = view.getOverdueTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        String id = table.getModel().getValueAt(modelRow, 0).toString();
+        String memberInfo =
+                table.getModel().getValueAt(modelRow, 1).toString();
+        String bookTitle =
+                table.getModel().getValueAt(modelRow, 2).toString();
+        String borrowDate =
+                table.getModel().getValueAt(modelRow, 3).toString();
+        String dueDate =
+                table.getModel().getValueAt(modelRow, 4).toString();
+        String daysLate =
+                table.getModel().getValueAt(modelRow, 5).toString();
+        String fine =
+                table.getModel().getValueAt(modelRow, 6).toString();
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        addDetail(panel, "Borrowing ID:", id);
+        addDetail(panel, "Member:", memberInfo);
+        addDetail(panel, "Book:", bookTitle);
+        addDetail(panel, "Borrowed Date:", borrowDate);
+        addDetail(panel, "Due Date:", dueDate);
+        addDetail(panel, "Days Late:", daysLate);
+        addDetail(panel, "Calculated Fine:", fine);
+        addDetail(panel, "Status:", "OVERDUE");
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Overdue Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void addDetail(JPanel panel, String label, String value)
+    {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(
+                value == null || value.trim().isEmpty()
+                ? "Not assigned" : value));
     }
 
     private void scheduleFilter()
@@ -123,6 +295,8 @@ public class OverdueController
                 return;
             }
 
+            fineDAO.synchronizeOverdueFines();
+
             String keyword =
                     view.getMemberFilterField().getText().trim();
 
@@ -132,6 +306,9 @@ public class OverdueController
                             fromDate,
                             toDate
                     );
+
+            Map<Integer, BigDecimal> fineAmounts =
+                    fineDAO.getOverdueFineAmounts();
 
             DefaultTableModel model =
                     (DefaultTableModel) view.getOverdueTable().getModel();
@@ -147,6 +324,11 @@ public class OverdueController
                         today
                 );
 
+                BigDecimal fineAmount = fineAmounts.getOrDefault(
+                        borrowing.getId(),
+                        BigDecimal.ZERO
+                );
+
                 model.addRow(new Object[]{
                     borrowing.getId(),
                     borrowing.getMemberName()
@@ -155,8 +337,15 @@ public class OverdueController
                     borrowing.getBorrowDate(),
                     borrowing.getDueDate(),
                     daysLate,
-                    ""
+                    "NPR " + fineAmount.toPlainString()
                 });
+            }
+
+            if (!reminderShown && fromText.isEmpty()
+                    && toText.isEmpty() && keyword.isEmpty())
+            {
+                reminderShown = true;
+                showOverdueReminder(borrowings, fineAmounts);
             }
 
             boolean filterActive =
@@ -166,9 +355,8 @@ public class OverdueController
 
             if (filterActive && borrowings.isEmpty())
             {
-                String queryKey = keyword + "|"
-                        + fromText + "|"
-                        + toText;
+                String queryKey =
+                        keyword + "|" + fromText + "|" + toText;
 
                 if (!queryKey.equals(lastNoResultsQuery))
                 {
@@ -193,11 +381,56 @@ public class OverdueController
 
             JOptionPane.showMessageDialog(
                     view,
-                    "Unable to load overdue records.",
+                    "Unable to load overdue records.\n" + e.getMessage(),
                     "Loading Error",
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    private void showOverdueReminder(
+            List<Borrowing> borrowings,
+            Map<Integer, BigDecimal> fineAmounts)
+    {
+        if (borrowings.isEmpty())
+        {
+            return;
+        }
+
+        Set<String> members = new HashSet<>();
+        BigDecimal totalFine = BigDecimal.ZERO;
+
+        for (Borrowing borrowing : borrowings)
+        {
+            members.add(
+                    borrowing.getMemberName()
+                    + " (" + borrowing.getMemberCode() + ")"
+            );
+
+            totalFine = totalFine.add(
+                    fineAmounts.getOrDefault(
+                            borrowing.getId(),
+                            BigDecimal.ZERO
+                    )
+            );
+        }
+
+        StringBuilder message = new StringBuilder();
+
+        message.append("Overdue borrowing reminder\n\n");
+        message.append("Overdue books: ")
+                .append(borrowings.size()).append("\n");
+        message.append("Members affected: ")
+                .append(members.size()).append("\n");
+        message.append("Total calculated fines: NPR ")
+                .append(totalFine.toPlainString());
+
+        JOptionPane.showMessageDialog(
+                view,
+                message.toString(),
+                "Overdue Member Reminder",
+                JOptionPane.WARNING_MESSAGE
+        );
     }
 
     private void clearTable()
@@ -277,8 +510,7 @@ public class OverdueController
                 }
 
                 writer.append(csvValue(
-                        table.getColumnName(column)
-                ));
+                        table.getColumnName(column)));
             }
 
             writer.append("\n");
@@ -297,8 +529,7 @@ public class OverdueController
                     Object value = table.getValueAt(row, column);
 
                     writer.append(csvValue(
-                            value == null ? "" : value.toString()
-                    ));
+                            value == null ? "" : value.toString()));
                 }
 
                 writer.append("\n");

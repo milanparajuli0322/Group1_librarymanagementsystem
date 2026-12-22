@@ -5,14 +5,22 @@ import model.Membership;
 import model.UserSession;
 import view.MembershipPanel;
 
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.JViewport;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 public class MembershipController
 {
@@ -28,12 +36,183 @@ public class MembershipController
         loadMemberships();
     }
 
+    private void configureTableTransparency()
+    {
+        JTable table = view.getMembershipTable();
+
+        table.setOpaque(false);
+        table.setBackground(new Color(0, 0, 0, 0));
+        table.setForeground(new Color(248, 250, 252));
+        table.setSelectionBackground(new Color(71, 85, 105));
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(new Color(148, 163, 184, 100));
+        table.setShowGrid(true);
+        table.setFillsViewportHeight(true);
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                if (isSelected)
+                {
+                    setOpaque(true);
+                    setBackground(new Color(71, 85, 105));
+                    setForeground(Color.WHITE);
+                }
+                else
+                {
+                    setOpaque(false);
+                    setForeground(new Color(248, 250, 252));
+                }
+
+                return this;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        JTableHeader header = table.getTableHeader();
+
+        if (header != null)
+        {
+            header.setOpaque(true);
+            header.setBackground(new Color(30, 41, 59));
+            header.setForeground(Color.WHITE);
+
+            DefaultTableCellRenderer headerRenderer =
+                    new DefaultTableCellRenderer();
+
+            headerRenderer.setHorizontalAlignment(JLabel.CENTER);
+            headerRenderer.setOpaque(true);
+            headerRenderer.setBackground(new Color(30, 41, 59));
+            headerRenderer.setForeground(Color.WHITE);
+
+            header.setDefaultRenderer(headerRenderer);
+        }
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+            viewport.setOpaque(false);
+            viewport.setBackground(new Color(0, 0, 0, 0));
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane =
+                        (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.setBackground(new Color(0, 0, 0, 0));
+                scrollPane.getViewport().setOpaque(false);
+                scrollPane.getViewport().setBackground(
+                        new Color(0, 0, 0, 0)
+                );
+            }
+        }
+
+        table.repaint();
+    }
+
     private void initializeListeners()
     {
         view.addMembershipListener(e -> addMembership());
         view.editMembershipListener(e -> editMembership());
         view.deleteMembershipListener(e -> deleteMembership());
         view.refreshMembershipListener(e -> loadMemberships());
+
+        view.getMembershipTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2)
+                {
+                    JTable table = view.getMembershipTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row >= 0)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showMembershipDetails(row);
+                    }
+                }
+            }
+        });
+    }
+
+    private void showMembershipDetails(int selectedRow)
+    {
+        JTable table = view.getMembershipTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        String typeName = table.getModel().getValueAt(modelRow, 0).toString();
+        int borrowLimit = Integer.parseInt(
+                table.getModel().getValueAt(modelRow, 1).toString()
+        );
+        int loanDays = Integer.parseInt(
+                table.getModel().getValueAt(modelRow, 2).toString()
+        );
+
+        Membership membership = findMembership(typeName);
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        addDetail(
+                panel,
+                "Membership ID:",
+                membership == null ? "N/A" : String.valueOf(membership.getId())
+        );
+        addDetail(panel, "Membership Type:", typeName);
+        addDetail(panel, "Borrow Limit:", borrowLimit + " books");
+        addDetail(panel, "Loan Days:", loanDays + " days");
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Membership Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void addDetail(JPanel panel, String label, String value)
+    {
+        panel.add(new JLabel(label));
+        panel.add(new JLabel(
+                value == null || value.trim().isEmpty()
+                        ? "Not assigned"
+                        : value
+        ));
+    }
+
+    private Membership findMembership(String typeName)
+    {
+        List<Membership> memberships = membershipDAO.getAllMemberships();
+
+        for (Membership membership : memberships)
+        {
+            if (membership.getTypeName().equalsIgnoreCase(typeName))
+            {
+                return membership;
+            }
+        }
+
+        return null;
     }
 
     private void loadMemberships()
@@ -62,6 +241,7 @@ public class MembershipController
             }
 
             view.setMembershipTableModel(model);
+            configureTableTransparency();
         }
         catch (RuntimeException e)
         {
@@ -161,12 +341,14 @@ public class MembershipController
             return;
         }
 
-        String oldName = table.getValueAt(selectedRow, 0).toString();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        String oldName = table.getModel().getValueAt(modelRow, 0).toString();
         int borrowLimit = Integer.parseInt(
-                table.getValueAt(selectedRow, 1).toString()
+                table.getModel().getValueAt(modelRow, 1).toString()
         );
         int loanDays = Integer.parseInt(
-                table.getValueAt(selectedRow, 2).toString()
+                table.getModel().getValueAt(modelRow, 2).toString()
         );
 
         JTextField nameField = new JTextField(oldName);
@@ -196,8 +378,12 @@ public class MembershipController
 
         try
         {
-            int newBorrowLimit = Integer.parseInt(borrowLimitField.getText().trim());
-            int newLoanDays = Integer.parseInt(loanDaysField.getText().trim());
+            int newBorrowLimit = Integer.parseInt(
+                    borrowLimitField.getText().trim()
+            );
+            int newLoanDays = Integer.parseInt(
+                    loanDaysField.getText().trim()
+            );
 
             if (newName.isEmpty() || newBorrowLimit <= 0 || newLoanDays <= 0)
             {
@@ -268,7 +454,8 @@ public class MembershipController
             return;
         }
 
-        String name = table.getValueAt(selectedRow, 0).toString();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+        String name = table.getModel().getValueAt(modelRow, 0).toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,

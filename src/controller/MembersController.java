@@ -3,15 +3,21 @@ package controller;
 import dao.MemberDAO;
 import dao.MembershipDAO;
 import dao.BorrowingDAO;
+import dao.FineDAO;
 import model.Member;
 import model.Membership;
 import model.Borrowing;
+import model.Fine;
+import model.FinePayment;
 import model.UserSession;
 import view.MembersPanel;
 
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JComboBox;
@@ -21,7 +27,10 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.JViewport;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 public class MembersController
 {
@@ -29,6 +38,7 @@ public class MembersController
     private final MemberDAO memberDAO;
     private final MembershipDAO membershipDAO;
     private final BorrowingDAO borrowingDAO;
+    private final FineDAO fineDAO;
 
     public MembersController(MembersPanel view)
     {
@@ -36,9 +46,109 @@ public class MembersController
         memberDAO = new MemberDAO();
         membershipDAO = new MembershipDAO();
         borrowingDAO = new BorrowingDAO();
+        fineDAO = new FineDAO();
 
         initializeListeners();
+        configureTableTransparency();
         loadMembers();
+    }
+
+    public void refreshMembers()
+    {
+        loadMembers();
+    }
+
+    private void configureTableTransparency()
+    {
+        JTable table = view.getMembersTable();
+
+        table.setOpaque(false);
+        table.setBackground(new Color(0, 0, 0, 0));
+        table.setForeground(new Color(248, 250, 252));
+        table.setSelectionBackground(new Color(71, 85, 105));
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(new Color(148, 163, 184, 100));
+        table.setShowGrid(true);
+        table.setFillsViewportHeight(true);
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                if (isSelected)
+                {
+                    setOpaque(true);
+                    setBackground(new Color(71, 85, 105));
+                    setForeground(Color.WHITE);
+                }
+                else
+                {
+                    setOpaque(false);
+                    setForeground(new Color(248, 250, 252));
+                }
+
+                return this;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        JTableHeader header = table.getTableHeader();
+
+        if (header != null)
+        {
+            header.setOpaque(true);
+            header.setBackground(new Color(30, 41, 59));
+            header.setForeground(Color.WHITE);
+
+            DefaultTableCellRenderer headerRenderer =
+                    new DefaultTableCellRenderer();
+
+            headerRenderer.setHorizontalAlignment(JLabel.CENTER);
+            headerRenderer.setOpaque(true);
+            headerRenderer.setBackground(new Color(30, 41, 59));
+            headerRenderer.setForeground(Color.WHITE);
+
+            header.setDefaultRenderer(headerRenderer);
+        }
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+            viewport.setOpaque(false);
+            viewport.setBackground(new Color(0, 0, 0, 0));
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane =
+                        (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.setBackground(new Color(0, 0, 0, 0));
+                scrollPane.getViewport().setOpaque(false);
+                scrollPane.getViewport().setBackground(
+                        new Color(0, 0, 0, 0)
+                );
+            }
+        }
+
+        table.repaint();
     }
 
     private void initializeListeners()
@@ -46,13 +156,14 @@ public class MembersController
         view.addMemberListener(e -> addMember());
         view.editMemberListener(e -> editMember());
         view.deleteMemberListener(e -> deleteMember());
-        view.refreshMemberListener(e -> loadMembers());
+        view.refreshMemberListener(e -> refreshMembers());
 
         view.addFilterChangeListener(e -> loadMembers());
         view.addSortChangeListener(e -> loadMembers());
         view.addSearchListener(e -> searchMembers());
 
-        view.addClearListener(e -> {
+        view.addClearListener(e ->
+        {
             view.clearFilters();
             loadMembers();
         });
@@ -410,10 +521,7 @@ public class MembersController
                 }
             }
 
-            profilePanel.add(new JLabel("OUTSTANDING FINES"));
-            profilePanel.add(new JLabel(
-                    "Fine information is currently unavailable."
-            ));
+            addFineInformation(profilePanel, memberId);
 
             JScrollPane scrollPane = new JScrollPane(profilePanel);
             scrollPane.setPreferredSize(new java.awt.Dimension(430, 500));
@@ -428,6 +536,92 @@ public class MembersController
         catch (RuntimeException e)
         {
             showDatabaseError(e);
+        }
+    }
+
+    private void addFineInformation(JPanel profilePanel, int memberId)
+    {
+        profilePanel.add(new JLabel("OUTSTANDING FINES"));
+
+        List<Fine> memberFines = fineDAO.getFinesByMemberId(memberId);
+
+        BigDecimal outstandingTotal =
+                fineDAO.getOutstandingAmount(memberId);
+
+        profilePanel.add(new JLabel(
+                "Total Outstanding: NPR " + outstandingTotal.toPlainString()
+        ));
+
+        if (memberFines.isEmpty())
+        {
+            profilePanel.add(new JLabel("No fine records found."));
+        }
+        else
+        {
+            for (Fine fine : memberFines)
+            {
+                profilePanel.add(new JLabel(
+                        "Fine ID: " + fine.getId()
+                ));
+                profilePanel.add(new JLabel(
+                        "Reason: " + fine.getReason()
+                ));
+                profilePanel.add(new JLabel(
+                        "Total: NPR " + fine.getTotalAmount().toPlainString()
+                ));
+                profilePanel.add(new JLabel(
+                        "Paid: NPR " + fine.getPaidAmount().toPlainString()
+                ));
+                profilePanel.add(new JLabel(
+                        "Outstanding: NPR "
+                        + fine.getOutstandingAmount().toPlainString()
+                ));
+                profilePanel.add(new JLabel(
+                        "Status: " + fine.getStatus()
+                ));
+                profilePanel.add(new JLabel(" "));
+            }
+        }
+
+        profilePanel.add(new JLabel("PAYMENT HISTORY"));
+
+        List<FinePayment> paymentHistory =
+                fineDAO.getPaymentsByMemberId(memberId);
+
+        if (paymentHistory.isEmpty())
+        {
+            profilePanel.add(new JLabel("No payments recorded."));
+        }
+        else
+        {
+            for (FinePayment payment : paymentHistory)
+            {
+                profilePanel.add(new JLabel(
+                        "Fine ID: " + payment.getFineId()
+                ));
+                profilePanel.add(new JLabel(
+                        "Amount: NPR " + payment.getAmount().toPlainString()
+                ));
+                profilePanel.add(new JLabel(
+                        "Payment Method: " + payment.getPaymentMethod()
+                ));
+                profilePanel.add(new JLabel(
+                        "Payment Date: " + payment.getPaymentDate()
+                ));
+                profilePanel.add(new JLabel(
+                        "Recorded By: " + payment.getRecordedByUsername()
+                ));
+
+                if (payment.getReference() != null
+                        && !payment.getReference().trim().isEmpty())
+                {
+                    profilePanel.add(new JLabel(
+                            "Reference: " + payment.getReference()
+                    ));
+                }
+
+                profilePanel.add(new JLabel(" "));
+            }
         }
     }
 
@@ -486,6 +680,7 @@ public class MembersController
             }
 
             view.setMembersTableModel(model);
+            configureTableTransparency();
 
             if (showNoResults && !keyword.isEmpty() && members.isEmpty())
             {
@@ -796,6 +991,18 @@ public class MembersController
                         + "one or more active loans. Please process all "
                         + "outstanding book returns first.",
                         "Active Loans Found",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            if (fineDAO.hasFineRecordsForMember(id))
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This member cannot be deleted because financial "
+                        + "records exist. Preserve the member's payment history.",
+                        "Financial Records Found",
                         JOptionPane.WARNING_MESSAGE
                 );
                 return;

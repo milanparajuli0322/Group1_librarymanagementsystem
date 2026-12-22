@@ -13,10 +13,20 @@ public class Borrowing
     private LocalDate borrowDate;
     private LocalDate dueDate;
     private String status;
+    private int renewalCount;
 
     public Borrowing(int id, int memberId, int bookId,
             String memberName, String memberCode, String bookTitle,
             LocalDate borrowDate, LocalDate dueDate, String status)
+    {
+        this(id, memberId, bookId, memberName, memberCode,
+                bookTitle, borrowDate, dueDate, status, 0);
+    }
+
+    public Borrowing(int id, int memberId, int bookId,
+            String memberName, String memberCode, String bookTitle,
+            LocalDate borrowDate, LocalDate dueDate, String status,
+            int renewalCount)
     {
         this.id = id;
         this.memberId = memberId;
@@ -27,6 +37,7 @@ public class Borrowing
         this.borrowDate = borrowDate;
         this.dueDate = dueDate;
         this.status = status;
+        this.renewalCount = renewalCount;
     }
 
     public int getId()
@@ -72,5 +83,10 @@ public class Borrowing
     public String getStatus()
     {
         return status;
+    }
+
+    public int getRenewalCount()
+    {
+        return renewalCount;
     }
 }

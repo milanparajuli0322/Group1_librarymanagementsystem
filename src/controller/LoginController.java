@@ -14,6 +14,7 @@ public class LoginController
     private final LoginFrame view;
     private final UserDAO userDAO;
     private final ActivityLogDAO activityLogDAO;
+    private final ForgotPasswordController forgotPasswordController;
 
     private User authenticatedUser;
 
@@ -22,6 +23,7 @@ public class LoginController
         this.view = view;
         userDAO = new UserDAO();
         activityLogDAO = new ActivityLogDAO();
+        forgotPasswordController = new ForgotPasswordController(view);
 
         initializeListeners();
     }
@@ -32,6 +34,7 @@ public class LoginController
         view.addClearListener(e -> handleClear());
         view.addUsernameEnterListener(e -> view.focusPassword());
         view.addPasswordEnterListener(e -> handleLogin());
+        view.addForgotPasswordListener(e -> forgotPasswordController.startForgotPassword());
     }
 
     private void handleLogin()
@@ -83,8 +86,7 @@ public class LoginController
 
     private void showLockedMessage(String username)
     {
-        long remaining =
-                getRemainingLockTime(username);
+        long remaining = getRemainingLockTime(username);
 
         JOptionPane.showMessageDialog(
                 view,
@@ -123,8 +125,7 @@ public class LoginController
             return false;
         }
 
-        boolean loginSuccessful =
-                userDAO.findUser(cleanUsername, password);
+        boolean loginSuccessful = userDAO.findUser(cleanUsername, password);
 
         if (loginSuccessful)
         {

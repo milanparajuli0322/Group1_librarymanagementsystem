@@ -1,8 +1,10 @@
 package controller;
 
+import dao.FineDAO;
 import view.MainWindow;
 import view.BooksPanel;
 import view.AccountsPanel;
+import view.CategoryPanel;
 import view.MembershipPanel;
 import view.MembersPanel;
 import view.SettingsPanel;
@@ -10,20 +12,20 @@ import view.BorrowingPanel;
 import view.OverduePanel;
 import view.ReservationsPanel;
 import view.ReportsPanel;
+import view.DashboardPanel;
+import view.FinesPanel;
 
 import javax.swing.JPanel;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.SwingConstants;
-
-import java.awt.Font;
 
 public class MainWindowController
 {
     private final MainWindow view;
     private final UserController userController;
+    private final DashboardController dashboardController;
     private final BookController bookController;
     private final AccountController accountController;
+    private final CategoryController categoryController;
     private final MembershipController membershipController;
     private final MembersController membersController;
     private final SettingsController settingsController;
@@ -31,17 +33,28 @@ public class MainWindowController
     private final OverdueController overdueController;
     private final ReservationController reservationController;
     private final ReportsController reportsController;
+    private final FinesController finesController;
 
     public MainWindowController(MainWindow view)
     {
         this.view = view;
         userController = new UserController();
 
-        initializePages();
+        new FineDAO().synchronizeOverdueFines();
+
+        DashboardPanel dashboardPanel = new DashboardPanel();
+
+        initializePages(dashboardPanel);
+
+        dashboardController = new DashboardController(dashboardPanel);
 
         BooksPanel booksPanel = new BooksPanel();
         view.getContentPanel().add(booksPanel, "BOOKS");
         bookController = new BookController(booksPanel);
+
+        CategoryPanel categoryPanel = new CategoryPanel();
+        view.getContentPanel().add(categoryPanel, "CATEGORIES");
+        categoryController = new CategoryController(categoryPanel);
 
         AccountsPanel accountsOptions = new AccountsPanel();
         view.getContentPanel().add(accountsOptions, "ACCOUNTS");
@@ -78,13 +91,17 @@ public class MainWindowController
                 membersController
         );
 
+        FinesPanel finesPanel = new FinesPanel();
+        view.getContentPanel().add(finesPanel, "FINES");
+        finesController = new FinesController(finesPanel);
+
         SettingsPanel settingsPanel = new SettingsPanel();
         view.getContentPanel().add(settingsPanel, "SETTINGS");
 
         SessionTimeoutManager sessionTimeoutManager =
                 new SessionTimeoutManager(view);
 
-        view.setSessionTimeoutManager(sessionTimeoutManager);
+        view.setStopTimeoutCallback(sessionTimeoutManager::stop);
 
         settingsController = new SettingsController(
                 settingsPanel,
@@ -98,38 +115,41 @@ public class MainWindowController
         sessionTimeoutManager.start();
     }
 
-    private void initializePages()
+    private void initializePages(DashboardPanel dashboardPanel)
     {
         view.setContentLayout();
 
         JPanel contentPanel = view.getContentPanel();
 
-        contentPanel.add(new view.DashboardPanel(), "DASHBOARD");
-        contentPanel.add(createPlaceholder("Fines"), "FINES");
+        contentPanel.add(dashboardPanel, "DASHBOARD");
 
         view.showPage("DASHBOARD");
     }
 
-    private JPanel createPlaceholder(String title)
-    {
-        JPanel panel = new JPanel();
-
-        JLabel label = new JLabel(
-                title + " Page",
-                SwingConstants.CENTER
-        );
-
-        label.setFont(new Font("Arial", Font.BOLD, 24));
-        panel.add(label);
-
-        return panel;
-    }
-
     private void initializeListeners()
     {
-        view.addDashboardListener(e -> view.showPage("DASHBOARD"));
-        view.addBooksListener(e -> view.showPage("BOOKS"));
-        view.addMembersListener(e -> view.showPage("MEMBERS"));
+        view.addDashboardListener(e ->
+        {
+            view.showPage("DASHBOARD");
+            dashboardController.refreshDashboard();
+        });
+
+        view.addBooksListener(e ->
+        {
+            view.showPage("BOOKS");
+            bookController.refreshBooks();
+        });
+
+        view.addCategoriesListener(e ->
+        {
+            view.showPage("CATEGORIES");
+        });
+
+        view.addMembersListener(e ->
+        {
+            view.showPage("MEMBERS");
+            membersController.refreshMembers();
+        });
 
         view.addMembershipListener(e ->
         {
@@ -143,12 +163,39 @@ public class MainWindowController
             }
         });
 
-        view.addBorrowingListener(e -> view.showPage("BORROWING"));
-        view.addOverdueListener(e -> view.showPage("OVERDUE"));
-        view.addReservationsListener(e -> view.showPage("RESERVATIONS"));
-        view.addFinesListener(e -> view.showPage("FINES"));
-        view.addReportsListener(e -> view.showPage("REPORTS"));
-        view.addAccountsListener(e -> view.showPage("ACCOUNTS"));
+        view.addBorrowingListener(e ->
+        {
+            view.showPage("BORROWING");
+            borrowingController.refreshBorrowings();
+        });
+
+        view.addOverdueListener(e ->
+        {
+            view.showPage("OVERDUE");
+        });
+
+        view.addReservationsListener(e ->
+        {
+            view.showPage("RESERVATIONS");
+            reservationController.refreshReservations();
+        });
+
+        view.addFinesListener(e ->
+        {
+            view.showPage("FINES");
+            finesController.refreshFines();
+        });
+
+        view.addReportsListener(e ->
+        {
+            view.showPage("REPORTS");
+            reportsController.refreshReports();
+        });
+
+        view.addAccountsListener(e ->
+        {
+            view.showPage("ACCOUNTS");
+        });
 
         view.addSettingsListener(e ->
         {

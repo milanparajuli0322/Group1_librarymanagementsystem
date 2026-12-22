@@ -7,10 +7,6 @@ import view.LoginFrame;
 import view.AccountsPanel;
 
 import javax.swing.JOptionPane;
-import javax.swing.JPasswordField;
-import javax.swing.JPanel;
-import javax.swing.JLabel;
-import java.awt.GridLayout;
 
 public class AccountController
 {
@@ -18,6 +14,7 @@ public class AccountController
     private final AccountsPanel accountsOptions;
     private final UserController userController;
     private final ManageAccountController manageAccountsController;
+    private final ChangePasswordController changePasswordController;
 
     public AccountController(
             MainWindow parent,
@@ -33,6 +30,8 @@ public class AccountController
                 userController
         );
 
+        changePasswordController = new ChangePasswordController(parent);
+
         initializeListeners();
     }
 
@@ -43,72 +42,12 @@ public class AccountController
         );
 
         accountsOptions.addChangePasswordListener(
-                e -> changeOwnPassword()
+                e -> changePasswordController.startChangePassword()
         );
 
         accountsOptions.addLogoutListener(
                 e -> logout()
         );
-    }
-
-    private void changeOwnPassword()
-    {
-        if (!userController.isLoggedIn())
-        {
-            showMessage("You must be logged in to change your password.");
-            return;
-        }
-
-        JPasswordField currentPasswordField = new JPasswordField();
-        JPasswordField newPasswordField = new JPasswordField();
-        JPasswordField confirmPasswordField = new JPasswordField();
-
-        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
-
-        panel.add(new JLabel("Current Password:"));
-        panel.add(currentPasswordField);
-        panel.add(new JLabel("New Password:"));
-        panel.add(newPasswordField);
-        panel.add(new JLabel("Confirm New Password:"));
-        panel.add(confirmPasswordField);
-
-        int result = JOptionPane.showConfirmDialog(
-                parent,
-                panel,
-                "Change Own Password",
-                JOptionPane.OK_CANCEL_OPTION,
-                JOptionPane.PLAIN_MESSAGE
-        );
-
-        if (result != JOptionPane.OK_OPTION)
-        {
-            return;
-        }
-
-        String currentPassword = new String(currentPasswordField.getPassword());
-        String newPassword = new String(newPasswordField.getPassword());
-        String confirmPassword = new String(confirmPasswordField.getPassword());
-
-        if (!userController.isValidPassword(newPassword))
-        {
-            showMessage("New password must be at least 8 characters and contain uppercase, lowercase, and a number.");
-            return;
-        }
-
-        if (!newPassword.equals(confirmPassword))
-        {
-            showMessage("New password and confirmation do not match.");
-            return;
-        }
-
-        if (userController.changeOwnPassword(currentPassword, newPassword))
-        {
-            showMessage("Your password has been changed successfully.");
-        }
-        else
-        {
-            showMessage("Password change failed. Check your current password and ensure your new password is different.");
-        }
     }
 
     private void logout()
@@ -154,15 +93,5 @@ public class AccountController
 
         loginFrame.setLocationRelativeTo(null);
         loginFrame.setVisible(true);
-    }
-
-    private void showMessage(String message)
-    {
-        JOptionPane.showMessageDialog(
-                parent,
-                message,
-                "Account Management",
-                JOptionPane.INFORMATION_MESSAGE
-        );
     }
 }

@@ -3,11 +3,13 @@ package dao;
 import database.Mysqlconnection;
 import model.Book;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -366,6 +368,10 @@ public class BookDAO
             return false;
         }
 
+        BigDecimal fineAmount = "LOST".equals(reportType)
+                ? new BigDecimal("1000.00")
+                : new BigDecimal("500.00");
+
         String selectBorrowingSQL =
                 "SELECT id FROM borrowings "
                 + "WHERE id=? AND book_id=? AND member_id=? "
@@ -375,6 +381,12 @@ public class BookDAO
                 "INSERT INTO book_reports "
                 + "(book_id, borrowing_id, member_id, report_type, quantity, report_date, description) "
                 + "VALUES (?, ?, ?, ?, 1, ?, ?)";
+
+        String insertFineSQL =
+                "INSERT INTO fines "
+                + "(member_id, borrowing_id, report_id, reason, "
+                + "total_amount, paid_amount, status) "
+                + "VALUES (?, ?, ?, ?, ?, 0.00, 'UNPAID')";
 
         String updateBorrowingSQL =
                 "UPDATE borrowings SET status=?, returned_at=CURRENT_DATE "
@@ -409,8 +421,12 @@ public class BookDAO
                     return false;
                 }
 
+                int reportId;
+
                 try (PreparedStatement statement =
-                        connection.prepareStatement(insertReportSQL))
+                        connection.prepareStatement(
+                                insertReportSQL,
+                                Statement.RETURN_GENERATED_KEYS))
                 {
                     statement.setInt(1, bookId);
                     statement.setInt(2, borrowingId);
@@ -423,6 +439,33 @@ public class BookDAO
                     {
                         connection.rollback();
                         return false;
+                    }
+
+                    try (ResultSet keys = statement.getGeneratedKeys())
+                    {
+                        if (!keys.next())
+                        {
+                            throw new SQLException(
+                                    "Unable to retrieve the generated book report ID.");
+                        }
+
+                        reportId = keys.getInt(1);
+                    }
+                }
+
+                try (PreparedStatement statement =
+                        connection.prepareStatement(insertFineSQL))
+                {
+                    statement.setInt(1, memberId);
+                    statement.setInt(2, borrowingId);
+                    statement.setInt(3, reportId);
+                    statement.setString(4, reportType);
+                    statement.setBigDecimal(5, fineAmount);
+
+                    if (statement.executeUpdate() <= 0)
+                    {
+                        throw new SQLException(
+                                "Unable to create the corresponding fine record.");
                     }
                 }
 
@@ -447,6 +490,7 @@ public class BookDAO
                                 + " reported as " + reportType
                                 + " | Borrowing ID: " + borrowingId
                                 + " | Member ID: " + memberId
+                                + " | Fine: NPR " + fineAmount
                                 + (description == null || description.trim().isEmpty()
                                         ? ""
                                         : " | Description: " + description.trim())
@@ -459,10 +503,14 @@ public class BookDAO
                 connection.rollback();
                 throw e;
             }
+            finally
+            {
+                connection.setAutoCommit(true);
+            }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to record book report.", e);
+            throw new RuntimeException("Failed to record book report and fine.", e);
         }
     }
 

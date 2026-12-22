@@ -3,36 +3,12 @@ package view;
 import java.awt.event.ActionListener;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.table.DefaultTableModel;
 
 public class OverduePanel extends javax.swing.JPanel
 {
     public OverduePanel()
     {
         initComponents();
-
-        overduetable.setModel(new DefaultTableModel(
-                new Object[][]{},
-                new String[]{
-                    "ID", "Member", "Book",
-                    "Borrowed", "Due", "Days Late", "Fine"
-                }
-        )
-        {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {
-                return false;
-            }
-        });
-
-        overduetable.setSelectionMode(
-                javax.swing.ListSelectionModel.SINGLE_SELECTION
-        );
-
-        overduedescriptionlabel.setText(
-                "Active loans that have passed their due date."
-        );
     }
 
     public JTable getOverdueTable()
@@ -121,12 +97,15 @@ public class OverduePanel extends javax.swing.JPanel
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         setBackground(new java.awt.Color(255, 255, 255));
+        setOpaque(false);
         setPreferredSize(new java.awt.Dimension(799, 699));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         overduebottompanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        overduebottompanel.setOpaque(false);
         overduebottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
+        overduetable.setForeground(new java.awt.Color(255, 255, 255));
         overduetable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null},
@@ -138,6 +117,7 @@ public class OverduePanel extends javax.swing.JPanel
                 "ID", "Member", "Book", "Borrowed", "Due", "Days Late", "Fine"
             }
         ));
+        overduetable.setOpaque(false);
         jScrollPane5.setViewportView(overduetable);
 
         overduebottompanel.add(jScrollPane5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));
@@ -145,27 +125,34 @@ public class OverduePanel extends javax.swing.JPanel
         add(overduebottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 200, 760, 480));
 
         overduetoppanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        overduetoppanel.setOpaque(false);
         overduetoppanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        overduelabel.setFont(new java.awt.Font("Segoe UI", 1, 30)); // NOI18N
-        overduelabel.setText("Overdue");
+        overduelabel.setFont(new java.awt.Font("Liberation Sans", 1, 30)); // NOI18N
+        overduelabel.setForeground(new java.awt.Color(255, 255, 255));
+        overduelabel.setText("Overdues");
         overduetoppanel.add(overduelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
 
+        overduedescriptionlabel.setForeground(new java.awt.Color(255, 255, 255));
         overduedescriptionlabel.setText("Loans past their due data.");
         overduetoppanel.add(overduedescriptionlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 50, -1, -1));
 
         add(overduetoppanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 760, 80));
 
         overduelistlabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        overduelistlabel.setForeground(new java.awt.Color(255, 255, 255));
         overduelistlabel.setText("Overdue List");
         add(overduelistlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 110, 120, 30));
 
+        overduetolabel.setForeground(new java.awt.Color(255, 255, 255));
         overduetolabel.setText("To :");
         add(overduetolabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 150, -1, 30));
 
+        overduefromlabel.setForeground(new java.awt.Color(255, 255, 255));
         overduefromlabel.setText("Due From(yyyy-mm-dd) :");
         add(overduefromlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 150, -1, 30));
 
+        overduememberlabel.setForeground(new java.awt.Color(255, 255, 255));
         overduememberlabel.setText("Member :");
         add(overduememberlabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 150, 70, 30));
 
@@ -192,8 +179,20 @@ public class OverduePanel extends javax.swing.JPanel
         overduerefreshbutton.setText("Refresh");
         overduerefreshbutton.setFocusPainted(false);
         add(overduerefreshbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(690, 110, 90, 30));
+
+        overduefromfield.setBackground(new java.awt.Color(71, 85, 105));
+        overduefromfield.setForeground(new java.awt.Color(255, 255, 255));
+        overduefromfield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(overduefromfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 150, 140, 30));
+
+        overduememberfield.setBackground(new java.awt.Color(71, 85, 105));
+        overduememberfield.setForeground(new java.awt.Color(255, 255, 255));
+        overduememberfield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(overduememberfield, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, 100, 30));
+
+        overduetofield.setBackground(new java.awt.Color(71, 85, 105));
+        overduetofield.setForeground(new java.awt.Color(255, 255, 255));
+        overduetofield.setCaretColor(new java.awt.Color(255, 255, 255));
         add(overduetofield, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 150, 130, 30));
     }// </editor-fold>//GEN-END:initComponents
 

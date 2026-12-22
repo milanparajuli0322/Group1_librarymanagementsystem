@@ -2,10 +2,14 @@ package controller;
 
 import dao.BookDAO;
 import dao.BorrowingDAO;
+import dao.CategoryDAO;
 import model.Book;
 import model.Borrowing;
+import model.Category;
 import model.UserSession;
 import view.BooksPanel;
+
+import com.toedter.calendar.JDateChooser;
 
 import java.awt.Component;
 import java.awt.Dimension;
@@ -15,7 +19,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Date;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
+import java.time.ZoneId;
 import java.util.List;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JComboBox;
@@ -27,6 +31,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JTable;
+import javax.swing.JViewport;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 public class BookController
@@ -34,15 +40,75 @@ public class BookController
     private final BooksPanel view;
     private final BookDAO bookDAO;
     private final BorrowingDAO borrowingDAO;
+    private final CategoryDAO categoryDAO;
 
     public BookController(BooksPanel view)
     {
         this.view = view;
         this.bookDAO = new BookDAO();
         this.borrowingDAO = new BorrowingDAO();
+        this.categoryDAO = new CategoryDAO();
 
+        configureTableTransparency();
         initializeListeners();
         loadBooks();
+    }
+
+    private void configureTableTransparency()
+    {
+        JTable table = view.getBooksTable();
+
+        table.setOpaque(false);
+        table.setBackground(new java.awt.Color(0, 0, 0, 0));
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+
+            viewport.setOpaque(false);
+            viewport.setBackground(new java.awt.Color(0, 0, 0, 0));
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane = (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.setBackground(new java.awt.Color(0, 0, 0, 0));
+                scrollPane.getViewport().setOpaque(false);
+                scrollPane.getViewport().setBackground(new java.awt.Color(0, 0, 0, 0));
+            }
+        }
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                Component component = super.getTableCellRendererComponent(
+                        table, value, isSelected, hasFocus, row, column);
+
+                setOpaque(isSelected);
+
+                return component;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        table.setSelectionBackground(new java.awt.Color(71, 85, 105));
+        table.setSelectionForeground(java.awt.Color.WHITE);
+
+        table.setShowGrid(true);
+        table.setGridColor(new java.awt.Color(148, 163, 184, 100));
+
+        table.getTableHeader().setBackground(new java.awt.Color(30, 41, 59));
+        table.getTableHeader().setForeground(java.awt.Color.WHITE);
     }
 
     private void initializeListeners()
@@ -613,8 +679,53 @@ public class BookController
         JTextField titleField = new JTextField(book == null ? "" : book.getTitle());
         JTextField authorField = new JTextField(book == null ? "" : book.getAuthor());
         JTextField isbnField = new JTextField(book == null ? "" : book.getIsbn());
-        JTextField categoryField = new JTextField(book == null ? "" : book.getCategory());
-        JTextField dateField = new JTextField(book == null ? "" : book.getPublicationDate());
+
+        JComboBox<Category> categoryCombo = new JComboBox<>();
+        List<Category> categories = categoryDAO.getAllCategories();
+
+        for (Category category : categories)
+        {
+            categoryCombo.addItem(category);
+        }
+
+        if (book != null)
+        {
+            for (int i = 0; i < categoryCombo.getItemCount(); i++)
+            {
+                Category c = categoryCombo.getItemAt(i);
+
+                if (c.getName().equalsIgnoreCase(book.getCategory()))
+                {
+                    categoryCombo.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+
+        JDateChooser dateChooser = new JDateChooser();
+        dateChooser.setDateFormatString("yyyy-MM-dd");
+
+        if (dateChooser.getDateEditor() != null)
+        {
+            if (dateChooser.getDateEditor().getUiComponent() instanceof JTextField)
+            {
+                JTextField editor = (JTextField) dateChooser.getDateEditor().getUiComponent();
+                editor.setEditable(false);
+            }
+        }
+
+        if (book != null && book.getPublicationDate() != null)
+        {
+            try
+            {
+                LocalDate localDate = LocalDate.parse(book.getPublicationDate());
+                dateChooser.setDate(Date.valueOf(localDate));
+            }
+            catch (Exception ignored)
+            {
+            }
+        }
+
         JTextField quantityField = new JTextField(book == null ? "0" : String.valueOf(book.getQuantity()));
         JTextField shelfField = new JTextField(book == null ? "" : book.getShelf());
         JTextField rackField = new JTextField(book == null ? "" : book.getRack());
@@ -625,8 +736,13 @@ public class BookController
         addInput(panel, "Book Title:", titleField);
         addInput(panel, "Author:", authorField);
         addInput(panel, "ISBN:", isbnField);
-        addInput(panel, "Category:", categoryField);
-        addInput(panel, "Publication Date (YYYY-MM-DD):", dateField);
+
+        panel.add(new JLabel("Category:"));
+        panel.add(categoryCombo);
+
+        panel.add(new JLabel("Publication Date:"));
+        panel.add(dateChooser);
+
         addInput(panel, "Quantity:", quantityField);
         addInput(panel, "Shelf:", shelfField);
         addInput(panel, "Rack:", rackField);
@@ -645,12 +761,38 @@ public class BookController
             return null;
         }
 
+        Category selectedCategory = (Category) categoryCombo.getSelectedItem();
+
+        if (selectedCategory == null)
+        {
+            showMessage("Please select a category.");
+            return null;
+        }
+
+        java.util.Date selectedDate = dateChooser.getDate();
+
+        if (selectedDate == null)
+        {
+            showMessage("Please select a publication date from the calendar.");
+            return null;
+        }
+
+        LocalDate localDate = selectedDate.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+
+        if (localDate.isAfter(LocalDate.now()))
+        {
+            showMessage("Publication date cannot be in the future.");
+            return null;
+        }
+
         return new String[]{
             titleField.getText().trim(),
             authorField.getText().trim(),
             isbnField.getText().trim(),
-            categoryField.getText().trim(),
-            dateField.getText().trim(),
+            selectedCategory.getName(),
+            localDate.toString(),
             quantityField.getText().trim(),
             shelfField.getText().trim(),
             rackField.getText().trim(),
@@ -698,20 +840,6 @@ public class BookController
         if (!isValidISBN(normalizedIsbn))
         {
             throw new IllegalArgumentException("Enter a valid ISBN-10 or ISBN-13.");
-        }
-
-        try
-        {
-            LocalDate date = LocalDate.parse(publicationDate);
-
-            if (date.isAfter(LocalDate.now()))
-            {
-                throw new IllegalArgumentException("Publication date cannot be in the future.");
-            }
-        }
-        catch (DateTimeParseException e)
-        {
-            throw new IllegalArgumentException("Publication date must be a valid date in YYYY-MM-DD format.");
         }
 
         int quantity;

@@ -10,9 +10,9 @@ import view.ReportsPanel;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
@@ -23,7 +23,6 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 import java.awt.print.PageFormat;
 import java.awt.print.Printable;
-import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
 import java.io.File;
 import java.util.ArrayList;
@@ -42,7 +41,11 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JScrollPane;
+import javax.swing.JViewport;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -61,7 +64,7 @@ import org.jfree.chart.renderer.category.StandardBarPainter;
 import org.jfree.chart.title.TextTitle;
 import org.jfree.data.category.DefaultCategoryDataset;
 
-public class ReportsController
+public final class ReportsController
 {
     private final ReportsPanel view;
     private final ReportDAO reportDAO;
@@ -76,11 +79,12 @@ public class ReportsController
     private final Map<String, Integer> bookNameToId = new HashMap<>();
     private final Map<String, Integer> memberNameToId = new HashMap<>();
 
-    private static final Color BAR_COLOR = Color.decode("#F2F2F2");
-    private static final Color BAR_BORDER_COLOR = Color.decode("#1E293B");
-    private static final Color TOP_PANEL_COLOR = Color.decode("#F2F2F2");
-    private static final Color TEXT_COLOR = new Color(30, 41, 59);
-    private static final Color GRID_COLOR = new Color(226, 232, 240);
+    private static final Color BAR_COLOR = Color.WHITE;
+    private static final Color BAR_BORDER_COLOR = Color.WHITE;
+    private static final Color TEXT_COLOR = Color.WHITE;
+    private static final Color GRID_COLOR = new Color(255, 255, 255, 65);
+    private static final Color CHART_BACKGROUND = new Color(0, 0, 0, 0);
+    private static final Color EXPORT_BACKGROUND = new Color(30, 41, 59);
 
     public ReportsController(ReportsPanel view)
     {
@@ -98,12 +102,113 @@ public class ReportsController
         reportDAO = new ReportDAO();
         bookDAO = new BookDAO();
 
-        view.setReportsTopPanelColor(TOP_PANEL_COLOR);
-
+        configureRecentActivityTableTransparency();
         initializeMonthFilter();
         initializeListeners();
         initializeRecentActivityTableListener();
         refreshReports();
+    }
+
+    private void configureRecentActivityTableTransparency()
+    {
+        JTable table = view.getRecentActivityTable();
+
+        table.setOpaque(false);
+        table.setBackground(new Color(0, 0, 0, 0));
+        table.setForeground(Color.WHITE);
+        table.setSelectionBackground(new Color(71, 85, 105));
+        table.setSelectionForeground(Color.WHITE);
+        table.setGridColor(new Color(148, 163, 184, 100));
+        table.setFillsViewportHeight(true);
+
+        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                setOpaque(isSelected);
+
+                if (isSelected)
+                {
+                    setBackground(new Color(71, 85, 105));
+                    setForeground(Color.WHITE);
+                }
+                else
+                {
+                    setBackground(new Color(0, 0, 0, 0));
+                    setForeground(Color.WHITE);
+                }
+
+                return this;
+            }
+        };
+
+        table.setDefaultRenderer(Object.class, renderer);
+
+        JTableHeader header = table.getTableHeader();
+
+        header.setOpaque(true);
+        header.setBackground(new Color(30, 41, 59));
+        header.setForeground(Color.WHITE);
+
+        header.setDefaultRenderer(new DefaultTableCellRenderer()
+        {
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column)
+            {
+                super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                setOpaque(true);
+                setBackground(new Color(30, 41, 59));
+                setForeground(Color.WHITE);
+                setHorizontalAlignment(CENTER);
+
+                return this;
+            }
+        });
+
+        if (table.getParent() instanceof JViewport)
+        {
+            JViewport viewport = (JViewport) table.getParent();
+            viewport.setOpaque(false);
+
+            if (viewport.getParent() instanceof JScrollPane)
+            {
+                JScrollPane scrollPane =
+                        (JScrollPane) viewport.getParent();
+
+                scrollPane.setOpaque(false);
+                scrollPane.getViewport().setOpaque(false);
+            }
+        }
     }
 
     private void initializeMonthFilter()
@@ -123,6 +228,7 @@ public class ReportsController
     private void initializeListeners()
     {
         view.addRefreshListener(e -> refreshReports());
+
         view.addMonthFilterListener(e -> refreshReports());
 
         view.addPrintMostBorrowedListener(
@@ -285,17 +391,18 @@ public class ReportsController
                 false
         );
 
-        chart.getTitle().setFont(new Font("Liberation Sans", Font.PLAIN, 16));
+        chart.getTitle().setFont(new Font("Liberation Sans", Font.BOLD, 16));
+        chart.getTitle().setPaint(TEXT_COLOR);
 
         TextTitle periodSubtitle = new TextTitle(getSelectedPeriod());
         periodSubtitle.setPaint(TEXT_COLOR);
         periodSubtitle.setFont(new Font("Liberation Sans", Font.PLAIN, 12));
         chart.addSubtitle(periodSubtitle);
 
-        chart.setBackgroundPaint(Color.WHITE);
+        chart.setBackgroundPaint(CHART_BACKGROUND);
 
         CategoryPlot plot = chart.getCategoryPlot();
-        plot.setBackgroundPaint(Color.WHITE);
+        plot.setBackgroundPaint(CHART_BACKGROUND);
         plot.setRangeGridlinePaint(GRID_COLOR);
         plot.setDomainGridlinePaint(GRID_COLOR);
         plot.setOutlineVisible(false);
@@ -352,8 +459,12 @@ public class ReportsController
     {
         container.removeAll();
         container.setLayout(new BorderLayout());
+        container.setOpaque(false);
+        container.setBackground(CHART_BACKGROUND);
 
         ChartPanel chartPanel = new ChartPanel(chart);
+        chartPanel.setOpaque(false);
+        chartPanel.setBackground(CHART_BACKGROUND);
         chartPanel.setMouseWheelEnabled(true);
         chartPanel.setPreferredSize(new Dimension(600, 350));
 
@@ -382,8 +493,10 @@ public class ReportsController
                 }
 
                 String name = item.getColumnKey().toString();
+
                 Map<String, Integer> idMap =
                         isBookChart ? bookNameToId : memberNameToId;
+
                 Integer id = idMap.get(name);
 
                 if (id == null)
@@ -556,7 +669,17 @@ public class ReportsController
 
         try
         {
-            ChartUtilities.saveChartAsPNG(file, chart, 1600, 900);
+            JFreeChart exportChart = (JFreeChart) chart.clone();
+
+            exportChart.setBackgroundPaint(EXPORT_BACKGROUND);
+            exportChart.getCategoryPlot().setBackgroundPaint(EXPORT_BACKGROUND);
+
+            ChartUtilities.saveChartAsPNG(
+                    file,
+                    exportChart,
+                    1600,
+                    900
+            );
 
             JOptionPane.showMessageDialog(
                     view,
@@ -643,7 +766,7 @@ public class ReportsController
             printerJob.setPrintService(selectedService);
 
             printerJob.setPrintable(
-                    (Graphics graphics, PageFormat pageFormat, int pageIndex) ->
+                    (java.awt.Graphics graphics, PageFormat pageFormat, int pageIndex) ->
                     {
                         if (pageIndex > 0)
                         {
@@ -652,25 +775,31 @@ public class ReportsController
 
                         Graphics2D graphics2D = (Graphics2D) graphics.create();
 
-                        double scale = Math.min(
-                                pageFormat.getImageableWidth() / 1200.0,
-                                pageFormat.getImageableHeight() / 700.0
-                        );
+                        try
+                        {
+                            double scale = Math.min(
+                                    pageFormat.getImageableWidth() / 1200.0,
+                                    pageFormat.getImageableHeight() / 700.0
+                            );
 
-                        graphics2D.translate(
-                                pageFormat.getImageableX(),
-                                pageFormat.getImageableY()
-                        );
+                            graphics2D.translate(
+                                    pageFormat.getImageableX(),
+                                    pageFormat.getImageableY()
+                            );
 
-                        graphics2D.scale(scale, scale);
+                            graphics2D.scale(scale, scale);
 
-                        chart.draw(
-                                graphics2D,
-                                new Rectangle2D.Double(0, 0, 1200, 700)
-                        );
+                            chart.draw(
+                                    graphics2D,
+                                    new Rectangle2D.Double(0, 0, 1200, 700)
+                            );
 
-                        graphics2D.dispose();
-                        return Printable.PAGE_EXISTS;
+                            return Printable.PAGE_EXISTS;
+                        }
+                        finally
+                        {
+                            graphics2D.dispose();
+                        }
                     }
             );
 
