@@ -68,13 +68,7 @@ public class FinesController
                     int column)
             {
                 super.getTableCellRendererComponent(
-                        table,
-                        value,
-                        selected,
-                        focused,
-                        row,
-                        column
-                );
+                        table, value, selected, focused, row, column);
 
                 setOpaque(selected);
 
@@ -110,13 +104,7 @@ public class FinesController
                     int column)
             {
                 super.getTableCellRendererComponent(
-                        table,
-                        value,
-                        selected,
-                        focused,
-                        row,
-                        column
-                );
+                        table, value, selected, focused, row, column);
 
                 setOpaque(true);
                 setBackground(new Color(30, 41, 59));
@@ -129,8 +117,7 @@ public class FinesController
 
         if (table.getParent() instanceof JViewport)
         {
-            JViewport viewport = (JViewport) table.getParent();
-            viewport.setOpaque(false);
+            ((JViewport) table.getParent()).setOpaque(false);
         }
     }
 
@@ -138,6 +125,8 @@ public class FinesController
     {
         try
         {
+            fineDAO.synchronizeOverdueFines();
+
             List<Fine> fines = fineDAO.getAllFines();
 
             DefaultTableModel model = new DefaultTableModel(
@@ -273,13 +262,10 @@ public class FinesController
 
             panel.add(new JLabel("Payment Amount (NPR):"));
             panel.add(amountField);
-
             panel.add(new JLabel("Payment Method:"));
             panel.add(methodBox);
-
             panel.add(new JLabel("Reference (optional):"));
             panel.add(referenceField);
-
             panel.add(new JLabel("Notes (optional):"));
             panel.add(notesField);
 
@@ -436,13 +422,11 @@ public class FinesController
                     "NPR " + payment.getAmount().toPlainString(),
                     payment.getPaymentMethod(),
                     payment.getReference() == null
-                            ? ""
-                            : payment.getReference(),
+                            ? "" : payment.getReference(),
                     payment.getRecordedByUsername(),
                     payment.getPaymentDate(),
                     payment.getNotes() == null
-                            ? ""
-                            : payment.getNotes()
+                            ? "" : payment.getNotes()
                 });
             }
 
@@ -455,21 +439,17 @@ public class FinesController
             panel.add(new JLabel("Member: " + fine.getMemberName()));
             panel.add(new JLabel("Reason: " + fine.getReason()));
             panel.add(new JLabel(
-                    "Total: NPR " + fine.getTotalAmount().toPlainString()
-            ));
+                    "Total: NPR " + fine.getTotalAmount().toPlainString()));
             panel.add(new JLabel(
-                    "Paid: NPR " + fine.getPaidAmount().toPlainString()
-            ));
+                    "Paid: NPR " + fine.getPaidAmount().toPlainString()));
             panel.add(new JLabel(
                     "Outstanding: NPR "
-                    + fine.getOutstandingAmount().toPlainString()
-            ));
+                    + fine.getOutstandingAmount().toPlainString()));
             panel.add(new JLabel("Status: " + fine.getStatus()));
             panel.add(new JLabel("Payment Transactions"));
 
             JScrollPane scrollPane = new JScrollPane(historyTable);
             scrollPane.setPreferredSize(new java.awt.Dimension(750, 250));
-
             panel.add(scrollPane);
 
             JOptionPane.showMessageDialog(
