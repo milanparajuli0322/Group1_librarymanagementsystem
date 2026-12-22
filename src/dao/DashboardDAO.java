@@ -3,6 +3,7 @@ package dao;
 import database.Mysqlconnection;
 import model.DashboardStatistics;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -52,6 +53,33 @@ public class DashboardDAO
         {
             throw new RuntimeException(
                     "Unable to retrieve dashboard statistics.",
+                    e
+            );
+        }
+    }
+
+    public BigDecimal getTotalOutstandingFines()
+    {
+        String sql =
+                "SELECT COALESCE(SUM(total_amount - paid_amount), 0) "
+                + "AS outstanding_amount FROM fines";
+
+        try (Connection connection = mysql.openConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery())
+        {
+            if (resultSet.next())
+            {
+                return resultSet.getBigDecimal("outstanding_amount");
+            }
+
+            return BigDecimal.ZERO;
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                    "Unable to retrieve outstanding fines.",
                     e
             );
         }

@@ -7,6 +7,7 @@ import view.DashboardPanel;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.text.DecimalFormat;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -52,6 +53,8 @@ public class DashboardController
                 "0",
                 "Overdue Books"
         );
+
+        configureAmount("NPR 0.00");
     }
 
     private void configureCard(
@@ -92,6 +95,33 @@ public class DashboardController
         card.repaint();
     }
 
+    private void configureAmount(String amount)
+    {
+        JPanel card = view.getDashboardFinespanel();
+
+        card.removeAll();
+        card.setLayout(new GridLayout(1, 1));
+        card.setOpaque(false);
+        card.setBackground(new Color(0, 0, 0, 0));
+
+        JLabel amountLabel = new JLabel(
+                amount,
+                SwingConstants.CENTER
+        );
+
+        amountLabel.setFont(
+                new Font("Arial", Font.BOLD, 22)
+        );
+
+        amountLabel.setForeground(Color.WHITE);
+        amountLabel.setOpaque(false);
+
+        card.add(amountLabel);
+
+        card.revalidate();
+        card.repaint();
+    }
+
     private void initializeListeners()
     {
         view.addRefreshListener(e -> refreshDashboard());
@@ -127,16 +157,32 @@ public class DashboardController
                     statistics.getOverdueBooks(),
                     "Overdue Books"
             );
+
+            updateOutstandingFines();
         }
         catch (RuntimeException e)
         {
-            JOptionPane.showMessageDialog(view, """
-                    Unable to load dashboard statistics.
-                    Please check the database connection.""",
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Unable to load dashboard statistics.\n"
+                    + "Please check the database connection.",
                     "Dashboard Loading Error",
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    private void updateOutstandingFines()
+    {
+        java.math.BigDecimal outstanding =
+                dashboardDAO.getTotalOutstandingFines();
+
+        DecimalFormat formatter =
+                new DecimalFormat("#,##0.00");
+
+        configureAmount(
+                "NPR " + formatter.format(outstanding)
+        );
     }
 
     private void updateCard(

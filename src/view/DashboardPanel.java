@@ -34,6 +34,11 @@ public class DashboardPanel extends javax.swing.JPanel
     {
         dashboardrefreshbutton.addActionListener(listener);
     }
+    
+    public javax.swing.JPanel getDashboardFinespanel()
+    {
+        return dashboardfinespanel;
+    }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
