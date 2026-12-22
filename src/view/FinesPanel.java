@@ -1,10 +1,33 @@
 package view;
 
-public class FinesPanel extends javax.swing.JPanel 
+import java.awt.event.ActionListener;
+import javax.swing.JTable;
+
+public class FinesPanel extends javax.swing.JPanel
 {
-    public FinesPanel() 
+    public FinesPanel()
     {
         initComponents();
+    }
+
+    public JTable getFinesTable()
+    {
+        return finestable;
+    }
+
+    public void addRefreshListener(ActionListener listener)
+    {
+        finesrefreshbutton.addActionListener(listener);
+    }
+
+    public void addRecordPaymentListener(ActionListener listener)
+    {
+        finesrecordbutton.addActionListener(listener);
+    }
+
+    public void addViewHistoryListener(ActionListener listener)
+    {
+        finesviewbutton.addActionListener(listener);
     }
 
     @SuppressWarnings("unchecked")
