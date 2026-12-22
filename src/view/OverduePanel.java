@@ -116,7 +116,15 @@ public class OverduePanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Member", "Book", "Borrowed", "Due", "Days Late", "Fine"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         overduetable.setOpaque(false);
         jScrollPane5.setViewportView(overduetable);
 

@@ -111,13 +111,13 @@
                 </Property>
                 <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
                   <Table columnCount="7" rowCount="4">
-                    <Column editable="true" title="ID" type="java.lang.Object"/>
-                    <Column editable="true" title="Member" type="java.lang.Object"/>
-                    <Column editable="true" title="Book" type="java.lang.Object"/>
-                    <Column editable="true" title="Borrowed" type="java.lang.Object"/>
-                    <Column editable="true" title="Due" type="java.lang.Object"/>
-                    <Column editable="true" title="Days Late" type="java.lang.Object"/>
-                    <Column editable="true" title="Fine" type="java.lang.Object"/>
+                    <Column editable="false" title="ID" type="java.lang.Object"/>
+                    <Column editable="false" title="Member" type="java.lang.Object"/>
+                    <Column editable="false" title="Book" type="java.lang.Object"/>
+                    <Column editable="false" title="Borrowed" type="java.lang.Object"/>
+                    <Column editable="false" title="Due" type="java.lang.Object"/>
+                    <Column editable="false" title="Days Late" type="java.lang.Object"/>
+                    <Column editable="false" title="Fine" type="java.lang.Object"/>
                   </Table>
                 </Property>
                 <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">

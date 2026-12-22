@@ -7,17 +7,25 @@ import view.CategoryPanel;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JViewport;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumn;
 import javax.swing.table.JTableHeader;
 
 public class CategoryController
@@ -47,6 +55,13 @@ public class CategoryController
         table.setShowGrid(true);
         table.setFillsViewportHeight(true);
 
+        table.setRowHeight(23);
+        table.setFont(new Font("Liberation Sans", Font.PLAIN, 11));
+        table.setIntercellSpacing(new Dimension(0, 0));
+        table.setCellSelectionEnabled(false);
+        table.setRowSelectionAllowed(true);
+        table.setColumnSelectionAllowed(false);
+
         DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
         {
             @Override
@@ -67,6 +82,8 @@ public class CategoryController
                         column
                 );
 
+                setBorder(BorderFactory.createEmptyBorder(1, 6, 1, 6));
+
                 if (isSelected)
                 {
                     setOpaque(true);
@@ -76,6 +93,7 @@ public class CategoryController
                 else
                 {
                     setOpaque(false);
+                    setBackground(new Color(0, 0, 0, 0));
                     setForeground(new Color(248, 250, 252));
                 }
 
@@ -84,6 +102,13 @@ public class CategoryController
         };
 
         table.setDefaultRenderer(Object.class, renderer);
+        table.setDefaultRenderer(String.class, renderer);
+
+        for (int i = 0; i < table.getColumnCount(); i++)
+        {
+            TableColumn column = table.getColumnModel().getColumn(i);
+            column.setCellRenderer(renderer);
+        }
 
         JTableHeader header = table.getTableHeader();
 
@@ -92,6 +117,10 @@ public class CategoryController
             header.setOpaque(true);
             header.setBackground(new Color(30, 41, 59));
             header.setForeground(Color.WHITE);
+            header.setFont(new Font("Liberation Sans", Font.BOLD, 11));
+            header.setPreferredSize(
+                    new Dimension(header.getPreferredSize().width, 26)
+            );
 
             DefaultTableCellRenderer headerRenderer =
                     new DefaultTableCellRenderer();
@@ -100,6 +129,7 @@ public class CategoryController
             headerRenderer.setOpaque(true);
             headerRenderer.setBackground(new Color(30, 41, 59));
             headerRenderer.setForeground(Color.WHITE);
+            headerRenderer.setFont(new Font("Liberation Sans", Font.BOLD, 11));
 
             header.setDefaultRenderer(headerRenderer);
         }
@@ -107,6 +137,7 @@ public class CategoryController
         if (table.getParent() instanceof JViewport)
         {
             JViewport viewport = (JViewport) table.getParent();
+
             viewport.setOpaque(false);
             viewport.setBackground(new Color(0, 0, 0, 0));
 
@@ -133,6 +164,26 @@ public class CategoryController
         view.addEditListener(e -> editCategory());
         view.addDeleteListener(e -> deleteCategory());
         view.addRefreshListener(e -> loadCategories());
+
+        view.getCategoriesTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2
+                        && SwingUtilities.isLeftMouseButton(e))
+                {
+                    JTable table = view.getCategoriesTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row != -1)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showCategoryDetails(row);
+                    }
+                }
+            }
+        });
     }
 
     private void loadCategories()
@@ -166,6 +217,43 @@ public class CategoryController
         {
             showDatabaseError("Failed to load categories.", e);
         }
+    }
+
+    private void showCategoryDetails(int selectedRow)
+    {
+        JTable table = view.getCategoriesTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        Object nameValue = table.getModel().getValueAt(modelRow, 0);
+        Object descriptionValue = table.getModel().getValueAt(modelRow, 1);
+
+        String name = nameValue == null ? "" : nameValue.toString();
+        String description = descriptionValue == null
+                ? ""
+                : descriptionValue.toString();
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 6));
+
+        panel.add(new JLabel("Category:"));
+        panel.add(new JLabel(name));
+
+        panel.add(new JLabel("Description:"));
+
+        JTextArea descriptionArea = new JTextArea(description, 2, 18);
+        descriptionArea.setEditable(false);
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setWrapStyleWord(true);
+        descriptionArea.setOpaque(false);
+        descriptionArea.setBorder(BorderFactory.createEmptyBorder());
+
+        panel.add(descriptionArea);
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Category Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     private void addCategory()
@@ -267,8 +355,11 @@ public class CategoryController
 
         int modelRow = table.convertRowIndexToModel(selectedRow);
 
-        String oldName = table.getModel().getValueAt(modelRow, 0).toString();
-        String oldDesc = table.getModel().getValueAt(modelRow, 1).toString();
+        Object oldNameValue = table.getModel().getValueAt(modelRow, 0);
+        Object oldDescValue = table.getModel().getValueAt(modelRow, 1);
+
+        String oldName = oldNameValue == null ? "" : oldNameValue.toString();
+        String oldDesc = oldDescValue == null ? "" : oldDescValue.toString();
 
         JTextField nameField = new JTextField(oldName);
         JTextField descField = new JTextField(oldDesc);
@@ -371,7 +462,9 @@ public class CategoryController
         }
 
         int modelRow = table.convertRowIndexToModel(selectedRow);
-        String name = table.getModel().getValueAt(modelRow, 0).toString();
+
+        Object nameValue = table.getModel().getValueAt(modelRow, 0);
+        String name = nameValue == null ? "" : nameValue.toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
