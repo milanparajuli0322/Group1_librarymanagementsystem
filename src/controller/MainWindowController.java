@@ -46,8 +46,7 @@ public class MainWindowController
 
         initializePages(dashboardPanel);
 
-        dashboardController =
-                new DashboardController(dashboardPanel);
+        dashboardController = new DashboardController(dashboardPanel);
 
         BooksPanel booksPanel = new BooksPanel();
         view.getContentPanel().add(booksPanel, "BOOKS");
@@ -82,8 +81,7 @@ public class MainWindowController
 
         ReservationsPanel reservationsPanel = new ReservationsPanel();
         view.getContentPanel().add(reservationsPanel, "RESERVATIONS");
-        reservationController =
-                new ReservationController(reservationsPanel);
+        reservationController = new ReservationController(reservationsPanel);
 
         ReportsPanel reportsPanel = new ReportsPanel();
         view.getContentPanel().add(reportsPanel, "REPORTS");
@@ -136,9 +134,22 @@ public class MainWindowController
             dashboardController.refreshDashboard();
         });
 
-        view.addBooksListener(e -> view.showPage("BOOKS"));
-        view.addCategoriesListener(e -> view.showPage("CATEGORIES"));
-        view.addMembersListener(e -> view.showPage("MEMBERS"));
+        view.addBooksListener(e ->
+        {
+            view.showPage("BOOKS");
+            bookController.refreshBooks();
+        });
+
+        view.addCategoriesListener(e ->
+        {
+            view.showPage("CATEGORIES");
+        });
+
+        view.addMembersListener(e ->
+        {
+            view.showPage("MEMBERS");
+            membersController.refreshMembers();
+        });
 
         view.addMembershipListener(e ->
         {
@@ -152,12 +163,39 @@ public class MainWindowController
             }
         });
 
-        view.addBorrowingListener(e -> view.showPage("BORROWING"));
-        view.addOverdueListener(e -> view.showPage("OVERDUE"));
-        view.addReservationsListener(e -> view.showPage("RESERVATIONS"));
-        view.addFinesListener(e -> view.showPage("FINES"));
-        view.addReportsListener(e -> view.showPage("REPORTS"));
-        view.addAccountsListener(e -> view.showPage("ACCOUNTS"));
+        view.addBorrowingListener(e ->
+        {
+            view.showPage("BORROWING");
+            borrowingController.refreshBorrowings();
+        });
+
+        view.addOverdueListener(e ->
+        {
+            view.showPage("OVERDUE");
+        });
+
+        view.addReservationsListener(e ->
+        {
+            view.showPage("RESERVATIONS");
+            reservationController.refreshReservations();
+        });
+
+        view.addFinesListener(e ->
+        {
+            view.showPage("FINES");
+            finesController.refreshFines();
+        });
+
+        view.addReportsListener(e ->
+        {
+            view.showPage("REPORTS");
+            reportsController.refreshReports();
+        });
+
+        view.addAccountsListener(e ->
+        {
+            view.showPage("ACCOUNTS");
+        });
 
         view.addSettingsListener(e ->
         {

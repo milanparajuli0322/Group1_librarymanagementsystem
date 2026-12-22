@@ -31,7 +31,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.JViewport;
 import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
@@ -79,6 +78,12 @@ public class BorrowingController
 
         initializeListeners();
         configureTableTransparency();
+        loadBorrowings();
+    }
+
+    public void refreshBorrowings()
+    {
+        filterTimer.stop();
         loadBorrowings();
     }
 
@@ -173,7 +178,7 @@ public class BorrowingController
         view.addIssueListener(this::issueBook);
         view.addReturnListener(this::returnBook);
         view.addRenewListener(this::renewBorrowing);
-        view.addRefreshListener(e -> loadBorrowings());
+        view.addRefreshListener(e -> refreshBorrowings());
         view.addClearListener(e -> clearFilters());
         view.addExportListener(e -> exportCSV());
         view.addPrintListener(this::printBorrowings);

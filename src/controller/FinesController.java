@@ -44,9 +44,14 @@ public class FinesController
 
     private void initializeListeners()
     {
-        view.addRefreshListener(e -> loadFines());
+        view.addRefreshListener(e -> refreshFines());
         view.addRecordPaymentListener(e -> recordPayment());
         view.addViewHistoryListener(e -> viewPaymentHistory());
+    }
+
+    public void refreshFines()
+    {
+        loadFines();
     }
 
     private void configureTable()
@@ -352,7 +357,7 @@ public class FinesController
 
             if (success)
             {
-                loadFines();
+                refreshFines();
 
                 JOptionPane.showMessageDialog(
                         view,

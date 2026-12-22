@@ -45,6 +45,11 @@ public class ReservationController
         loadReservations();
     }
 
+    public void refreshReservations()
+    {
+        loadReservations();
+    }
+
     private void configureTableTransparency()
     {
         JTable table = view.getReservationTable();
@@ -151,7 +156,7 @@ public class ReservationController
     {
         view.getReserveButton().addActionListener(e -> reserveBook());
         view.getCancelButton().addActionListener(e -> cancelReservation());
-        view.getRefreshButton().addActionListener(e -> loadReservations());
+        view.getRefreshButton().addActionListener(e -> refreshReservations());
 
         view.getReservationTable().addMouseListener(new MouseAdapter()
         {
@@ -356,7 +361,7 @@ public class ReservationController
                         JOptionPane.INFORMATION_MESSAGE
                 );
 
-                loadReservations();
+                refreshReservations();
             }
         }
         catch (SQLException e)
@@ -448,7 +453,7 @@ public class ReservationController
                 );
             }
 
-            loadReservations();
+            refreshReservations();
         }
         catch (SQLException e)
         {

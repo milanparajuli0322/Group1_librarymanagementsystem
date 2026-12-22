@@ -53,6 +53,11 @@ public class MembersController
         loadMembers();
     }
 
+    public void refreshMembers()
+    {
+        loadMembers();
+    }
+
     private void configureTableTransparency()
     {
         JTable table = view.getMembersTable();
@@ -151,7 +156,7 @@ public class MembersController
         view.addMemberListener(e -> addMember());
         view.editMemberListener(e -> editMember());
         view.deleteMemberListener(e -> deleteMember());
-        view.refreshMemberListener(e -> loadMembers());
+        view.refreshMemberListener(e -> refreshMembers());
 
         view.addFilterChangeListener(e -> loadMembers());
         view.addSortChangeListener(e -> loadMembers());
