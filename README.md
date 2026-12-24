@@ -193,7 +193,7 @@ The following figures are based on the repository's Git history.
 
 This project was developed collaboratively by:
 
-1. Milan Parajuli
+1. Milan Prasad Parajuli
 2. Mamita Gurung
 3. Rabin Dahal
 4. Inchi Sherpa
