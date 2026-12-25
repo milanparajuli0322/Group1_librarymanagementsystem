@@ -9,27 +9,25 @@ import java.sql.SQLException;
 public class ApplicationSettingsDAO
 {
     private static final int DEFAULT_TIMEOUT_MINUTES = 5;
+    private static final String KEY = "session_timeout_minutes";
 
     public int getSessionTimeoutMinutes()
     {
         String sql = "SELECT setting_value FROM application_settings "
                 + "WHERE setting_key = ?";
 
-        try
+        Mysqlconnection db = new Mysqlconnection();
+
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            Mysqlconnection mysql = new Mysqlconnection();
+            ps.setString(1, KEY);
 
-            try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql))
+            try (ResultSet rs = ps.executeQuery())
             {
-                statement.setString(1, "session_timeout_minutes");
-
-                try (ResultSet resultSet = statement.executeQuery())
+                if (rs.next())
                 {
-                    if (resultSet.next())
-                    {
-                        return Integer.parseInt(resultSet.getString("setting_value"));
-                    }
+                    return Integer.parseInt(rs.getString("setting_value"));
                 }
             }
         }
@@ -54,28 +52,25 @@ public class ApplicationSettingsDAO
                 + "SET setting_value = ? "
                 + "WHERE setting_key = ?";
 
-        try
+        Mysqlconnection db = new Mysqlconnection();
+
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            Mysqlconnection mysql = new Mysqlconnection();
+            ps.setString(1, String.valueOf(minutes));
+            ps.setString(2, KEY);
 
-            try (Connection connection = mysql.openConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql))
+            int rows = ps.executeUpdate();
+
+            if (rows == 0)
             {
-                statement.setString(1, String.valueOf(minutes));
-                statement.setString(2, "session_timeout_minutes");
-
-                int rowsUpdated = statement.executeUpdate();
-
-                if (rowsUpdated == 0)
-                {
-                    throw new SQLException("Session timeout setting was not found.");
-                }
-
-                ActivityLogDAO.log(
-                        "SETTINGS_UPDATED",
-                        "Session timeout changed to " + minutes + " minutes"
-                );
+                throw new SQLException("Session timeout setting was not found.");
             }
+
+            ActivityLogDAO.log(
+                    "SETTINGS_UPDATED",
+                    "Session timeout changed to " + minutes + " minutes"
+            );
         }
         catch (SQLException e)
         {

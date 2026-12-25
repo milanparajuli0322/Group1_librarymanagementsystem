@@ -91,7 +91,7 @@ public class MembersPanel extends javax.swing.JPanel
         membersfiltercombobox.setSelectedIndex(0);
         memberssortcombobox.setSelectedIndex(0);
     }
-    
+
     public void addSuspendReactivateListener(ActionListener listener)
     {
         memberssuspendbutton.addActionListener(listener);

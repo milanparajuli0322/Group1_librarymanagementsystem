@@ -83,7 +83,7 @@ public class ManageAccountController
         manageAccountsPanel.addRefreshListener(e -> loadAccounts());
 
         initializeTable();
-        configureTableTransparency();
+        styleTableForTranslucency();
         loadAccounts();
 
         manageAccountsPanel.getAccountsTable().addMouseListener(
@@ -146,7 +146,7 @@ public class ManageAccountController
         manageAccountsDialog.setVisible(true);
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = manageAccountsPanel.getAccountsTable();
 
@@ -530,7 +530,8 @@ public class ManageAccountController
         else
         {
             showMessage(
-                    "Could not update account. You cannot deactivate your own account or the last active administrator."
+                    "Could not update account. Username or email may already exist, "
+                    + "or this is the only active administrator."
             );
         }
     }
@@ -550,16 +551,16 @@ public class ManageAccountController
             return;
         }
 
-        int result = JOptionPane.showConfirmDialog(
+        int confirmation = JOptionPane.showConfirmDialog(
                 manageAccountsPanel,
-                "Are you sure you want to delete account: "
-                        + selectedUser.getUsername() + "?",
+                "Are you sure you want to delete account '"
+                        + selectedUser.getUsername() + "'?",
                 "Confirm Delete",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
 
-        if (result != JOptionPane.YES_OPTION)
+        if (confirmation != JOptionPane.YES_OPTION)
         {
             return;
         }
@@ -572,18 +573,14 @@ public class ManageAccountController
         else
         {
             showMessage(
-                    "Could not delete account. You cannot delete your own account or the last active administrator."
+                    "Could not delete account. It may be the current account "
+                    + "or the only active administrator."
             );
         }
     }
 
     private void showMessage(String message)
     {
-        JOptionPane.showMessageDialog(
-                manageAccountsDialog,
-                message,
-                "Account Management",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+        JOptionPane.showMessageDialog(manageAccountsPanel, message);
     }
 }

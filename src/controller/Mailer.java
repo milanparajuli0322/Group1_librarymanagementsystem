@@ -8,20 +8,19 @@ import jakarta.mail.Session;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.Properties;
 
-public class Mailer
-{
-    public static String send(String to, String subject, String body)
-    {
-        try
-        {
+public class Mailer {
+
+    public static String send(String to, String subject, String body) {
+        try {
             Properties fileProps = new Properties();
 
-            try (FileInputStream in = new FileInputStream("db.properties"))
-            {
-                fileProps.load(in);
+            try (FileInputStream input = new FileInputStream("db.properties")) {
+                fileProps.load(input);
             }
 
             String host = fileProps.getProperty("mail.smtp.host", "smtp.gmail.com");
@@ -31,39 +30,44 @@ public class Mailer
 
             if (username == null || password == null
                     || username.trim().isEmpty()
-                    || password.trim().isEmpty())
-            {
+                    || password.trim().isEmpty()) {
                 return "Mail credentials are missing in db.properties";
             }
 
-            Properties p = new Properties();
-            p.put("mail.smtp.auth", "true");
-            p.put("mail.smtp.starttls.enable", "true");
-            p.put("mail.smtp.host", host);
-            p.put("mail.smtp.port", port);
-            p.put("mail.smtp.connectiontimeout", "10000");
-            p.put("mail.smtp.timeout", "10000");
+            Properties mailProperties = new Properties();
+            mailProperties.put("mail.smtp.auth", "true");
+            mailProperties.put("mail.smtp.starttls.enable", "true");
+            mailProperties.put("mail.smtp.host", host);
+            mailProperties.put("mail.smtp.port", port);
+            mailProperties.put("mail.smtp.connectiontimeout", "10000");
+            mailProperties.put("mail.smtp.timeout", "10000");
 
-            Session session = Session.getInstance(p, new Authenticator()
-            {
+            Session session = Session.getInstance(
+                    mailProperties,
+                    new Authenticator() {
                 @Override
-                protected PasswordAuthentication getPasswordAuthentication()
-                {
+                protected PasswordAuthentication getPasswordAuthentication() {
                     return new PasswordAuthentication(
-                            username.trim(), password.replace(" ", ""));
+                            username.trim(),
+                            password.replace(" ", "")
+                    );
                 }
             });
 
-            MimeMessage m = new MimeMessage(session);
-            m.setFrom(new InternetAddress(username.trim()));
-            m.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
-            m.setSubject(subject);
-            m.setText(body);
-            Transport.send(m);
+            MimeMessage message = new MimeMessage(session);
+            message.setFrom(new InternetAddress(username.trim()));
+            message.setRecipients(
+                    Message.RecipientType.TO,
+                    InternetAddress.parse(to)
+            );
+            message.setSubject(subject);
+            message.setText(body);
+
+            Transport.send(message);
+
             return null;
-        }
-        catch (MessagingException | java.io.IOException e)
-        {
+
+        } catch (MessagingException | IOException e) {
             return e.getMessage();
         }
     }

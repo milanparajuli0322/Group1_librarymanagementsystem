@@ -37,11 +37,11 @@ public class FinesController
         fineDAO = new FineDAO();
 
         configureTable();
-        initializeListeners();
+        registerListeners();
         loadFines();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addRefreshListener(e -> refreshFines());
         view.addRecordPaymentListener(e -> recordPayment());

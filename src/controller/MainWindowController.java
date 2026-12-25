@@ -44,7 +44,7 @@ public class MainWindowController
 
         DashboardPanel dashboardPanel = new DashboardPanel();
 
-        initializePages(dashboardPanel);
+        prepareContentPages(dashboardPanel);
 
         dashboardController = new DashboardController(dashboardPanel);
 
@@ -110,12 +110,12 @@ public class MainWindowController
 
         view.setSettingsButtonVisible(true);
 
-        initializeListeners();
+        bindNavigationActions();
 
         sessionTimeoutManager.start();
     }
 
-    private void initializePages(DashboardPanel dashboardPanel)
+    private void prepareContentPages(DashboardPanel dashboardPanel)
     {
         view.setContentLayout();
 
@@ -126,7 +126,7 @@ public class MainWindowController
         view.showPage("DASHBOARD");
     }
 
-    private void initializeListeners()
+    private void bindNavigationActions()
     {
         view.addDashboardListener(e ->
         {
@@ -159,7 +159,7 @@ public class MainWindowController
             }
             else
             {
-                showAdminAccessRequired();
+                warnAdminRequired();
             }
         });
 
@@ -205,12 +205,12 @@ public class MainWindowController
             }
             else
             {
-                showAdminAccessRequired();
+                warnAdminRequired();
             }
         });
     }
 
-    private void showAdminAccessRequired()
+    private void warnAdminRequired()
     {
         JOptionPane.showMessageDialog(
                 view,

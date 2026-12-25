@@ -13,12 +13,7 @@ import java.util.List;
 
 public class ReportDAO
 {
-    private final Mysqlconnection database;
-
-    public ReportDAO()
-    {
-        database = new Mysqlconnection();
-    }
+    private final Mysqlconnection db = new Mysqlconnection();
 
     public List<ReportStatistic> getMostBorrowedBooks(int month)
     {
@@ -32,34 +27,32 @@ public class ReportDAO
                 "ORDER BY total DESC, b.title ASC " +
                 "LIMIT 5";
 
-        List<ReportStatistic> results = new ArrayList<>();
+        List<ReportStatistic> list = new ArrayList<>();
 
-        try (Connection connection = database.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setInt(1, month);
-            statement.setInt(2, month);
+            ps.setInt(1, month);
+            ps.setInt(2, month);
 
-            try (ResultSet result = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
-                while (result.next())
+                while (rs.next())
                 {
-                    results.add(new ReportStatistic(
-                            result.getInt("id"),
-                            result.getString("title"),
-                            result.getInt("total")
-                    ));
+                    list.add(new ReportStatistic(
+                            rs.getInt("id"),
+                            rs.getString("title"),
+                            rs.getInt("total")));
                 }
             }
         }
         catch (SQLException e)
         {
             throw new RuntimeException(
-                    "Unable to retrieve most borrowed books: " + e.getMessage(), e
-            );
+                    "Unable to retrieve most borrowed books: " + e.getMessage(), e);
         }
 
-        return results;
+        return list;
     }
 
     public List<ReportStatistic> getMostActiveMembers(int month)
@@ -74,34 +67,32 @@ public class ReportDAO
                 "ORDER BY total DESC, m.name ASC " +
                 "LIMIT 5";
 
-        List<ReportStatistic> results = new ArrayList<>();
+        List<ReportStatistic> list = new ArrayList<>();
 
-        try (Connection connection = database.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setInt(1, month);
-            statement.setInt(2, month);
+            ps.setInt(1, month);
+            ps.setInt(2, month);
 
-            try (ResultSet result = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
-                while (result.next())
+                while (rs.next())
                 {
-                    results.add(new ReportStatistic(
-                            result.getInt("id"),
-                            result.getString("name"),
-                            result.getInt("total")
-                    ));
+                    list.add(new ReportStatistic(
+                            rs.getInt("id"),
+                            rs.getString("name"),
+                            rs.getInt("total")));
                 }
             }
         }
         catch (SQLException e)
         {
             throw new RuntimeException(
-                    "Unable to retrieve most active members: " + e.getMessage(), e
-            );
+                    "Unable to retrieve most active members: " + e.getMessage(), e);
         }
 
-        return results;
+        return list;
     }
 
     public List<ReportActivity> getRecentActivity()
@@ -111,31 +102,29 @@ public class ReportDAO
                 "FROM activity_logs " +
                 "ORDER BY created_at DESC, id DESC";
 
-        List<ReportActivity> results = new ArrayList<>();
+        List<ReportActivity> list = new ArrayList<>();
 
-        try (Connection connection = database.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet result = statement.executeQuery())
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery())
         {
-            while (result.next())
+            while (rs.next())
             {
-                results.add(new ReportActivity(
-                        result.getString("username"),
-                        result.getString("action"),
-                        result.getString("details"),
-                        result.getTimestamp("created_at") == null
+                list.add(new ReportActivity(
+                        rs.getString("username"),
+                        rs.getString("action"),
+                        rs.getString("details"),
+                        rs.getTimestamp("created_at") == null
                                 ? ""
-                                : result.getTimestamp("created_at").toString()
-                ));
+                                : rs.getTimestamp("created_at").toString()));
             }
         }
         catch (SQLException e)
         {
             throw new RuntimeException(
-                    "Unable to retrieve recent activity: " + e.getMessage(), e
-            );
+                    "Unable to retrieve recent activity: " + e.getMessage(), e);
         }
 
-        return results;
+        return list;
     }
 }

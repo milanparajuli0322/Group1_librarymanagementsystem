@@ -7,10 +7,7 @@ public class ReportActivity
     private final String details;
     private final String date;
 
-    public ReportActivity(
-            String username,
-            String action,
-            String details,
+    public ReportActivity(String username, String action, String details,
             String date)
     {
         this.username = username;
@@ -24,23 +21,21 @@ public class ReportActivity
         this("", action, "", date);
     }
 
-    public String getUsername()
-    {
-        return username;
+    public String getUsername() { 
+        return username; 
     }
-
-    public String getAction()
-    {
-        return action;
+    
+    public String getAction() { 
+        return action; 
     }
-
-    public String getDetails()
-    {
-        return details;
+    
+    public String getDetails() { 
+        return details; 
+    
     }
-
-    public String getDate()
-    {
-        return date;
+    
+    public String getDate() { 
+        return date; 
+    
     }
 }

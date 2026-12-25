@@ -49,12 +49,12 @@ public class BookController
         this.borrowingDAO = new BorrowingDAO();
         this.categoryDAO = new CategoryDAO();
 
-        configureTableTransparency();
-        initializeListeners();
+        styleTableForTranslucency();
+        attachHandlers();
         loadBooks();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getBooksTable();
 
@@ -111,7 +111,7 @@ public class BookController
         table.getTableHeader().setForeground(java.awt.Color.WHITE);
     }
 
-    private void initializeListeners()
+    private void attachHandlers()
     {
         view.addAddBookListener((ActionEvent e) -> addBook());
         view.addEditBookListener((ActionEvent e) -> editBook());
@@ -185,7 +185,7 @@ public class BookController
                 books = bookDAO.searchBooks(keyword, filterType, sortBy);
             }
 
-            displayBooks(books);
+            renderBooks(books);
 
             if (keyword != null && !keyword.trim().isEmpty() && books.isEmpty())
             {
@@ -198,7 +198,7 @@ public class BookController
         }
     }
 
-    private void displayBooks(List<Book> books)
+    private void renderBooks(List<Book> books)
     {
         DefaultTableModel tableModel = (DefaultTableModel) view.getBooksTable().getModel();
         tableModel.setRowCount(0);

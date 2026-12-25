@@ -76,8 +76,8 @@ public class BorrowingController
         filterTimer = new Timer(350, e -> loadBorrowings());
         filterTimer.setRepeats(false);
 
-        initializeListeners();
-        configureTableTransparency();
+        wireListeners();
+        styleTableForTranslucency();
         loadBorrowings();
     }
 
@@ -87,7 +87,7 @@ public class BorrowingController
         loadBorrowings();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getBorrowingTable();
 
@@ -173,7 +173,7 @@ public class BorrowingController
         table.repaint();
     }
 
-    private void initializeListeners()
+    private void wireListeners()
     {
         view.addIssueListener(this::issueBook);
         view.addReturnListener(this::returnBook);
@@ -1127,8 +1127,8 @@ public class BorrowingController
             }
 
             return member.getMemberId()
-                    + " - " + member.getName()
-                    + " (ACTIVE)";
+                        + " - " + member.getName()
+                        + " (ACTIVE)";
         }
     }
 

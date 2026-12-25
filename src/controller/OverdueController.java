@@ -65,12 +65,12 @@ public class OverdueController
         filterTimer = new Timer(350, e -> loadOverdueBorrowings());
         filterTimer.setRepeats(false);
 
-        configureTableTransparency();
-        initializeListeners();
+        styleTableForTranslucency();
+        registerListeners();
         loadOverdueBorrowings();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getOverdueTable();
 
@@ -157,7 +157,7 @@ public class OverdueController
         }
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addRefreshListener(e -> loadOverdueBorrowings());
         view.addClearListener(e -> clearFilters());

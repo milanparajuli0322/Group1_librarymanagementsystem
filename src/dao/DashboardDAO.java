@@ -30,31 +30,24 @@ public class DashboardDAO
                 + "WHERE status = 'BORROWED' "
                 + "AND due_date < CURRENT_DATE) AS overdue_books";
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql);
-             ResultSet resultSet = statement.executeQuery())
+        try (Connection conn = mysql.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery())
         {
-            if (resultSet.next())
+            if (rs.next())
             {
                 return new DashboardStatistics(
-                        resultSet.getInt("total_books"),
-                        resultSet.getInt("total_members"),
-                        resultSet.getInt("active_loans"),
-                        resultSet.getInt("overdue_books")
-                );
+                        rs.getInt("total_books"),
+                        rs.getInt("total_members"),
+                        rs.getInt("active_loans"),
+                        rs.getInt("overdue_books"));
             }
 
-            throw new SQLException(
-                    "Dashboard statistics could not be retrieved."
-            );
+            throw new SQLException("Dashboard statistics could not be retrieved.");
         }
         catch (SQLException e)
         {
-            throw new RuntimeException(
-                    "Unable to retrieve dashboard statistics.",
-                    e
-            );
+            throw new RuntimeException("Unable to retrieve dashboard statistics.", e);
         }
     }
 
@@ -64,24 +57,20 @@ public class DashboardDAO
                 "SELECT COALESCE(SUM(total_amount - paid_amount), 0) "
                 + "AS outstanding_amount FROM fines";
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql);
-             ResultSet resultSet = statement.executeQuery())
+        try (Connection conn = mysql.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery())
         {
-            if (resultSet.next())
+            if (rs.next())
             {
-                return resultSet.getBigDecimal("outstanding_amount");
+                return rs.getBigDecimal("outstanding_amount");
             }
 
             return BigDecimal.ZERO;
         }
         catch (SQLException e)
         {
-            throw new RuntimeException(
-                    "Unable to retrieve outstanding fines.",
-                    e
-            );
+            throw new RuntimeException("Unable to retrieve outstanding fines.", e);
         }
     }
 }

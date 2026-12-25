@@ -27,48 +27,42 @@ public class Member
         this.status = status;
     }
 
-    public int getId()
-    {
-        return id;
+    public int getId() { 
+        return id; 
     }
-
-    public String getMemberId()
-    {
-        return memberId;
+    
+    public String getMemberId() { 
+        return memberId; 
     }
-
-    public String getName()
-    {
-        return name;
+    
+    public String getName() { 
+        return name; 
+    
     }
-
-    public String getEmail()
-    {
-        return email;
+    
+    public String getEmail() { 
+        return email; 
+    
     }
-
-    public String getPhone()
-    {
-        return phone;
+    
+    public String getPhone() { 
+        return phone; 
+    
     }
-
-    public String getAddress()
-    {
-        return address;
+    
+    public String getAddress() { 
+        return address; 
     }
-
-    public int getMembershipId()
-    {
-        return membershipId;
+    
+    public int getMembershipId() { 
+        return membershipId; 
     }
-
-    public String getMembershipType()
-    {
-        return membershipType;
+    
+    public String getMembershipType() { 
+        return membershipType; 
     }
-
-    public String getStatus()
-    {
-        return status;
+    
+    public String getStatus() { 
+        return status; 
     }
 }

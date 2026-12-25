@@ -32,11 +32,11 @@ public class MembershipController
         this.view = view;
         membershipDAO = new MembershipDAO();
 
-        initializeListeners();
+        registerListeners();
         loadMemberships();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getMembershipTable();
 
@@ -129,7 +129,7 @@ public class MembershipController
         table.repaint();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addMembershipListener(e -> addMembership());
         view.editMembershipListener(e -> editMembership());
@@ -241,11 +241,11 @@ public class MembershipController
             }
 
             view.setMembershipTableModel(model);
-            configureTableTransparency();
+            styleTableForTranslucency();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to load membership types.", e);
+            reportDatabaseFailure("Failed to load membership types.", e);
         }
     }
 
@@ -253,7 +253,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -261,7 +261,7 @@ public class MembershipController
         JTextField borrowLimitField = new JTextField("3");
         JTextField loanDaysField = new JTextField("7");
 
-        JPanel panel = createMembershipForm(
+        JPanel panel = buildMembershipForm(
                 nameField,
                 borrowLimitField,
                 loanDaysField
@@ -289,7 +289,7 @@ public class MembershipController
 
             if (name.isEmpty() || borrowLimit <= 0 || loanDays <= 0)
             {
-                showInvalidInputMessage();
+                warnInvalidInput();
                 return;
             }
 
@@ -313,11 +313,11 @@ public class MembershipController
         }
         catch (NumberFormatException e)
         {
-            showNumberFormatMessage();
+            warnNumberFormat();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to add membership type.", e);
+            reportDatabaseFailure("Failed to add membership type.", e);
         }
     }
 
@@ -325,7 +325,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -355,7 +355,7 @@ public class MembershipController
         JTextField borrowLimitField = new JTextField(String.valueOf(borrowLimit));
         JTextField loanDaysField = new JTextField(String.valueOf(loanDays));
 
-        JPanel panel = createMembershipForm(
+        JPanel panel = buildMembershipForm(
                 nameField,
                 borrowLimitField,
                 loanDaysField
@@ -387,11 +387,11 @@ public class MembershipController
 
             if (newName.isEmpty() || newBorrowLimit <= 0 || newLoanDays <= 0)
             {
-                showInvalidInputMessage();
+                warnInvalidInput();
                 return;
             }
 
-            int membershipId = findMembershipId(oldName);
+            int membershipId = resolveMembershipId(oldName);
 
             if (membershipId <= 0)
             {
@@ -426,11 +426,11 @@ public class MembershipController
         }
         catch (NumberFormatException e)
         {
-            showNumberFormatMessage();
+            warnNumberFormat();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to update membership type.", e);
+            reportDatabaseFailure("Failed to update membership type.", e);
         }
     }
 
@@ -438,7 +438,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -472,7 +472,7 @@ public class MembershipController
 
         try
         {
-            int membershipId = findMembershipId(name);
+            int membershipId = resolveMembershipId(name);
 
             if (membershipId <= 0 || !membershipDAO.deleteMembership(membershipId))
             {
@@ -494,11 +494,11 @@ public class MembershipController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to delete membership type.", e);
+            reportDatabaseFailure("Failed to delete membership type.", e);
         }
     }
 
-    private JPanel createMembershipForm(
+    private JPanel buildMembershipForm(
             JTextField nameField,
             JTextField borrowLimitField,
             JTextField loanDaysField)
@@ -515,7 +515,7 @@ public class MembershipController
         return panel;
     }
 
-    private int findMembershipId(String name)
+    private int resolveMembershipId(String name)
     {
         List<Membership> memberships = membershipDAO.getAllMemberships();
 
@@ -530,7 +530,7 @@ public class MembershipController
         return -1;
     }
 
-    private void showInvalidInputMessage()
+    private void warnInvalidInput()
     {
         JOptionPane.showMessageDialog(
                 view,
@@ -540,7 +540,7 @@ public class MembershipController
         );
     }
 
-    private void showNumberFormatMessage()
+    private void warnNumberFormat()
     {
         JOptionPane.showMessageDialog(
                 view,
@@ -550,7 +550,7 @@ public class MembershipController
         );
     }
 
-    private void showAdminAccessRequired()
+    private void warnAdminRequired()
     {
         JOptionPane.showMessageDialog(
                 view,
@@ -560,7 +560,7 @@ public class MembershipController
         );
     }
 
-    private void showDatabaseError(String message, RuntimeException e)
+    private void reportDatabaseFailure(String message, RuntimeException e)
     {
         JOptionPane.showMessageDialog(
                 view,

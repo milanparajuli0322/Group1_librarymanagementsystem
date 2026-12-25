@@ -1,6 +1,5 @@
 package dao;
 
-import database.Mysqlconnection;
 import model.Member;
 
 import java.sql.Connection;
@@ -11,11 +10,38 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MemberDAO
+public class MemberDAO extends BaseDAO<Member>
 {
     public MemberDAO()
     {
         createTableIfNotExists();
+    }
+
+    @Override
+    protected String tableName()
+    {
+        return "members";
+    }
+
+    @Override
+    protected String entityName()
+    {
+        return "member";
+    }
+
+    @Override
+    protected Member mapRow(ResultSet rs) throws SQLException
+    {
+        return new Member(
+                rs.getInt("id"),
+                rs.getString("member_id"),
+                rs.getString("name"),
+                rs.getString("email"),
+                rs.getString("phone"),
+                rs.getString("address"),
+                rs.getInt("membership_id"),
+                rs.getString("membership_type"),
+                rs.getString("status"));
     }
 
     private void createTableIfNotExists()
@@ -46,13 +72,11 @@ public class MemberDAO
                 + "ON DELETE CASCADE"
                 + ") ENGINE=InnoDB";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             Statement statement = connection.createStatement())
+        try (Connection conn = db.openConnection();
+             Statement st = conn.createStatement())
         {
-            statement.executeUpdate(membersSQL);
-            statement.executeUpdate(historySQL);
+            st.executeUpdate(membersSQL);
+            st.executeUpdate(historySQL);
         }
         catch (SQLException e)
         {
@@ -67,102 +91,89 @@ public class MemberDAO
 
     public List<Member> find(String keyword, String filterType, String sortBy)
     {
-        List<Member> members = new ArrayList<>();
-        List<Object> params = new ArrayList<>();
+        List<Member> list = new ArrayList<>();
+        List<Object> args = new ArrayList<>();
 
-        StringBuilder sql = new StringBuilder(
+        StringBuilder q = new StringBuilder(
                 "SELECT m.id, m.member_id, m.name, m.email, "
                 + "m.phone, m.address, m.membership_id, "
                 + "mt.name AS membership_type, m.status "
                 + "FROM members m "
-                + "INNER JOIN membership_types mt "
-                + "ON m.membership_id = mt.id "
+                + "INNER JOIN membership_types mt ON m.membership_id = mt.id "
                 + "WHERE 1=1 ");
 
-        if (keyword != null && !keyword.trim().isEmpty())
+        String kw = keyword == null ? "" : keyword.trim();
+
+        if (!kw.isEmpty())
         {
-            String q = "%" + keyword.trim() + "%";
+            String like = "%" + kw + "%";
 
             if ("Membership Type".equals(filterType))
             {
-                sql.append("AND mt.name LIKE ? ");
-                params.add(q);
+                q.append("AND mt.name LIKE ? ");
+                args.add(like);
             }
             else if ("Account Status".equals(filterType))
             {
-                sql.append("AND m.status LIKE ? ");
-                params.add(q);
+                q.append("AND m.status LIKE ? ");
+                args.add(like);
             }
             else
             {
-                sql.append("AND (m.name LIKE ? "
-                        + "OR m.email LIKE ? "
-                        + "OR m.member_id LIKE ? "
-                        + "OR m.phone LIKE ?) ");
-                params.add(q);
-                params.add(q);
-                params.add(q);
-                params.add(q);
+                q.append("AND (m.name LIKE ? OR m.email LIKE ? "
+                        + "OR m.member_id LIKE ? OR m.phone LIKE ?) ");
+                args.add(like);
+                args.add(like);
+                args.add(like);
+                args.add(like);
             }
         }
 
-        String trimmedSort = sortBy == null ? "" : sortBy.trim();
+        q.append(orderClause(sortBy));
 
-        if ("Name A-Z".equals(trimmedSort))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(q.toString()))
         {
-            sql.append("ORDER BY m.name ASC, m.id ASC");
-        }
-        else if ("Name Z-A".equals(trimmedSort))
-        {
-            sql.append("ORDER BY m.name DESC, m.id ASC");
-        }
-        else if ("Date Newest".equals(trimmedSort))
-        {
-            sql.append("ORDER BY m.created_at DESC, m.id ASC");
-        }
-        else if ("Date Oldest".equals(trimmedSort))
-        {
-            sql.append("ORDER BY m.created_at ASC, m.id ASC");
-        }
-        else
-        {
-            sql.append("ORDER BY m.id ASC");
-        }
-
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql.toString()))
-        {
-            for (int i = 0; i < params.size(); i++)
+            for (int i = 0; i < args.size(); i++)
             {
-                statement.setObject(i + 1, params.get(i));
+                ps.setObject(i + 1, args.get(i));
             }
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 while (rs.next())
                 {
-                    members.add(new Member(
-                            rs.getInt("id"),
-                            rs.getString("member_id"),
-                            rs.getString("name"),
-                            rs.getString("email"),
-                            rs.getString("phone"),
-                            rs.getString("address"),
-                            rs.getInt("membership_id"),
-                            rs.getString("membership_type"),
-                            rs.getString("status")
-                    ));
+                    list.add(mapRow(rs));
                 }
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve members.", e);
+            throw new RuntimeException("Member lookup failed.", e);
         }
 
-        return members;
+        return list;
+    }
+
+    private String orderClause(String sortBy)
+    {
+        if ("Name A-Z".equals(sortBy))
+        {
+            return "ORDER BY m.name ASC, m.id ASC";
+        }
+        if ("Name Z-A".equals(sortBy))
+        {
+            return "ORDER BY m.name DESC, m.id ASC";
+        }
+        if ("Date Newest".equals(sortBy))
+        {
+            return "ORDER BY m.created_at DESC, m.id ASC";
+        }
+        if ("Date Oldest".equals(sortBy))
+        {
+            return "ORDER BY m.created_at ASC, m.id ASC";
+        }
+        return "ORDER BY m.id ASC";
     }
 
     public boolean changeMemberStatus(int id, String newStatus, String reason)
@@ -179,10 +190,10 @@ public class MemberDAO
             return false;
         }
 
-        String trimmedReason = reason == null ? "" : reason.trim();
+        String r = reason == null ? "" : reason.trim();
 
-        if (status.equals("INACTIVE")
-                && (trimmedReason.isEmpty() || trimmedReason.length() > 255))
+        if ("INACTIVE".equals(status)
+                && (r.isEmpty() || r.length() > 255))
         {
             return false;
         }
@@ -192,95 +203,84 @@ public class MemberDAO
         String historySQL = "INSERT INTO member_status_history "
                 + "(member_id, action, reason) VALUES (?, ?, ?)";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection())
+        try (Connection conn = db.openConnection())
         {
-            connection.setAutoCommit(false);
+            conn.setAutoCommit(false);
 
             try
             {
-                String currentStatus;
-                String memberName;
-                String memberCode;
+                String previous;
+                String fullName;
+                String code;
 
-                try (PreparedStatement selectStatement =
-                        connection.prepareStatement(selectSQL))
+                try (PreparedStatement ps = conn.prepareStatement(selectSQL))
                 {
-                    selectStatement.setInt(1, id);
+                    ps.setInt(1, id);
 
-                    try (ResultSet rs = selectStatement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         if (!rs.next())
                         {
-                            connection.rollback();
+                            conn.rollback();
                             return false;
                         }
 
-                        currentStatus = rs.getString("status");
-                        memberName = rs.getString("name");
-                        memberCode = rs.getString("member_id");
+                        previous = rs.getString("status");
+                        fullName = rs.getString("name");
+                        code = rs.getString("member_id");
                     }
                 }
 
-                if (currentStatus != null
-                        && currentStatus.equalsIgnoreCase(status))
+                if (previous != null && previous.equalsIgnoreCase(status))
                 {
-                    connection.rollback();
+                    conn.rollback();
                     return false;
                 }
 
-                try (PreparedStatement updateStatement =
-                        connection.prepareStatement(updateSQL))
+                try (PreparedStatement ps = conn.prepareStatement(updateSQL))
                 {
-                    updateStatement.setString(1, status);
-                    updateStatement.setInt(2, id);
+                    ps.setString(1, status);
+                    ps.setInt(2, id);
 
-                    if (updateStatement.executeUpdate() == 0)
+                    if (ps.executeUpdate() == 0)
                     {
-                        connection.rollback();
+                        conn.rollback();
                         return false;
                     }
                 }
 
-                String action = status.equals("INACTIVE")
-                        ? "SUSPENDED"
-                        : "REACTIVATED";
+                String action = "INACTIVE".equals(status) ? "SUSPENDED" : "REACTIVATED";
 
-                try (PreparedStatement historyStatement =
-                        connection.prepareStatement(historySQL))
+                try (PreparedStatement ps = conn.prepareStatement(historySQL))
                 {
-                    historyStatement.setInt(1, id);
-                    historyStatement.setString(2, action);
-                    historyStatement.setString(3, trimmedReason);
-                    historyStatement.executeUpdate();
+                    ps.setInt(1, id);
+                    ps.setString(2, action);
+                    ps.setString(3, r);
+                    ps.executeUpdate();
                 }
 
-                connection.commit();
+                conn.commit();
 
                 ActivityLogDAO.log(
                         "MEMBER_" + action,
-                        "Member '" + memberName
-                                + "' (" + memberCode + ", ID: " + id + ")"
+                        "Member '" + fullName
+                                + "' (" + code + ", ID: " + id + ")"
                                 + " | Status changed from '"
-                                + (currentStatus == null ? "" : currentStatus)
+                                + (previous == null ? "" : previous)
                                 + "' to '" + status + "'"
-                                + (trimmedReason.isEmpty()
-                                        ? ""
-                                        : " | Reason: " + trimmedReason)
-                );
+                                + (r.isEmpty() ? "" : " | Reason: " + r));
 
                 return true;
             }
             catch (SQLException e)
             {
-                connection.rollback();
+                conn.rollback();
                 throw e;
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to change member status.", e);
+            throw new RuntimeException("Cannot change the member status.", e);
         }
     }
 
@@ -297,28 +297,24 @@ public class MemberDAO
                 + "(name, email, phone, address, membership_id) "
                 + "VALUES (?, ?, ?, ?, ?)";
 
-        String updateSQL = "UPDATE members SET member_id=? WHERE id=?";
+        String codeSQL = "UPDATE members SET member_id=? WHERE id=?";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection())
+        try (Connection conn = db.openConnection())
         {
-            connection.setAutoCommit(false);
+            conn.setAutoCommit(false);
 
-            try (PreparedStatement insertStatement =
-                    connection.prepareStatement(
-                            insertSQL,
-                            Statement.RETURN_GENERATED_KEYS))
+            try (PreparedStatement ps = conn.prepareStatement(
+                    insertSQL, Statement.RETURN_GENERATED_KEYS))
             {
-                insertStatement.setString(1, name.trim());
-                insertStatement.setString(2, email.trim());
-                insertStatement.setString(3, phone.trim());
-                insertStatement.setString(4, address.trim());
-                insertStatement.setInt(5, membershipId);
+                ps.setString(1, name.trim());
+                ps.setString(2, email.trim());
+                ps.setString(3, phone.trim());
+                ps.setString(4, address.trim());
+                ps.setInt(5, membershipId);
 
-                insertStatement.executeUpdate();
+                ps.executeUpdate();
 
-                try (ResultSet keys = insertStatement.getGeneratedKeys())
+                try (ResultSet keys = ps.getGeneratedKeys())
                 {
                     if (!keys.next())
                     {
@@ -326,40 +322,38 @@ public class MemberDAO
                     }
 
                     int id = keys.getInt(1);
-                    String memberId = String.format("MEM-%05d", id);
+                    String code = String.format("MEM-%05d", id);
 
-                    try (PreparedStatement updateStatement =
-                            connection.prepareStatement(updateSQL))
+                    try (PreparedStatement upd = conn.prepareStatement(codeSQL))
                     {
-                        updateStatement.setString(1, memberId);
-                        updateStatement.setInt(2, id);
-                        updateStatement.executeUpdate();
+                        upd.setString(1, code);
+                        upd.setInt(2, id);
+                        upd.executeUpdate();
                     }
 
-                    connection.commit();
+                    conn.commit();
 
                     ActivityLogDAO.log(
                             "MEMBER_ADDED",
                             "Registered member '" + name.trim()
-                                    + "' (" + memberId + ")"
+                                    + "' (" + code + ")"
                                     + " | Email: " + email.trim()
                                     + " | Phone: " + phone.trim()
                                     + " | Address: " + address.trim()
-                                    + " | Membership ID: " + membershipId
-                    );
+                                    + " | Membership ID: " + membershipId);
 
                     return true;
                 }
             }
             catch (SQLException e)
             {
-                connection.rollback();
+                conn.rollback();
                 throw e;
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to add member.", e);
+            throw new RuntimeException("Could not add the new member.", e);
         }
     }
 
@@ -372,9 +366,9 @@ public class MemberDAO
             return false;
         }
 
-        Member oldMember = getMemberById(id);
+        Member old = readById(id);
 
-        if (oldMember == null)
+        if (old == null)
         {
             return false;
         }
@@ -382,51 +376,47 @@ public class MemberDAO
         String sql = "UPDATE members SET name=?, email=?, "
                 + "phone=?, address=?, membership_id=? WHERE id=?";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setString(1, name.trim());
-            statement.setString(2, email.trim());
-            statement.setString(3, phone.trim());
-            statement.setString(4, address.trim());
-            statement.setInt(5, membershipId);
-            statement.setInt(6, id);
+            ps.setString(1, name.trim());
+            ps.setString(2, email.trim());
+            ps.setString(3, phone.trim());
+            ps.setString(4, address.trim());
+            ps.setInt(5, membershipId);
+            ps.setInt(6, id);
 
-            boolean updated = statement.executeUpdate() > 0;
+            boolean updated = ps.executeUpdate() > 0;
 
             if (updated)
             {
                 StringBuilder changes = new StringBuilder();
 
-                appendChange(changes, "Name", oldMember.getName(), name);
-                appendChange(changes, "Email", oldMember.getEmail(), email);
-                appendChange(changes, "Phone", oldMember.getPhone(), phone);
-                appendChange(changes, "Address", oldMember.getAddress(), address);
+                appendChange(changes, "Name", old.getName(), name);
+                appendChange(changes, "Email", old.getEmail(), email);
+                appendChange(changes, "Phone", old.getPhone(), phone);
+                appendChange(changes, "Address", old.getAddress(), address);
                 appendChange(changes, "Membership Type",
-                        oldMember.getMembershipType(),
-                        String.valueOf(membershipId));
+                        old.getMembershipType(), String.valueOf(membershipId));
 
                 ActivityLogDAO.log(
                         "MEMBER_UPDATED",
-                        "Updated member '" + oldMember.getName()
-                                + "' (" + oldMember.getMemberId() + ")"
+                        "Updated member '" + old.getName()
+                                + "' (" + old.getMemberId() + ")"
                                 + (changes.length() == 0
                                         ? " — No field values changed."
-                                        : " — Changes: " + changes)
-                );
+                                        : " — Changes: " + changes));
             }
 
             return updated;
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to update member.", e);
+            throw new RuntimeException("Could not update member record.", e);
         }
     }
 
-    private Member getMemberById(int id)
+    private Member readById(int id)
     {
         if (id <= 0)
         {
@@ -440,57 +430,41 @@ public class MemberDAO
                 + "INNER JOIN membership_types mt ON m.membership_id = mt.id "
                 + "WHERE m.id = ?";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setInt(1, id);
+            ps.setInt(1, id);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 if (rs.next())
                 {
-                    return new Member(
-                            rs.getInt("id"),
-                            rs.getString("member_id"),
-                            rs.getString("name"),
-                            rs.getString("email"),
-                            rs.getString("phone"),
-                            rs.getString("address"),
-                            rs.getInt("membership_id"),
-                            rs.getString("membership_type"),
-                            rs.getString("status")
-                    );
+                    return mapRow(rs);
                 }
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve member.", e);
+            throw new RuntimeException("Member read failed.", e);
         }
 
         return null;
     }
 
-    private void appendChange(StringBuilder changes, String field, String oldValue, String newValue)
+    private void appendChange(StringBuilder buf, String field, String oldValue, String newValue)
     {
-        String oldSafe = oldValue == null ? "" : oldValue.trim();
-        String newSafe = newValue == null ? "" : newValue.trim();
+        String a = oldValue == null ? "" : oldValue.trim();
+        String b = newValue == null ? "" : newValue.trim();
 
-        if (!oldSafe.equals(newSafe))
+        if (!a.equals(b))
         {
-            if (changes.length() > 0)
+            if (buf.length() > 0)
             {
-                changes.append("; ");
+                buf.append("; ");
             }
 
-            changes.append(field)
-                    .append(" changed from '")
-                    .append(oldSafe)
-                    .append("' to '")
-                    .append(newSafe)
-                    .append("'");
+            buf.append(field).append(" changed from '").append(a)
+                    .append("' to '").append(b).append("'");
         }
     }
 
@@ -504,21 +478,19 @@ public class MemberDAO
         String sql = "SELECT 1 FROM borrowings "
                 + "WHERE member_id = ? AND status = 'BORROWED' LIMIT 1";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setInt(1, memberId);
+            ps.setInt(1, memberId);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 return rs.next();
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to check member active loans.", e);
+            throw new RuntimeException("Active loan check failed.", e);
         }
     }
 
@@ -529,65 +501,48 @@ public class MemberDAO
             return false;
         }
 
-        Member oldMember = getMemberById(id);
+        Member old = readById(id);
 
-        if (oldMember == null)
+        if (old == null)
         {
             return false;
         }
 
-        String sql = "DELETE FROM members WHERE id=?";
+        boolean deleted = deleteById(id);
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        if (deleted)
         {
-            statement.setInt(1, id);
-
-            boolean deleted = statement.executeUpdate() > 0;
-
-            if (deleted)
-            {
-                ActivityLogDAO.log(
-                        "MEMBER_DELETED",
-                        "Deleted member '" + oldMember.getName()
-                                + "' (" + oldMember.getMemberId() + ")"
-                                + " | Email: " + oldMember.getEmail()
-                                + " | Phone: " + oldMember.getPhone()
-                                + " | Membership: " + oldMember.getMembershipType()
-                );
-            }
-
-            return deleted;
+            ActivityLogDAO.log(
+                    "MEMBER_DELETED",
+                    "Deleted member '" + old.getName()
+                            + "' (" + old.getMemberId() + ")"
+                            + " | Email: " + old.getEmail()
+                            + " | Phone: " + old.getPhone()
+                            + " | Membership: " + old.getMembershipType());
         }
-        catch (SQLException e)
-        {
-            throw new RuntimeException("Failed to delete member.", e);
-        }
+
+        return deleted;
     }
 
-    private boolean isEmailExists(String email, int excludedId)
+    private boolean isEmailExists(String email, int skipId)
     {
         String sql = "SELECT id FROM members "
                 + "WHERE LOWER(email)=LOWER(?) AND id<>? LIMIT 1";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setString(1, email.trim());
-            statement.setInt(2, excludedId);
+            ps.setString(1, email.trim());
+            ps.setInt(2, skipId);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 return rs.next();
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to check member email.", e);
+            throw new RuntimeException("Email uniqueness check failed.", e);
         }
     }
 

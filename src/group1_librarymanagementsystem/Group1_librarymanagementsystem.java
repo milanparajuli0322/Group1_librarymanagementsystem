@@ -13,11 +13,11 @@ public class Group1_librarymanagementsystem
 
         SwingUtilities.invokeLater(() ->
         {
-            LoginFrame loginFrame = new LoginFrame();
-            new LoginController(loginFrame);
+            LoginFrame frame = new LoginFrame();
+            new LoginController(frame);
 
-            loginFrame.setLocationRelativeTo(null);
-            loginFrame.setVisible(true);
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
         });
     }
 }

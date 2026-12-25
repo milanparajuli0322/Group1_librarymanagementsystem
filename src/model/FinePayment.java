@@ -2,6 +2,7 @@ package model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class FinePayment
 {
@@ -15,15 +16,9 @@ public class FinePayment
     private final String recordedByUsername;
     private final LocalDateTime paymentDate;
 
-    public FinePayment(
-            int id,
-            int fineId,
-            BigDecimal amount,
-            String paymentMethod,
-            String reference,
-            String notes,
-            Integer recordedBy,
-            String recordedByUsername,
+    public FinePayment(int id, int fineId, BigDecimal amount,
+            String paymentMethod, String reference, String notes,
+            Integer recordedBy, String recordedByUsername,
             LocalDateTime paymentDate)
     {
         this.id = id;
@@ -37,48 +32,57 @@ public class FinePayment
         this.paymentDate = paymentDate;
     }
 
-    public int getId()
-    {
-        return id;
+    public int getId() { 
+        return id; 
+    }
+    
+    public int getFineId() { 
+        return fineId; 
+    }
+    
+    public BigDecimal getAmount() { 
+        return amount; 
+    }
+    
+    public String getPaymentMethod() { 
+        return paymentMethod; 
+    
+    }
+    
+    public String getReference() { 
+        return reference; 
+    
+    }
+    
+    public String getNotes() { 
+        return notes; 
+    }
+    
+    public Integer getRecordedBy() { 
+        return recordedBy; 
+    }
+    
+    public String getRecordedByUsername() { 
+        return recordedByUsername; 
+    
+    }
+    
+    public LocalDateTime getPaymentDate() { 
+        return paymentDate; 
     }
 
-    public int getFineId()
+    @Override
+    public boolean equals(Object o)
     {
-        return fineId;
+        if (this == o) return true;
+        if (!(o instanceof FinePayment)) return false;
+        FinePayment other = (FinePayment) o;
+        return id == other.id;
     }
 
-    public BigDecimal getAmount()
+    @Override
+    public int hashCode()
     {
-        return amount;
-    }
-
-    public String getPaymentMethod()
-    {
-        return paymentMethod;
-    }
-
-    public String getReference()
-    {
-        return reference;
-    }
-
-    public String getNotes()
-    {
-        return notes;
-    }
-
-    public Integer getRecordedBy()
-    {
-        return recordedBy;
-    }
-
-    public String getRecordedByUsername()
-    {
-        return recordedByUsername;
-    }
-
-    public LocalDateTime getPaymentDate()
-    {
-        return paymentDate;
+        return Objects.hash(id);
     }
 }

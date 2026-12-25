@@ -38,11 +38,11 @@ public class CategoryController
         this.view = view;
         categoryDAO = new CategoryDAO();
 
-        initializeListeners();
+        registerListeners();
         loadCategories();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getCategoriesTable();
 
@@ -158,7 +158,7 @@ public class CategoryController
         table.repaint();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addAddListener(e -> addCategory());
         view.addEditListener(e -> editCategory());
@@ -211,11 +211,11 @@ public class CategoryController
             }
 
             view.getCategoriesTable().setModel(model);
-            configureTableTransparency();
+            styleTableForTranslucency();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to load categories.", e);
+            reportDatabaseFailure("Failed to load categories.", e);
         }
     }
 
@@ -260,14 +260,14 @@ public class CategoryController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
         JTextField nameField = new JTextField();
         JTextField descField = new JTextField();
 
-        JPanel panel = createForm(nameField, descField);
+        JPanel panel = buildForm(nameField, descField);
 
         int result = JOptionPane.showConfirmDialog(
                 view,
@@ -329,7 +329,7 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to add category.", e);
+            reportDatabaseFailure("Failed to add category.", e);
         }
     }
 
@@ -337,7 +337,7 @@ public class CategoryController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -364,7 +364,7 @@ public class CategoryController
         JTextField nameField = new JTextField(oldName);
         JTextField descField = new JTextField(oldDesc);
 
-        JPanel panel = createForm(nameField, descField);
+        JPanel panel = buildForm(nameField, descField);
 
         int result = JOptionPane.showConfirmDialog(
                 view,
@@ -406,7 +406,7 @@ public class CategoryController
 
         try
         {
-            int categoryId = findCategoryId(oldName);
+            int categoryId = resolveCategoryId(oldName);
 
             if (categoryId <= 0)
             {
@@ -437,7 +437,7 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to update category.", e);
+            reportDatabaseFailure("Failed to update category.", e);
         }
     }
 
@@ -445,7 +445,7 @@ public class CategoryController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -481,7 +481,7 @@ public class CategoryController
 
         try
         {
-            int categoryId = findCategoryId(name);
+            int categoryId = resolveCategoryId(name);
 
             if (categoryId <= 0 || !categoryDAO.deleteCategory(categoryId))
             {
@@ -503,11 +503,11 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to delete category.", e);
+            reportDatabaseFailure("Failed to delete category.", e);
         }
     }
 
-    private JPanel createForm(JTextField nameField, JTextField descField)
+    private JPanel buildForm(JTextField nameField, JTextField descField)
     {
         JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
 
@@ -519,7 +519,7 @@ public class CategoryController
         return panel;
     }
 
-    private int findCategoryId(String name)
+    private int resolveCategoryId(String name)
     {
         List<Category> categories = categoryDAO.getAllCategories();
 
@@ -534,7 +534,7 @@ public class CategoryController
         return -1;
     }
 
-    private void showAdminAccessRequired()
+    private void warnAdminRequired()
     {
         JOptionPane.showMessageDialog(
                 view,
@@ -544,7 +544,7 @@ public class CategoryController
         );
     }
 
-    private void showDatabaseError(String message, RuntimeException e)
+    private void reportDatabaseFailure(String message, RuntimeException e)
     {
         JOptionPane.showMessageDialog(
                 view,

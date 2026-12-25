@@ -40,8 +40,8 @@ public class ReservationController
         this.reservationDAO = new ReservationDAO();
         this.memberDAO = new MemberDAO();
 
-        configureTableTransparency();
-        initializeListeners();
+        styleTableForTranslucency();
+        registerListeners();
         loadReservations();
     }
 
@@ -50,7 +50,7 @@ public class ReservationController
         loadReservations();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getReservationTable();
 
@@ -152,7 +152,7 @@ public class ReservationController
         }
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.getReserveButton().addActionListener(e -> reserveBook());
         view.getCancelButton().addActionListener(e -> cancelReservation());

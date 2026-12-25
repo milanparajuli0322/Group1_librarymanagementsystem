@@ -18,18 +18,16 @@ public class ReportStatistic
         this(0, label, count);
     }
 
-    public int getId()
-    {
-        return id;
+    public int getId() { 
+        return id; 
     }
-
-    public String getLabel()
-    {
-        return label;
+    
+    public String getLabel() { 
+        return label; 
+    
     }
-
-    public int getCount()
-    {
-        return count;
+    
+    public int getCount() { 
+        return count; 
     }
 }

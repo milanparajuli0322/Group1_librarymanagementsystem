@@ -2,24 +2,21 @@ package controller;
 
 import dao.ActivityLogDAO;
 import model.UserSession;
-import view.MainWindow;
-import view.LoginFrame;
 import view.AccountsPanel;
+import view.LoginFrame;
+import view.MainWindow;
 
 import javax.swing.JOptionPane;
 
-public class AccountController
-{
+public class AccountController {
+
     private final MainWindow parent;
     private final AccountsPanel accountsOptions;
     private final UserController userController;
     private final ManageAccountController manageAccountsController;
     private final ChangePasswordController changePasswordController;
 
-    public AccountController(
-            MainWindow parent,
-            AccountsPanel accountsOptions)
-    {
+    public AccountController(MainWindow parent, AccountsPanel accountsOptions) {
         this.parent = parent;
         this.accountsOptions = accountsOptions;
 
@@ -32,11 +29,10 @@ public class AccountController
 
         changePasswordController = new ChangePasswordController(parent);
 
-        initializeListeners();
+        bindActions();
     }
 
-    private void initializeListeners()
-    {
+    private void bindActions() {
         accountsOptions.addManageAccountsListener(
                 e -> manageAccountsController.openManageAccounts()
         );
@@ -45,13 +41,10 @@ public class AccountController
                 e -> changePasswordController.startChangePassword()
         );
 
-        accountsOptions.addLogoutListener(
-                e -> logout()
-        );
+        accountsOptions.addLogoutListener(e -> logout());
     }
 
-    private void logout()
-    {
+    private void logout() {
         int result = JOptionPane.showConfirmDialog(
                 parent,
                 "Are you sure you want to logout?",
@@ -60,8 +53,7 @@ public class AccountController
                 JOptionPane.QUESTION_MESSAGE
         );
 
-        if (result != JOptionPane.YES_OPTION)
-        {
+        if (result != JOptionPane.YES_OPTION) {
             return;
         }
 
@@ -83,9 +75,7 @@ public class AccountController
         );
 
         parent.stopSessionTimeout();
-
         UserSession.logout();
-
         parent.dispose();
 
         LoginFrame loginFrame = new LoginFrame();

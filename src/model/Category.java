@@ -13,19 +13,17 @@ public class Category
         this.description = description;
     }
 
-    public int getId()
-    {
-        return id;
+    public int getId() { 
+        return id; 
     }
-
-    public String getName()
-    {
-        return name;
+    
+    public String getName() { 
+        return name; 
     }
-
-    public String getDescription()
-    {
-        return description;
+    
+    public String getDescription() { 
+        return description; 
+    
     }
 
     @Override

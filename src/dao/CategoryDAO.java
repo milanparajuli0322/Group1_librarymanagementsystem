@@ -1,44 +1,68 @@
 package dao;
 
-import database.Mysqlconnection;
 import model.Category;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CategoryDAO
+public class CategoryDAO extends BaseDAO<Category>
 {
+    @Override
+    protected String tableName()
+    {
+        return "categories";
+    }
+
+    @Override
+    protected String entityName()
+    {
+        return "category";
+    }
+
+    @Override
+    protected Category mapRow(ResultSet rs) throws SQLException
+    {
+        return new Category(
+                rs.getInt("id"),
+                rs.getString("name"),
+                rs.getString("description"));
+    }
+
     public List<Category> getAllCategories()
     {
-        List<Category> categories = new ArrayList<>();
+        List<Category> out = new ArrayList<>();
+        String q = "SELECT id, name, description FROM categories ORDER BY name ASC";
 
-        String sql = "SELECT id, name, description FROM categories ORDER BY name ASC";
+        Connection conn = null;
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet rs = statement.executeQuery())
+        try
         {
-            while (rs.next())
+            conn = db.openConnection();
+
+            try (Statement st = conn.createStatement();
+                 ResultSet rs = st.executeQuery(q))
             {
-                categories.add(new Category(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        rs.getString("description")
-                ));
+                while (rs.next())
+                {
+                    out.add(mapRow(rs));
+                }
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve categories.", e);
+            throw new RuntimeException("Could not load categories from database.", e);
+        }
+        finally
+        {
+            closeQuietly(conn);
         }
 
-        return categories;
+        return out;
     }
 
     public boolean addCategory(String name, String description)
@@ -50,29 +74,26 @@ public class CategoryDAO
 
         String sql = "INSERT INTO categories (name, description) VALUES (?, ?)";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setString(1, name.trim());
-            statement.setString(2, description.trim());
+            ps.setString(1, name.trim());
+            ps.setString(2, description.trim());
 
-            boolean added = statement.executeUpdate() > 0;
+            boolean ok = ps.executeUpdate() > 0;
 
-            if (added)
+            if (ok)
             {
                 ActivityLogDAO.log(
                         "CATEGORY_ADDED",
-                        "Added category '" + name.trim() + "'"
-                );
+                        "Added category '" + name.trim() + "'");
             }
 
-            return added;
+            return ok;
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to add category.", e);
+            throw new RuntimeException("Could not insert the category.", e);
         }
     }
 
@@ -85,30 +106,27 @@ public class CategoryDAO
 
         String sql = "UPDATE categories SET name = ?, description = ? WHERE id = ?";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setString(1, name.trim());
-            statement.setString(2, description.trim());
-            statement.setInt(3, id);
+            ps.setString(1, name.trim());
+            ps.setString(2, description.trim());
+            ps.setInt(3, id);
 
-            boolean updated = statement.executeUpdate() > 0;
+            boolean changed = ps.executeUpdate() > 0;
 
-            if (updated)
+            if (changed)
             {
                 ActivityLogDAO.log(
                         "CATEGORY_UPDATED",
-                        "Updated category ID " + id + " to '" + name.trim() + "'"
-                );
+                        "Updated category ID " + id + " to '" + name.trim() + "'");
             }
 
-            return updated;
+            return changed;
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to update category.", e);
+            throw new RuntimeException("Category update did not complete.", e);
         }
     }
 
@@ -119,63 +137,55 @@ public class CategoryDAO
             return false;
         }
 
-        String sql = "DELETE FROM categories WHERE id = ?";
+        boolean gone = deleteById(id);
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        if (gone)
         {
-            statement.setInt(1, id);
-
-            boolean deleted = statement.executeUpdate() > 0;
-
-            if (deleted)
-            {
-                ActivityLogDAO.log(
-                        "CATEGORY_DELETED",
-                        "Deleted category ID " + id
-                );
-            }
-
-            return deleted;
+            ActivityLogDAO.log("CATEGORY_DELETED", "Deleted category ID " + id);
         }
-        catch (SQLException e)
-        {
-            throw new RuntimeException("Failed to delete category.", e);
-        }
+
+        return gone;
     }
 
-    private boolean isNameExists(String name, int excludedId)
+    private boolean isNameExists(String name, int skipId)
     {
         String sql = "SELECT id FROM categories WHERE LOWER(name) = LOWER(?) AND id <> ? LIMIT 1";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setString(1, name.trim());
-            statement.setInt(2, excludedId);
+            ps.setString(1, name.trim());
+            ps.setInt(2, skipId);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 return rs.next();
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to check category name.", e);
+            throw new RuntimeException("Could not check if the category name already exists.", e);
         }
     }
 
     private boolean isValid(String name, String description)
     {
-        return name != null
-                && !name.trim().isEmpty()
-                && name.trim().length() <= 100
-                && description != null
-                && !description.trim().isEmpty()
+        return name != null && !name.trim().isEmpty() && name.trim().length() <= 100
+                && description != null && !description.trim().isEmpty()
                 && description.trim().length() <= 255;
+    }
+
+    private void closeQuietly(Connection conn)
+    {
+        if (conn != null)
+        {
+            try
+            {
+                conn.close();
+            }
+            catch (SQLException ignored)
+            {
+            }
+        }
     }
 }

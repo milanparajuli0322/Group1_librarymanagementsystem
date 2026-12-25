@@ -1,6 +1,5 @@
 package dao;
 
-import database.Mysqlconnection;
 import model.Book;
 
 import java.math.BigDecimal;
@@ -12,14 +11,44 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-public class BookDAO
+public class BookDAO extends BaseDAO<Book>
 {
-    private static final String BOOK_SELECT =
+    private static final String BASE_SELECT =
             "SELECT b.*, "
             + "(SELECT COUNT(*) FROM borrowings br "
             + "WHERE br.book_id = b.id AND br.status = 'BORROWED') "
             + "AS borrowed_count FROM books b";
+
+    @Override
+    protected String tableName()
+    {
+        return "books";
+    }
+
+    @Override
+    protected String entityName()
+    {
+        return "book";
+    }
+
+    @Override
+    protected Book mapRow(ResultSet rs) throws SQLException
+    {
+        return new Book(
+                rs.getInt("id"),
+                rs.getString("title"),
+                rs.getString("author"),
+                rs.getString("isbn"),
+                rs.getString("category"),
+                rs.getString("publication_date"),
+                rs.getInt("quantity"),
+                rs.getString("shelf"),
+                rs.getString("rack"),
+                rs.getString("section"),
+                rs.getInt("borrowed_count"));
+    }
 
     public List<Book> getAllBooks()
     {
@@ -29,94 +58,80 @@ public class BookDAO
     public List<Book> searchBooks(String keyword, String filterType, String sortBy)
     {
         List<Book> books = new ArrayList<>();
-        StringBuilder sql = new StringBuilder(BOOK_SELECT + " WHERE ");
+        StringBuilder sql = new StringBuilder(BASE_SELECT + " WHERE ");
 
-        if ("Category".equals(filterType))
+        String col = pickColumn(filterType);
+
+        if (col != null)
         {
-            sql.append("b.category LIKE ?");
-        }
-        else if ("Author".equals(filterType))
-        {
-            sql.append("b.author LIKE ?");
-        }
-        else if ("Shelf".equals(filterType))
-        {
-            sql.append("b.shelf LIKE ?");
-        }
-        else if ("Rack".equals(filterType))
-        {
-            sql.append("b.rack LIKE ?");
-        }
-        else if ("Section".equals(filterType))
-        {
-            sql.append("b.section LIKE ?");
+            sql.append("b.").append(col).append(" LIKE ?");
         }
         else
         {
-            sql.append("(b.title LIKE ? OR b.author LIKE ? OR b.isbn LIKE ? OR b.category LIKE ? "
-                    + "OR b.shelf LIKE ? OR b.rack LIKE ? OR b.section LIKE ?)");
+            sql.append("(b.title LIKE ? OR b.author LIKE ? OR b.isbn LIKE ? "
+                    + "OR b.category LIKE ? OR b.shelf LIKE ? "
+                    + "OR b.rack LIKE ? OR b.section LIKE ?)");
         }
 
         appendSort(sql, sortBy);
 
-        Mysqlconnection mysql = new Mysqlconnection();
+        String searchVal = "%" + (keyword == null ? "" : keyword.trim()) + "%";
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql.toString()))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString()))
         {
-            String searchValue = "%" + (keyword == null ? "" : keyword.trim()) + "%";
+            int params = (col != null) ? 1 : 7;
 
-            if ("Category".equals(filterType) || "Author".equals(filterType)
-                    || "Shelf".equals(filterType) || "Rack".equals(filterType)
-                    || "Section".equals(filterType))
+            for (int i = 1; i <= params; i++)
             {
-                statement.setString(1, searchValue);
-            }
-            else
-            {
-                for (int i = 1; i <= 7; i++)
-                {
-                    statement.setString(i, searchValue);
-                }
+                ps.setString(i, searchVal);
             }
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 while (rs.next())
                 {
-                    books.add(mapBook(rs));
+                    books.add(mapRow(rs));
                 }
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to search books.", e);
+            throw new RuntimeException("Book search failed.", e);
         }
 
         return books;
     }
 
+    private String pickColumn(String filterType)
+    {
+        if ("Category".equals(filterType)) return "category";
+        if ("Author".equals(filterType))   return "author";
+        if ("Shelf".equals(filterType))    return "shelf";
+        if ("Rack".equals(filterType))     return "rack";
+        if ("Section".equals(filterType))  return "section";
+        return null;
+    }
+
     public List<Book> getFilteredAndSortedBooks(String filterType, String sortBy)
     {
         List<Book> books = new ArrayList<>();
-        StringBuilder sql = new StringBuilder(BOOK_SELECT);
+        StringBuilder sql = new StringBuilder(BASE_SELECT);
 
         appendSort(sql, sortBy);
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql.toString());
-             ResultSet rs = statement.executeQuery())
+        try (Connection conn = db.openConnection();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql.toString()))
         {
             while (rs.next())
             {
-                books.add(mapBook(rs));
+                books.add(mapRow(rs));
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve books.", e);
+            throw new RuntimeException("Could not load the book list.", e);
         }
 
         return books;
@@ -124,22 +139,10 @@ public class BookDAO
 
     private void appendSort(StringBuilder sql, String sortBy)
     {
-        if ("Title A-Z".equals(sortBy))
-        {
-            sql.append(" ORDER BY b.title ASC");
-        }
-        else if ("Title Z-A".equals(sortBy))
-        {
-            sql.append(" ORDER BY b.title DESC");
-        }
-        else if ("Date Newest".equals(sortBy))
-        {
-            sql.append(" ORDER BY b.publication_date DESC");
-        }
-        else if ("Date Oldest".equals(sortBy))
-        {
-            sql.append(" ORDER BY b.publication_date ASC");
-        }
+        if ("Title A-Z".equals(sortBy))      sql.append(" ORDER BY b.title ASC");
+        else if ("Title Z-A".equals(sortBy)) sql.append(" ORDER BY b.title DESC");
+        else if ("Date Newest".equals(sortBy))  sql.append(" ORDER BY b.publication_date DESC");
+        else if ("Date Oldest".equals(sortBy))  sql.append(" ORDER BY b.publication_date ASC");
     }
 
     public Book getBookById(int id)
@@ -149,28 +152,32 @@ public class BookDAO
             return null;
         }
 
-        String sql = BOOK_SELECT + " WHERE b.id=?";
-        Mysqlconnection mysql = new Mysqlconnection();
+        return findById(id).orElse(null);
+    }
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+    private Optional<Book> findById(int id)
+    {
+        String sql = BASE_SELECT + " WHERE b.id=?";
+
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setInt(1, id);
+            ps.setInt(1, id);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 if (rs.next())
                 {
-                    return mapBook(rs);
+                    return Optional.of(mapRow(rs));
                 }
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve book.", e);
+            throw new RuntimeException("Unable to fetch book ID " + id + ".", e);
         }
 
-        return null;
+        return Optional.empty();
     }
 
     public boolean isIsbnExists(String isbn, int excludedBookId)
@@ -183,23 +190,21 @@ public class BookDAO
         String sql = "SELECT id FROM books WHERE "
                 + "REPLACE(REPLACE(UPPER(isbn), '-', ''), ' ', '') = ? "
                 + "AND id <> ? LIMIT 1";
-        Mysqlconnection mysql = new Mysqlconnection();
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            String normalizedIsbn = isbn.replaceAll("[\\s-]", "").toUpperCase();
-            statement.setString(1, normalizedIsbn);
-            statement.setInt(2, excludedBookId);
+            ps.setString(1, isbn.replaceAll("[\\s-]", "").toUpperCase());
+            ps.setInt(2, excludedBookId);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 return rs.next();
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to check ISBN.", e);
+            throw new RuntimeException("ISBN lookup failed.", e);
         }
     }
 
@@ -218,22 +223,21 @@ public class BookDAO
         String sql = "INSERT INTO books "
                 + "(title, author, isbn, category, publication_date, quantity, shelf, rack, section) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        Mysqlconnection mysql = new Mysqlconnection();
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setString(1, book.getTitle());
-            statement.setString(2, book.getAuthor());
-            statement.setString(3, book.getIsbn());
-            statement.setString(4, book.getCategory());
-            statement.setString(5, book.getPublicationDate());
-            statement.setInt(6, book.getQuantity());
-            statement.setString(7, book.getShelf());
-            statement.setString(8, book.getRack());
-            statement.setString(9, book.getSection());
+            ps.setString(1, book.getTitle());
+            ps.setString(2, book.getAuthor());
+            ps.setString(3, book.getIsbn());
+            ps.setString(4, book.getCategory());
+            ps.setString(5, book.getPublicationDate());
+            ps.setInt(6, book.getQuantity());
+            ps.setString(7, book.getShelf());
+            ps.setString(8, book.getRack());
+            ps.setString(9, book.getSection());
 
-            boolean added = statement.executeUpdate() > 0;
+            boolean added = ps.executeUpdate() > 0;
 
             if (added)
             {
@@ -247,21 +251,21 @@ public class BookDAO
                                 + " | Quantity: " + book.getQuantity()
                                 + " | Location: Shelf " + book.getShelf()
                                 + ", Rack " + book.getRack()
-                                + ", Section " + book.getSection()
-                );
+                                + ", Section " + book.getSection());
             }
 
             return added;
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to add book.", e);
+            throw new RuntimeException("Inserting the book failed.", e);
         }
     }
 
     public boolean updateBook(Book updatedBook)
     {
-        if (updatedBook == null || updatedBook.getId() <= 0 || updatedBook.getQuantity() < 0)
+        if (updatedBook == null || updatedBook.getId() <= 0
+                || updatedBook.getQuantity() < 0)
         {
             return false;
         }
@@ -280,23 +284,22 @@ public class BookDAO
 
         String sql = "UPDATE books SET title=?, author=?, isbn=?, category=?, "
                 + "publication_date=?, quantity=?, shelf=?, rack=?, section=? WHERE id=?";
-        Mysqlconnection mysql = new Mysqlconnection();
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
         {
-            statement.setString(1, updatedBook.getTitle());
-            statement.setString(2, updatedBook.getAuthor());
-            statement.setString(3, updatedBook.getIsbn());
-            statement.setString(4, updatedBook.getCategory());
-            statement.setString(5, updatedBook.getPublicationDate());
-            statement.setInt(6, updatedBook.getQuantity());
-            statement.setString(7, updatedBook.getShelf());
-            statement.setString(8, updatedBook.getRack());
-            statement.setString(9, updatedBook.getSection());
-            statement.setInt(10, updatedBook.getId());
+            ps.setString(1, updatedBook.getTitle());
+            ps.setString(2, updatedBook.getAuthor());
+            ps.setString(3, updatedBook.getIsbn());
+            ps.setString(4, updatedBook.getCategory());
+            ps.setString(5, updatedBook.getPublicationDate());
+            ps.setInt(6, updatedBook.getQuantity());
+            ps.setString(7, updatedBook.getShelf());
+            ps.setString(8, updatedBook.getRack());
+            ps.setString(9, updatedBook.getSection());
+            ps.setInt(10, updatedBook.getId());
 
-            boolean updated = statement.executeUpdate() > 0;
+            boolean updated = ps.executeUpdate() > 0;
 
             if (updated)
             {
@@ -309,7 +312,8 @@ public class BookDAO
                 appendChange(changes, "Publication Date",
                         oldBook.getPublicationDate(), updatedBook.getPublicationDate());
                 appendChange(changes, "Quantity",
-                        String.valueOf(oldBook.getQuantity()), String.valueOf(updatedBook.getQuantity()));
+                        String.valueOf(oldBook.getQuantity()),
+                        String.valueOf(updatedBook.getQuantity()));
                 appendChange(changes, "Shelf", oldBook.getShelf(), updatedBook.getShelf());
                 appendChange(changes, "Rack", oldBook.getRack(), updatedBook.getRack());
                 appendChange(changes, "Section", oldBook.getSection(), updatedBook.getSection());
@@ -320,46 +324,37 @@ public class BookDAO
                                 + "' (ID: " + updatedBook.getId() + ")"
                                 + (changes.length() == 0
                                         ? " — No field values changed."
-                                        : " — Changes: " + changes)
-                );
+                                        : " — Changes: " + changes));
             }
 
             return updated;
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to update book.", e);
+            throw new RuntimeException("Updating the book failed.", e);
         }
     }
 
-    private void appendChange(StringBuilder changes, String field, String oldValue, String newValue)
+    private void appendChange(StringBuilder buf, String field, String oldVal, String newVal)
     {
-        String oldSafe = oldValue == null ? "" : oldValue.trim();
-        String newSafe = newValue == null ? "" : newValue.trim();
+        String a = oldVal == null ? "" : oldVal.trim();
+        String b = newVal == null ? "" : newVal.trim();
 
-        if (!oldSafe.equals(newSafe))
+        if (!a.equals(b))
         {
-            if (changes.length() > 0)
+            if (buf.length() > 0)
             {
-                changes.append("; ");
+                buf.append("; ");
             }
 
-            changes.append(field)
-                    .append(" changed from '")
-                    .append(oldSafe)
-                    .append("' to '")
-                    .append(newSafe)
-                    .append("'");
+            buf.append(field).append(" changed from '").append(a)
+                    .append("' to '").append(b).append("'");
         }
     }
 
     public boolean recordBookReport(
-            int bookId,
-            int borrowingId,
-            int memberId,
-            String reportType,
-            Date reportDate,
-            String description)
+            int bookId, int borrowingId, int memberId,
+            String reportType, Date reportDate, String description)
     {
         if (bookId <= 0 || borrowingId <= 0 || memberId <= 0
                 || reportDate == null || reportType == null
@@ -372,117 +367,105 @@ public class BookDAO
                 ? new BigDecimal("1000.00")
                 : new BigDecimal("500.00");
 
-        String selectBorrowingSQL =
-                "SELECT id FROM borrowings "
+        String checkBorrowing = "SELECT id FROM borrowings "
                 + "WHERE id=? AND book_id=? AND member_id=? "
                 + "AND status='BORROWED' FOR UPDATE";
 
-        String insertReportSQL =
-                "INSERT INTO book_reports "
+        String insertReport = "INSERT INTO book_reports "
                 + "(book_id, borrowing_id, member_id, report_type, quantity, report_date, description) "
                 + "VALUES (?, ?, ?, ?, 1, ?, ?)";
 
-        String insertFineSQL =
-                "INSERT INTO fines "
+        String insertFine = "INSERT INTO fines "
                 + "(member_id, borrowing_id, report_id, reason, "
                 + "total_amount, paid_amount, status) "
                 + "VALUES (?, ?, ?, ?, ?, 0.00, 'UNPAID')";
 
-        String updateBorrowingSQL =
-                "UPDATE borrowings SET status=?, returned_at=CURRENT_DATE "
+        String closeBorrowing = "UPDATE borrowings SET status=?, returned_at=CURRENT_DATE "
                 + "WHERE id=? AND status='BORROWED'";
 
-        Mysqlconnection mysql = new Mysqlconnection();
-
-        try (Connection connection = mysql.openConnection())
+        try (Connection conn = db.openConnection())
         {
-            connection.setAutoCommit(false);
+            conn.setAutoCommit(false);
 
             try
             {
-                boolean activeBorrowingExists;
+                boolean active = false;
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(selectBorrowingSQL))
+                try (PreparedStatement ps = conn.prepareStatement(checkBorrowing))
                 {
-                    statement.setInt(1, borrowingId);
-                    statement.setInt(2, bookId);
-                    statement.setInt(3, memberId);
+                    ps.setInt(1, borrowingId);
+                    ps.setInt(2, bookId);
+                    ps.setInt(3, memberId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
-                        activeBorrowingExists = rs.next();
+                        active = rs.next();
                     }
                 }
 
-                if (!activeBorrowingExists)
+                if (!active)
                 {
-                    connection.rollback();
+                    conn.rollback();
                     return false;
                 }
 
                 int reportId;
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(
-                                insertReportSQL,
-                                Statement.RETURN_GENERATED_KEYS))
+                try (PreparedStatement ps = conn.prepareStatement(
+                        insertReport, Statement.RETURN_GENERATED_KEYS))
                 {
-                    statement.setInt(1, bookId);
-                    statement.setInt(2, borrowingId);
-                    statement.setInt(3, memberId);
-                    statement.setString(4, reportType);
-                    statement.setDate(5, reportDate);
-                    statement.setString(6, description);
+                    ps.setInt(1, bookId);
+                    ps.setInt(2, borrowingId);
+                    ps.setInt(3, memberId);
+                    ps.setString(4, reportType);
+                    ps.setDate(5, reportDate);
+                    ps.setString(6, description);
 
-                    if (statement.executeUpdate() <= 0)
+                    if (ps.executeUpdate() <= 0)
                     {
-                        connection.rollback();
+                        conn.rollback();
                         return false;
                     }
 
-                    try (ResultSet keys = statement.getGeneratedKeys())
+                    try (ResultSet keys = ps.getGeneratedKeys())
                     {
                         if (!keys.next())
                         {
                             throw new SQLException(
                                     "Unable to retrieve the generated book report ID.");
                         }
-
                         reportId = keys.getInt(1);
                     }
                 }
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(insertFineSQL))
+                try (PreparedStatement ps = conn.prepareStatement(insertFine))
                 {
-                    statement.setInt(1, memberId);
-                    statement.setInt(2, borrowingId);
-                    statement.setInt(3, reportId);
-                    statement.setString(4, reportType);
-                    statement.setBigDecimal(5, fineAmount);
+                    ps.setInt(1, memberId);
+                    ps.setInt(2, borrowingId);
+                    ps.setInt(3, reportId);
+                    ps.setString(4, reportType);
+                    ps.setBigDecimal(5, fineAmount);
 
-                    if (statement.executeUpdate() <= 0)
+                    if (ps.executeUpdate() <= 0)
                     {
                         throw new SQLException(
                                 "Unable to create the corresponding fine record.");
                     }
                 }
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(updateBorrowingSQL))
+                try (PreparedStatement ps = conn.prepareStatement(closeBorrowing))
                 {
-                    statement.setString(1, reportType);
-                    statement.setInt(2, borrowingId);
+                    ps.setString(1, reportType);
+                    ps.setInt(2, borrowingId);
 
-                    if (statement.executeUpdate() <= 0)
+                    if (ps.executeUpdate() <= 0)
                     {
-                        connection.rollback();
+                        conn.rollback();
                         return false;
                     }
                 }
 
-                connection.commit();
+                conn.commit();
 
                 ActivityLogDAO.log(
                         "BOOK_REPORTED_" + reportType,
@@ -493,24 +476,23 @@ public class BookDAO
                                 + " | Fine: NPR " + fineAmount
                                 + (description == null || description.trim().isEmpty()
                                         ? ""
-                                        : " | Description: " + description.trim())
-                );
+                                        : " | Description: " + description.trim()));
 
                 return true;
             }
             catch (SQLException e)
             {
-                connection.rollback();
+                conn.rollback();
                 throw e;
             }
             finally
             {
-                connection.setAutoCommit(true);
+                conn.setAutoCommit(true);
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to record book report and fine.", e);
+            throw new RuntimeException("Recording the book report failed.", e);
         }
     }
 
@@ -521,58 +503,26 @@ public class BookDAO
             return false;
         }
 
-        Book oldBook = getBookById(id);
+        Book old = getBookById(id);
 
-        if (oldBook == null)
+        if (old == null)
         {
             return false;
         }
 
-        String sql = "DELETE FROM books WHERE id=?";
-        Mysqlconnection mysql = new Mysqlconnection();
+        boolean deleted = deleteById(id);
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+        if (deleted)
         {
-            statement.setInt(1, id);
-
-            boolean deleted = statement.executeUpdate() > 0;
-
-            if (deleted)
-            {
-                ActivityLogDAO.log(
-                        "BOOK_DELETED",
-                        "Deleted book '" + oldBook.getTitle()
-                                + "' (ID: " + id
-                                + ", Author: " + oldBook.getAuthor()
-                                + ", ISBN: " + oldBook.getIsbn()
-                                + ", Category: " + oldBook.getCategory()
-                                + ")"
-                );
-            }
-
-            return deleted;
+            ActivityLogDAO.log(
+                    "BOOK_DELETED",
+                    "Deleted book '" + old.getTitle()
+                            + "' (ID: " + id
+                            + ", Author: " + old.getAuthor()
+                            + ", ISBN: " + old.getIsbn()
+                            + ", Category: " + old.getCategory() + ")");
         }
-        catch (SQLException e)
-        {
-            throw new RuntimeException("Failed to delete book.", e);
-        }
-    }
 
-    private Book mapBook(ResultSet rs) throws SQLException
-    {
-        return new Book(
-                rs.getInt("id"),
-                rs.getString("title"),
-                rs.getString("author"),
-                rs.getString("isbn"),
-                rs.getString("category"),
-                rs.getString("publication_date"),
-                rs.getInt("quantity"),
-                rs.getString("shelf"),
-                rs.getString("rack"),
-                rs.getString("section"),
-                rs.getInt("borrowed_count")
-        );
+        return deleted;
     }
 }

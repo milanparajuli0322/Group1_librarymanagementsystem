@@ -15,18 +15,17 @@ public class Borrowing
     private String status;
     private int renewalCount;
 
-    public Borrowing(int id, int memberId, int bookId,
-            String memberName, String memberCode, String bookTitle,
-            LocalDate borrowDate, LocalDate dueDate, String status)
+    public Borrowing(int id, int memberId, int bookId, String memberName,
+            String memberCode, String bookTitle, LocalDate borrowDate,
+            LocalDate dueDate, String status)
     {
-        this(id, memberId, bookId, memberName, memberCode,
-                bookTitle, borrowDate, dueDate, status, 0);
+        this(id, memberId, bookId, memberName, memberCode, bookTitle,
+                borrowDate, dueDate, status, 0);
     }
 
-    public Borrowing(int id, int memberId, int bookId,
-            String memberName, String memberCode, String bookTitle,
-            LocalDate borrowDate, LocalDate dueDate, String status,
-            int renewalCount)
+    public Borrowing(int id, int memberId, int bookId, String memberName,
+            String memberCode, String bookTitle, LocalDate borrowDate,
+            LocalDate dueDate, String status, int renewalCount)
     {
         this.id = id;
         this.memberId = memberId;
@@ -40,53 +39,46 @@ public class Borrowing
         this.renewalCount = renewalCount;
     }
 
-    public int getId()
-    {
-        return id;
+    public int getId() { 
+        return id; 
     }
-
-    public int getMemberId()
-    {
-        return memberId;
+    
+    public int getMemberId() { 
+        return memberId; 
     }
-
-    public int getBookId()
-    {
-        return bookId;
+    
+    public int getBookId() { 
+        return bookId; 
+    
     }
-
-    public String getMemberName()
-    {
-        return memberName;
+    
+    public String getMemberName() { 
+        return memberName; 
     }
-
-    public String getMemberCode()
-    {
-        return memberCode;
+    
+    public String getMemberCode() { 
+        return memberCode; 
     }
-
-    public String getBookTitle()
-    {
-        return bookTitle;
+    
+    public String getBookTitle() { 
+        return bookTitle; 
+    
     }
-
-    public LocalDate getBorrowDate()
-    {
-        return borrowDate;
+    
+    public LocalDate getBorrowDate() { 
+        return borrowDate; 
     }
-
-    public LocalDate getDueDate()
-    {
-        return dueDate;
+    
+    public LocalDate getDueDate() { 
+        return dueDate; 
+    
     }
-
-    public String getStatus()
-    {
-        return status;
+    
+    public String getStatus() { 
+        return status; 
     }
-
-    public int getRenewalCount()
-    {
-        return renewalCount;
+    
+    public int getRenewalCount() { 
+        return renewalCount; 
     }
 }

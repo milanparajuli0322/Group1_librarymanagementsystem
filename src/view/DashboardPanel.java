@@ -34,7 +34,7 @@ public class DashboardPanel extends javax.swing.JPanel
     {
         dashboardrefreshbutton.addActionListener(listener);
     }
-    
+
     public javax.swing.JPanel getDashboardFinespanel()
     {
         return dashboardfinespanel;

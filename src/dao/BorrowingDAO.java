@@ -4,10 +4,10 @@ import database.Mysqlconnection;
 import model.Borrowing;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,15 +49,9 @@ public class BorrowingDAO
         private final int renewalCount;
         private final String status;
 
-        public RenewalInfo(
-                int borrowingId,
-                String memberName,
-                String memberCode,
-                String bookTitle,
-                LocalDate currentDueDate,
-                int loanDays,
-                int renewalCount,
-                String status)
+        public RenewalInfo(int borrowingId, String memberName, String memberCode,
+                String bookTitle, LocalDate currentDueDate, int loanDays,
+                int renewalCount, String status)
         {
             this.borrowingId = borrowingId;
             this.memberName = memberName;
@@ -69,45 +63,14 @@ public class BorrowingDAO
             this.status = status;
         }
 
-        public int getBorrowingId()
-        {
-            return borrowingId;
-        }
-
-        public String getMemberName()
-        {
-            return memberName;
-        }
-
-        public String getMemberCode()
-        {
-            return memberCode;
-        }
-
-        public String getBookTitle()
-        {
-            return bookTitle;
-        }
-
-        public LocalDate getCurrentDueDate()
-        {
-            return currentDueDate;
-        }
-
-        public int getLoanDays()
-        {
-            return loanDays;
-        }
-
-        public int getRenewalCount()
-        {
-            return renewalCount;
-        }
-
-        public String getStatus()
-        {
-            return status;
-        }
+        public int getBorrowingId() { return borrowingId; }
+        public String getMemberName() { return memberName; }
+        public String getMemberCode() { return memberCode; }
+        public String getBookTitle() { return bookTitle; }
+        public LocalDate getCurrentDueDate() { return currentDueDate; }
+        public int getLoanDays() { return loanDays; }
+        public int getRenewalCount() { return renewalCount; }
+        public String getStatus() { return status; }
 
         public LocalDate getNewDueDate()
         {
@@ -117,10 +80,8 @@ public class BorrowingDAO
 
     public boolean issueBook(int memberId, int bookId)
     {
-        IssueResult result = issueBookWithResult(memberId, bookId);
-
-        return result == IssueResult.SUCCESS
-                || result == IssueResult.SUCCESS_LIMIT_REACHED;
+        IssueResult r = issueBookWithResult(memberId, bookId);
+        return r == IssueResult.SUCCESS || r == IssueResult.SUCCESS_LIMIT_REACHED;
     }
 
     public IssueResult issueBookWithResult(int memberId, int bookId)
@@ -130,32 +91,19 @@ public class BorrowingDAO
             return IssueResult.INVALID_INPUT;
         }
 
-        String memberSQL =
-                "SELECT name, member_id, membership_id, status "
+        String memberSql = "SELECT name, member_id, membership_id, status "
                 + "FROM members WHERE id=? FOR UPDATE";
-
-        String membershipSQL =
-                "SELECT name, borrow_limit, loan_days "
+        String membershipSql = "SELECT name, borrow_limit, loan_days "
                 + "FROM membership_types WHERE id=?";
-
-        String duplicateSQL =
-                "SELECT COUNT(*) FROM borrowings "
+        String dupSql = "SELECT COUNT(*) FROM borrowings "
                 + "WHERE member_id=? AND book_id=? AND status='BORROWED'";
-
-        String countSQL =
-                "SELECT COUNT(*) FROM borrowings "
+        String countSql = "SELECT COUNT(*) FROM borrowings "
                 + "WHERE member_id=? AND status='BORROWED'";
-
-        String bookSQL =
-                "SELECT title, isbn, quantity FROM books WHERE id=? FOR UPDATE";
-
-        String insertSQL =
-                "INSERT INTO borrowings "
+        String bookSql = "SELECT title, isbn, quantity FROM books WHERE id=? FOR UPDATE";
+        String insertSql = "INSERT INTO borrowings "
                 + "(member_id, book_id, borrow_date, due_date, status) "
                 + "VALUES (?, ?, ?, ?, 'BORROWED')";
-
-        String updateBookSQL =
-                "UPDATE books SET quantity=quantity-1 "
+        String updateBookSql = "UPDATE books SET quantity=quantity-1 "
                 + "WHERE id=? AND quantity>0";
 
         Mysqlconnection mysql = new Mysqlconnection();
@@ -171,12 +119,11 @@ public class BorrowingDAO
                 String memberName;
                 String memberCode;
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(memberSQL))
+                try (PreparedStatement ps = connection.prepareStatement(memberSql))
                 {
-                    statement.setInt(1, memberId);
+                    ps.setInt(1, memberId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         if (!rs.next())
                         {
@@ -201,12 +148,11 @@ public class BorrowingDAO
                 int loanDays;
                 String membershipName;
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(membershipSQL))
+                try (PreparedStatement ps = connection.prepareStatement(membershipSql))
                 {
-                    statement.setInt(1, membershipId);
+                    ps.setInt(1, membershipId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         if (!rs.next())
                         {
@@ -226,13 +172,12 @@ public class BorrowingDAO
                     return IssueResult.MEMBERSHIP_NOT_FOUND;
                 }
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(duplicateSQL))
+                try (PreparedStatement ps = connection.prepareStatement(dupSql))
                 {
-                    statement.setInt(1, memberId);
-                    statement.setInt(2, bookId);
+                    ps.setInt(1, memberId);
+                    ps.setInt(2, bookId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         rs.next();
 
@@ -244,36 +189,34 @@ public class BorrowingDAO
                     }
                 }
 
-                int activeBorrowings;
+                int active;
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(countSQL))
+                try (PreparedStatement ps = connection.prepareStatement(countSql))
                 {
-                    statement.setInt(1, memberId);
+                    ps.setInt(1, memberId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         rs.next();
-                        activeBorrowings = rs.getInt(1);
+                        active = rs.getInt(1);
                     }
                 }
 
-                if (activeBorrowings >= borrowLimit)
+                if (active >= borrowLimit)
                 {
                     connection.rollback();
                     return IssueResult.BORROW_LIMIT_REACHED;
                 }
 
-                int availableQuantity;
+                int available;
                 String bookTitle;
                 String bookIsbn;
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(bookSQL))
+                try (PreparedStatement ps = connection.prepareStatement(bookSql))
                 {
-                    statement.setInt(1, bookId);
+                    ps.setInt(1, bookId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         if (!rs.next())
                         {
@@ -283,11 +226,11 @@ public class BorrowingDAO
 
                         bookTitle = rs.getString("title");
                         bookIsbn = rs.getString("isbn");
-                        availableQuantity = rs.getInt("quantity");
+                        available = rs.getInt("quantity");
                     }
                 }
 
-                if (availableQuantity <= 0)
+                if (available <= 0)
                 {
                     connection.rollback();
                     return IssueResult.BOOK_UNAVAILABLE;
@@ -296,22 +239,20 @@ public class BorrowingDAO
                 LocalDate borrowDate = LocalDate.now();
                 LocalDate dueDate = borrowDate.plusDays(loanDays);
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(insertSQL))
+                try (PreparedStatement ps = connection.prepareStatement(insertSql))
                 {
-                    statement.setInt(1, memberId);
-                    statement.setInt(2, bookId);
-                    statement.setDate(3, Date.valueOf(borrowDate));
-                    statement.setDate(4, Date.valueOf(dueDate));
-                    statement.executeUpdate();
+                    ps.setInt(1, memberId);
+                    ps.setInt(2, bookId);
+                    ps.setDate(3, Date.valueOf(borrowDate));
+                    ps.setDate(4, Date.valueOf(dueDate));
+                    ps.executeUpdate();
                 }
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(updateBookSQL))
+                try (PreparedStatement ps = connection.prepareStatement(updateBookSql))
                 {
-                    statement.setInt(1, bookId);
+                    ps.setInt(1, bookId);
 
-                    if (statement.executeUpdate() == 0)
+                    if (ps.executeUpdate() == 0)
                     {
                         connection.rollback();
                         return IssueResult.BOOK_UNAVAILABLE;
@@ -323,14 +264,13 @@ public class BorrowingDAO
                 ActivityLogDAO.log(
                         "BOOK_ISSUED",
                         "Issued '" + bookTitle
-                        + "' (ISBN: " + bookIsbn + ")"
-                        + " to " + memberName
-                        + " (" + memberCode + ")"
-                        + " | Membership: " + membershipName
-                        + " | Due: " + dueDate
-                );
+                                + "' (ISBN: " + bookIsbn + ")"
+                                + " to " + memberName
+                                + " (" + memberCode + ")"
+                                + " | Membership: " + membershipName
+                                + " | Due: " + dueDate);
 
-                if (activeBorrowings + 1 >= borrowLimit)
+                if (active + 1 >= borrowLimit)
                 {
                     return IssueResult.SUCCESS_LIMIT_REACHED;
                 }
@@ -356,13 +296,9 @@ public class BorrowingDAO
             return null;
         }
 
-        String sql =
-                "SELECT b.id, b.due_date, b.renewal_count, b.status, "
-                + "m.name AS member_name, "
-                + "m.member_id AS member_code, "
-                + "bk.title AS book_title, "
-                + "mt.id AS membership_id, "
-                + "mt.loan_days "
+        String sql = "SELECT b.id, b.due_date, b.renewal_count, b.status, "
+                + "m.name AS member_name, m.member_id AS member_code, "
+                + "bk.title AS book_title, mt.id AS membership_id, mt.loan_days "
                 + "FROM borrowings b "
                 + "INNER JOIN members m ON b.member_id=m.id "
                 + "INNER JOIN books bk ON b.book_id=bk.id "
@@ -372,11 +308,11 @@ public class BorrowingDAO
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+             PreparedStatement ps = connection.prepareStatement(sql))
         {
-            statement.setInt(1, borrowingId);
+            ps.setInt(1, borrowingId);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 if (!rs.next())
                 {
@@ -384,14 +320,12 @@ public class BorrowingDAO
                 }
 
                 int loanDays = rs.getInt("loan_days");
-
                 if (rs.wasNull())
                 {
                     loanDays = 0;
                 }
 
                 Date dueDate = rs.getDate("due_date");
-
                 if (dueDate == null)
                 {
                     return null;
@@ -405,14 +339,12 @@ public class BorrowingDAO
                         dueDate.toLocalDate(),
                         loanDays,
                         rs.getInt("renewal_count"),
-                        rs.getString("status")
-                );
+                        rs.getString("status"));
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException(
-                    "Failed to retrieve renewal information.", e);
+            throw new RuntimeException("Failed to retrieve renewal information.", e);
         }
     }
 
@@ -431,21 +363,18 @@ public class BorrowingDAO
 
             try
             {
-                int bookId;
                 int renewalCount;
                 String status;
                 LocalDate currentDueDate;
 
-                String lockSQL =
-                        "SELECT book_id, due_date, renewal_count, status "
+                String lockSql = "SELECT book_id, due_date, renewal_count, status "
                         + "FROM borrowings WHERE id=? FOR UPDATE";
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(lockSQL))
+                try (PreparedStatement ps = connection.prepareStatement(lockSql))
                 {
-                    statement.setInt(1, borrowingId);
+                    ps.setInt(1, borrowingId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         if (!rs.next())
                         {
@@ -453,12 +382,10 @@ public class BorrowingDAO
                             return RenewalResult.NOT_FOUND;
                         }
 
-                        bookId = rs.getInt("book_id");
                         renewalCount = rs.getInt("renewal_count");
                         status = rs.getString("status");
 
                         Date dueDate = rs.getDate("due_date");
-
                         if (dueDate == null)
                         {
                             connection.rollback();
@@ -487,24 +414,19 @@ public class BorrowingDAO
                 String memberCode;
                 int membershipId;
 
-                String detailsSQL =
-                        "SELECT b.book_id, "
-                        + "m.id AS member_id, "
-                        + "m.name AS member_name, "
-                        + "m.member_id AS member_code, "
-                        + "m.membership_id, "
+                String detailsSql = "SELECT m.id AS member_id, m.name AS member_name, "
+                        + "m.member_id AS member_code, m.membership_id, "
                         + "bk.title AS book_title "
                         + "FROM borrowings b "
                         + "INNER JOIN members m ON b.member_id=m.id "
                         + "INNER JOIN books bk ON b.book_id=bk.id "
                         + "WHERE b.id=?";
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(detailsSQL))
+                try (PreparedStatement ps = connection.prepareStatement(detailsSql))
                 {
-                    statement.setInt(1, borrowingId);
+                    ps.setInt(1, borrowingId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         if (!rs.next())
                         {
@@ -520,18 +442,14 @@ public class BorrowingDAO
                     }
                 }
 
-                String membershipSQL =
-                        "SELECT id, loan_days "
-                        + "FROM membership_types WHERE id=?";
-
                 int loanDays;
+                String membershipSql = "SELECT id, loan_days FROM membership_types WHERE id=?";
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(membershipSQL))
+                try (PreparedStatement ps = connection.prepareStatement(membershipSql))
                 {
-                    statement.setInt(1, membershipId);
+                    ps.setInt(1, membershipId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         if (!rs.next())
                         {
@@ -549,23 +467,17 @@ public class BorrowingDAO
                     return RenewalResult.INVALID_LOAN_PERIOD;
                 }
 
-                LocalDate newDueDate =
-                        currentDueDate.plusDays(loanDays);
+                LocalDate newDue = currentDueDate.plusDays(loanDays);
 
-                String updateSQL =
-                        "UPDATE borrowings "
-                        + "SET due_date=?, renewal_count=1 "
-                        + "WHERE id=? "
-                        + "AND status='BORROWED' "
-                        + "AND renewal_count=0";
+                String updateSql = "UPDATE borrowings SET due_date=?, renewal_count=1 "
+                        + "WHERE id=? AND status='BORROWED' AND renewal_count=0";
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(updateSQL))
+                try (PreparedStatement ps = connection.prepareStatement(updateSql))
                 {
-                    statement.setDate(1, Date.valueOf(newDueDate));
-                    statement.setInt(2, borrowingId);
+                    ps.setDate(1, Date.valueOf(newDue));
+                    ps.setInt(2, borrowingId);
 
-                    if (statement.executeUpdate() == 0)
+                    if (ps.executeUpdate() == 0)
                     {
                         connection.rollback();
                         return RenewalResult.ALREADY_RENEWED;
@@ -579,19 +491,18 @@ public class BorrowingDAO
                     ActivityLogDAO.log(
                             "BOOK_RENEWED",
                             "Renewed '" + bookTitle
-                            + "' for " + memberName
-                            + " (" + memberCode + ")"
-                            + " | Borrowing ID: " + borrowingId
-                            + " | Previous due date: " + currentDueDate
-                            + " | Additional days: " + loanDays
-                            + " | New due date: " + newDueDate
-                    );
+                                    + "' for " + memberName
+                                    + " (" + memberCode + ")"
+                                    + " | Borrowing ID: " + borrowingId
+                                    + " | Previous due date: " + currentDueDate
+                                    + " | Additional days: " + loanDays
+                                    + " | New due date: " + newDue);
                 }
                 catch (RuntimeException e)
                 {
                     System.err.println(
                             "Borrowing renewed, but activity logging failed: "
-                            + e.getMessage());
+                                    + e.getMessage());
                 }
 
                 return RenewalResult.SUCCESS;
@@ -615,22 +526,17 @@ public class BorrowingDAO
             return false;
         }
 
-        String selectSQL =
-                "SELECT b.book_id, bk.title, "
-                + "m.name AS member_name, "
+        String selectSql = "SELECT b.book_id, bk.title, m.name AS member_name, "
                 + "m.member_id AS member_code "
                 + "FROM borrowings b "
                 + "INNER JOIN books bk ON b.book_id=bk.id "
                 + "INNER JOIN members m ON b.member_id=m.id "
                 + "WHERE b.id=? AND b.status='BORROWED' FOR UPDATE";
 
-        String updateBorrowingSQL =
-                "UPDATE borrowings SET status='RETURNED', "
-                + "returned_at=CURRENT_DATE "
-                + "WHERE id=? AND status='BORROWED'";
+        String updateBorrowSql = "UPDATE borrowings SET status='RETURNED', "
+                + "returned_at=CURRENT_DATE WHERE id=? AND status='BORROWED'";
 
-        String updateBookSQL =
-                "UPDATE books SET quantity=quantity+1 WHERE id=?";
+        String updateBookSql = "UPDATE books SET quantity=quantity+1 WHERE id=?";
 
         Mysqlconnection mysql = new Mysqlconnection();
 
@@ -645,12 +551,11 @@ public class BorrowingDAO
                 String memberName;
                 String memberCode;
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(selectSQL))
+                try (PreparedStatement ps = connection.prepareStatement(selectSql))
                 {
-                    statement.setInt(1, borrowingId);
+                    ps.setInt(1, borrowingId);
 
-                    try (ResultSet rs = statement.executeQuery())
+                    try (ResultSet rs = ps.executeQuery())
                     {
                         if (!rs.next())
                         {
@@ -665,24 +570,22 @@ public class BorrowingDAO
                     }
                 }
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(updateBorrowingSQL))
+                try (PreparedStatement ps = connection.prepareStatement(updateBorrowSql))
                 {
-                    statement.setInt(1, borrowingId);
+                    ps.setInt(1, borrowingId);
 
-                    if (statement.executeUpdate() == 0)
+                    if (ps.executeUpdate() == 0)
                     {
                         connection.rollback();
                         return false;
                     }
                 }
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(updateBookSQL))
+                try (PreparedStatement ps = connection.prepareStatement(updateBookSql))
                 {
-                    statement.setInt(1, bookId);
+                    ps.setInt(1, bookId);
 
-                    if (statement.executeUpdate() == 0)
+                    if (ps.executeUpdate() == 0)
                     {
                         connection.rollback();
                         return false;
@@ -694,10 +597,9 @@ public class BorrowingDAO
                 ActivityLogDAO.log(
                         "BOOK_RETURNED",
                         "Returned '" + bookTitle
-                        + "' from " + memberName
-                        + " (" + memberCode + ")"
-                        + " | Borrowing ID: " + borrowingId
-                );
+                                + "' from " + memberName
+                                + " (" + memberCode + ")"
+                                + " | Borrowing ID: " + borrowingId);
 
                 return true;
             }
@@ -722,10 +624,8 @@ public class BorrowingDAO
 
         List<Borrowing> borrowings = new ArrayList<>();
 
-        String sql =
-                "SELECT b.id, b.member_id, b.book_id, "
-                + "m.name AS member_name, "
-                + "m.member_id AS member_code, "
+        String sql = "SELECT b.id, b.member_id, b.book_id, "
+                + "m.name AS member_name, m.member_id AS member_code, "
                 + "bk.title AS book_title, "
                 + "b.borrow_date, b.due_date, b.status, b.renewal_count "
                 + "FROM borrowings b "
@@ -737,15 +637,15 @@ public class BorrowingDAO
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+             PreparedStatement ps = connection.prepareStatement(sql))
         {
-            statement.setInt(1, bookId);
+            ps.setInt(1, bookId);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 while (rs.next())
                 {
-                    borrowings.add(mapBorrowing(rs));
+                    borrowings.add(toBorrowing(rs));
                 }
             }
         }
@@ -767,10 +667,8 @@ public class BorrowingDAO
 
         List<Borrowing> borrowings = new ArrayList<>();
 
-        String sql =
-                "SELECT b.id, b.member_id, b.book_id, "
-                + "m.name AS member_name, "
-                + "m.member_id AS member_code, "
+        String sql = "SELECT b.id, b.member_id, b.book_id, "
+                + "m.name AS member_name, m.member_id AS member_code, "
                 + "bk.title AS book_title, "
                 + "b.borrow_date, b.due_date, b.status, b.renewal_count "
                 + "FROM borrowings b "
@@ -782,15 +680,15 @@ public class BorrowingDAO
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql))
+             PreparedStatement ps = connection.prepareStatement(sql))
         {
-            statement.setInt(1, memberId);
+            ps.setInt(1, memberId);
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 while (rs.next())
                 {
-                    borrowings.add(mapBorrowing(rs));
+                    borrowings.add(toBorrowing(rs));
                 }
             }
         }
@@ -816,28 +714,23 @@ public class BorrowingDAO
     }
 
     public List<Borrowing> getBorrowingsByStatus(
-            String keyword,
-            LocalDate fromDate,
-            LocalDate toDate,
-            String status)
+            String keyword, LocalDate fromDate, LocalDate toDate, String status)
     {
         List<Borrowing> borrowings = new ArrayList<>();
-        List<Object> parameters = new ArrayList<>();
+        List<Object> args = new ArrayList<>();
 
         StringBuilder sql = new StringBuilder(
                 "SELECT b.id, b.member_id, b.book_id, "
-                + "m.name AS member_name, "
-                + "m.member_id AS member_code, "
+                + "m.name AS member_name, m.member_id AS member_code, "
                 + "bk.title AS book_title, "
                 + "b.borrow_date, b.due_date, b.status, b.renewal_count "
                 + "FROM borrowings b "
                 + "INNER JOIN members m ON b.member_id=m.id "
                 + "INNER JOIN books bk ON b.book_id=bk.id "
-                + "WHERE 1=1 "
-        );
+                + "WHERE 1=1 ");
 
-        if (status != null && !status.trim().equalsIgnoreCase("All")
-                && !status.trim().isEmpty())
+        if (status != null && !status.trim().isEmpty()
+                && !status.trim().equalsIgnoreCase("All"))
         {
             switch (status.trim().toUpperCase())
             {
@@ -845,26 +738,18 @@ public class BorrowingDAO
                 case "BORROWED":
                     sql.append("AND b.status='BORROWED' ");
                     break;
-
                 case "RENEWED":
-                    sql.append(
-                            "AND b.status='BORROWED' "
-                            + "AND b.renewal_count>0 "
-                    );
+                    sql.append("AND b.status='BORROWED' AND b.renewal_count>0 ");
                     break;
-
                 case "RETURNED":
                     sql.append("AND b.status='RETURNED' ");
                     break;
-
                 case "DAMAGED":
                     sql.append("AND b.status='DAMAGED' ");
                     break;
-
                 case "LOST":
                     sql.append("AND b.status='LOST' ");
                     break;
-
                 default:
                     return borrowings;
             }
@@ -873,22 +758,21 @@ public class BorrowingDAO
         if (keyword != null && !keyword.trim().isEmpty())
         {
             sql.append("AND (m.name LIKE ? OR m.member_id LIKE ?) ");
-
             String search = "%" + keyword.trim() + "%";
-            parameters.add(search);
-            parameters.add(search);
+            args.add(search);
+            args.add(search);
         }
 
         if (fromDate != null)
         {
             sql.append("AND b.borrow_date >= ? ");
-            parameters.add(Date.valueOf(fromDate));
+            args.add(Date.valueOf(fromDate));
         }
 
         if (toDate != null)
         {
             sql.append("AND b.borrow_date <= ? ");
-            parameters.add(Date.valueOf(toDate));
+            args.add(Date.valueOf(toDate));
         }
 
         sql.append("ORDER BY b.borrow_date DESC, b.id DESC");
@@ -896,51 +780,45 @@ public class BorrowingDAO
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql.toString()))
+             PreparedStatement ps = connection.prepareStatement(sql.toString()))
         {
-            for (int i = 0; i < parameters.size(); i++)
+            for (int i = 0; i < args.size(); i++)
             {
-                statement.setObject(i + 1, parameters.get(i));
+                ps.setObject(i + 1, args.get(i));
             }
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 while (rs.next())
                 {
-                    borrowings.add(mapBorrowing(rs));
+                    borrowings.add(toBorrowing(rs));
                 }
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException(
-                    "Failed to retrieve borrowing history.", e);
+            throw new RuntimeException("Failed to retrieve borrowing history.", e);
         }
 
         return borrowings;
     }
 
     private List<Borrowing> getBorrowings(
-            String keyword,
-            LocalDate fromDate,
-            LocalDate toDate,
+            String keyword, LocalDate fromDate, LocalDate toDate,
             boolean overdueOnly)
     {
         List<Borrowing> borrowings = new ArrayList<>();
-        List<Object> parameters = new ArrayList<>();
+        List<Object> args = new ArrayList<>();
 
         StringBuilder sql = new StringBuilder(
                 "SELECT b.id, b.member_id, b.book_id, "
-                + "m.name AS member_name, "
-                + "m.member_id AS member_code, "
+                + "m.name AS member_name, m.member_id AS member_code, "
                 + "bk.title AS book_title, "
                 + "b.borrow_date, b.due_date, b.status, b.renewal_count "
                 + "FROM borrowings b "
                 + "INNER JOIN members m ON b.member_id=m.id "
                 + "INNER JOIN books bk ON b.book_id=bk.id "
-                + "WHERE b.status='BORROWED' "
-        );
+                + "WHERE b.status='BORROWED' ");
 
         if (overdueOnly)
         {
@@ -950,28 +828,21 @@ public class BorrowingDAO
         if (keyword != null && !keyword.trim().isEmpty())
         {
             sql.append("AND (m.name LIKE ? OR m.member_id LIKE ?) ");
-
-            String search = "%" + keyword.trim() + "%";
-            parameters.add(search);
-            parameters.add(search);
+            String s = "%" + keyword.trim() + "%";
+            args.add(s);
+            args.add(s);
         }
 
         if (fromDate != null)
         {
-            sql.append(overdueOnly
-                    ? "AND b.due_date >= ? "
-                    : "AND b.borrow_date >= ? ");
-
-            parameters.add(Date.valueOf(fromDate));
+            sql.append(overdueOnly ? "AND b.due_date >= ? " : "AND b.borrow_date >= ? ");
+            args.add(Date.valueOf(fromDate));
         }
 
         if (toDate != null)
         {
-            sql.append(overdueOnly
-                    ? "AND b.due_date <= ? "
-                    : "AND b.borrow_date <= ? ");
-
-            parameters.add(Date.valueOf(toDate));
+            sql.append(overdueOnly ? "AND b.due_date <= ? " : "AND b.borrow_date <= ? ");
+            args.add(Date.valueOf(toDate));
         }
 
         sql.append(overdueOnly
@@ -981,37 +852,35 @@ public class BorrowingDAO
         Mysqlconnection mysql = new Mysqlconnection();
 
         try (Connection connection = mysql.openConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql.toString()))
+             PreparedStatement ps = connection.prepareStatement(sql.toString()))
         {
-            for (int i = 0; i < parameters.size(); i++)
+            for (int i = 0; i < args.size(); i++)
             {
-                statement.setObject(i + 1, parameters.get(i));
+                ps.setObject(i + 1, args.get(i));
             }
 
-            try (ResultSet rs = statement.executeQuery())
+            try (ResultSet rs = ps.executeQuery())
             {
                 while (rs.next())
                 {
-                    borrowings.add(mapBorrowing(rs));
+                    borrowings.add(toBorrowing(rs));
                 }
             }
         }
         catch (SQLException e)
         {
-            throw new RuntimeException(
-                    "Failed to retrieve borrowing records.", e);
+            throw new RuntimeException("Failed to retrieve borrowing records.", e);
         }
 
         return borrowings;
     }
 
-    private Borrowing mapBorrowing(ResultSet rs) throws SQLException
+    private Borrowing toBorrowing(ResultSet rs) throws SQLException
     {
-        int renewalCount = rs.getInt("renewal_count");
+        int renewals = rs.getInt("renewal_count");
         String status = rs.getString("status");
 
-        if ("BORROWED".equalsIgnoreCase(status) && renewalCount > 0)
+        if ("BORROWED".equalsIgnoreCase(status) && renewals > 0)
         {
             status = "RENEWED";
         }
@@ -1026,7 +895,6 @@ public class BorrowingDAO
                 rs.getDate("borrow_date").toLocalDate(),
                 rs.getDate("due_date").toLocalDate(),
                 status,
-                renewalCount
-        );
+                renewals);
     }
 }

@@ -3,40 +3,35 @@ package controller;
 import dao.ApplicationSettingsDAO;
 import model.UserSession;
 import view.SettingsPanel;
+
 import javax.swing.JOptionPane;
 
-public class SettingsController
-{
+public class SettingsController {
+
     private final SettingsPanel view;
     private final ApplicationSettingsDAO settingsDAO;
     private final SessionTimeoutManager sessionTimeoutManager;
 
     public SettingsController(
             SettingsPanel view,
-            SessionTimeoutManager sessionTimeoutManager
-    )
-    {
+            SessionTimeoutManager sessionTimeoutManager) {
+
         this.view = view;
         this.sessionTimeoutManager = sessionTimeoutManager;
-        settingsDAO = new ApplicationSettingsDAO();
+        this.settingsDAO = new ApplicationSettingsDAO();
 
-        view.addSaveListener(e -> saveSettings());
+        view.addSaveListener(e -> persistSettings());
 
-        if (UserSession.isAdmin())
-        {
+        if (UserSession.isAdmin()) {
             loadSettings();
         }
     }
 
-    private void loadSettings()
-    {
-        try
-        {
+    private void loadSettings() {
+        try {
             int timeoutMinutes = settingsDAO.getSessionTimeoutMinutes();
             view.setTimeoutMinutes(timeoutMinutes);
-        }
-        catch (RuntimeException e)
-        {
+        } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to load application settings: " + e.getMessage(),
@@ -46,20 +41,16 @@ public class SettingsController
         }
     }
 
-    private void saveSettings()
-    {
-        if (!UserSession.isAdmin())
-        {
-            showAdminAccessRequired();
+    private void persistSettings() {
+        if (!UserSession.isAdmin()) {
+            warnAdminRequired();
             return;
         }
 
-        try
-        {
+        try {
             int timeoutMinutes = view.getTimeoutMinutes();
 
             settingsDAO.updateSessionTimeoutMinutes(timeoutMinutes);
-
             sessionTimeoutManager.updateTimeoutMinutes(timeoutMinutes);
 
             JOptionPane.showMessageDialog(
@@ -68,9 +59,7 @@ public class SettingsController
                     "Settings Saved",
                     JOptionPane.INFORMATION_MESSAGE
             );
-        }
-        catch (RuntimeException e)
-        {
+        } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to save application settings: " + e.getMessage(),
@@ -80,8 +69,7 @@ public class SettingsController
         }
     }
 
-    private void showAdminAccessRequired()
-    {
+    private void warnAdminRequired() {
         JOptionPane.showMessageDialog(
                 view,
                 "Access denied. Administrator access required.",

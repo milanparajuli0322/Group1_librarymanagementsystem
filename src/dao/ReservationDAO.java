@@ -1,6 +1,5 @@
 package dao;
 
-import database.Mysqlconnection;
 import model.Reservation;
 
 import java.sql.Connection;
@@ -11,40 +10,59 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ReservationDAO {
+public class ReservationDAO extends BaseDAO<Reservation>
+{
+    @Override
+    protected String tableName()
+    {
+        return "reservations";
+    }
 
-    private final Mysqlconnection mysql = new Mysqlconnection();
+    @Override
+    protected String entityName()
+    {
+        return "reservation";
+    }
 
-    public static class ReservableBook {
+    @Override
+    protected Reservation mapRow(ResultSet rs) throws SQLException
+    {
+        return new Reservation(
+                rs.getInt("id"),
+                rs.getInt("member_id"),
+                rs.getString("member_name"),
+                rs.getInt("book_id"),
+                rs.getString("book_title"),
+                rs.getTimestamp("reserved_at"),
+                rs.getString("status"));
+    }
 
+    public static class ReservableBook
+    {
         private final int id;
         private final String title;
 
-        public ReservableBook(int id, String title) {
+        public ReservableBook(int id, String title)
+        {
             this.id = id;
             this.title = title;
         }
 
-        public int getId() {
-            return id;
-        }
-
-        public String getTitle() {
-            return title;
-        }
+        public int getId() { return id; }
+        public String getTitle() { return title; }
 
         @Override
-        public String toString() {
+        public String toString()
+        {
             return title + " (ID: " + id + ")";
         }
     }
 
-    public List<Reservation> getAllReservations() throws SQLException {
+    public List<Reservation> getAllReservations() throws SQLException
+    {
+        List<Reservation> results = new ArrayList<>();
 
-        List<Reservation> reservations = new ArrayList<>();
-
-        String sql =
-                "SELECT r.id, r.member_id, m.name AS member_name, "
+        String sql = "SELECT r.id, r.member_id, m.name AS member_name, "
                 + "r.book_id, b.title AS book_title, "
                 + "r.reserved_at, r.status "
                 + "FROM reservations r "
@@ -52,215 +70,186 @@ public class ReservationDAO {
                 + "INNER JOIN books b ON r.book_id = b.id "
                 + "ORDER BY r.reserved_at DESC, r.id DESC";
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet result = statement.executeQuery()) {
-
-            while (result.next()) {
-
-                reservations.add(new Reservation(
-                        result.getInt("id"),
-                        result.getInt("member_id"),
-                        result.getString("member_name"),
-                        result.getInt("book_id"),
-                        result.getString("book_title"),
-                        result.getTimestamp("reserved_at"),
-                        result.getString("status")
-                ));
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+            {
+                results.add(mapRow(rs));
             }
         }
 
-        return reservations;
+        return results;
     }
 
-    public List<ReservableBook> getUnavailableBooks() throws SQLException {
+    public List<ReservableBook> getUnavailableBooks() throws SQLException
+    {
+        List<ReservableBook> list = new ArrayList<>();
 
-        List<ReservableBook> books = new ArrayList<>();
-
-        String sql =
-                "SELECT id, title FROM books "
+        String sql = "SELECT id, title FROM books "
                 + "WHERE quantity = 0 "
                 + "AND LOWER(COALESCE(status, '')) NOT IN ('lost', 'damaged') "
                 + "ORDER BY title";
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet result = statement.executeQuery()) {
-
-            while (result.next()) {
-                books.add(new ReservableBook(
-                        result.getInt("id"),
-                        result.getString("title")
-                ));
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+            {
+                list.add(new ReservableBook(
+                        rs.getInt("id"),
+                        rs.getString("title")));
             }
         }
 
-        return books;
+        return list;
     }
 
-    public boolean createReservation(int memberId, int bookId)
-            throws SQLException {
-
-        String bookSql =
-                "SELECT title, quantity, status FROM books WHERE id = ? FOR UPDATE";
-
-        String memberSql =
-                "SELECT name, member_id, status FROM members WHERE id = ? FOR UPDATE";
-
-        String duplicateSql =
-                "SELECT id FROM reservations "
-                + "WHERE member_id = ? AND book_id = ? "
-                + "AND status = 'ACTIVE' LIMIT 1";
-
-        String insertSql =
-                "INSERT INTO reservations (member_id, book_id, status) "
+    public boolean createReservation(int memberId, int bookId) throws SQLException
+    {
+        String bookLookup = "SELECT title, quantity, status FROM books "
+                + "WHERE id = ? FOR UPDATE";
+        String memberLookup = "SELECT name, member_id, status FROM members "
+                + "WHERE id = ? FOR UPDATE";
+        String dupCheck = "SELECT id FROM reservations "
+                + "WHERE member_id = ? AND book_id = ? AND status = 'ACTIVE' LIMIT 1";
+        String insert = "INSERT INTO reservations (member_id, book_id, status) "
                 + "VALUES (?, ?, 'ACTIVE')";
 
-        try (Connection connection = mysql.openConnection()) {
+        try (Connection conn = db.openConnection())
+        {
+            conn.setAutoCommit(false);
 
-            connection.setAutoCommit(false);
-
-            try {
-
+            try
+            {
                 String bookTitle;
+                try (PreparedStatement ps = conn.prepareStatement(bookLookup))
+                {
+                    ps.setInt(1, bookId);
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(bookSql)) {
-
-                    statement.setInt(1, bookId);
-
-                    try (ResultSet result = statement.executeQuery()) {
-
-                        if (!result.next()) {
+                    try (ResultSet rs = ps.executeQuery())
+                    {
+                        if (!rs.next())
+                        {
                             throw new SQLException("The selected book does not exist.");
                         }
 
-                        bookTitle = result.getString("title");
+                        bookTitle = rs.getString("title");
 
-                        if (result.getInt("quantity") != 0) {
+                        if (rs.getInt("quantity") != 0)
+                        {
                             throw new SQLException(
-                                    "This book is currently available and cannot be reserved."
-                            );
+                                    "This book is currently available and cannot be reserved.");
                         }
 
-                        String status = result.getString("status");
-
-                        if (status != null
-                                && (status.equalsIgnoreCase("lost")
-                                || status.equalsIgnoreCase("damaged"))) {
-
+                        String st = rs.getString("status");
+                        if (st != null && (st.equalsIgnoreCase("lost")
+                                || st.equalsIgnoreCase("damaged")))
+                        {
                             throw new SQLException(
-                                    "Lost or damaged books cannot be reserved."
-                            );
+                                    "Lost or damaged books cannot be reserved.");
                         }
                     }
                 }
 
                 String memberName;
                 String memberCode;
+                try (PreparedStatement ps = conn.prepareStatement(memberLookup))
+                {
+                    ps.setInt(1, memberId);
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(memberSql)) {
-
-                    statement.setInt(1, memberId);
-
-                    try (ResultSet result = statement.executeQuery()) {
-
-                        if (!result.next()) {
+                    try (ResultSet rs = ps.executeQuery())
+                    {
+                        if (!rs.next())
+                        {
                             throw new SQLException("The selected member does not exist.");
                         }
 
-                        memberName = result.getString("name");
-                        memberCode = result.getString("member_id");
+                        memberName = rs.getString("name");
+                        memberCode = rs.getString("member_id");
 
-                        if (!"ACTIVE".equalsIgnoreCase(
-                                result.getString("status"))) {
-
+                        if (!"ACTIVE".equalsIgnoreCase(rs.getString("status")))
+                        {
                             throw new SQLException(
-                                    "Only active members can make reservations."
-                            );
+                                    "Only active members can make reservations.");
                         }
                     }
                 }
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(duplicateSql)) {
+                try (PreparedStatement ps = conn.prepareStatement(dupCheck))
+                {
+                    ps.setInt(1, memberId);
+                    ps.setInt(2, bookId);
 
-                    statement.setInt(1, memberId);
-                    statement.setInt(2, bookId);
-
-                    try (ResultSet result = statement.executeQuery()) {
-
-                        if (result.next()) {
+                    try (ResultSet rs = ps.executeQuery())
+                    {
+                        if (rs.next())
+                        {
                             throw new SQLException(
-                                    "This member already has an active reservation for this book."
-                            );
+                                    "This member already has an active reservation for this book.");
                         }
                     }
                 }
 
-                try (PreparedStatement statement =
-                        connection.prepareStatement(
-                                insertSql,
-                                Statement.RETURN_GENERATED_KEYS)) {
-
-                    statement.setInt(1, memberId);
-                    statement.setInt(2, bookId);
-                    statement.executeUpdate();
+                try (PreparedStatement ps = conn.prepareStatement(
+                        insert, Statement.RETURN_GENERATED_KEYS))
+                {
+                    ps.setInt(1, memberId);
+                    ps.setInt(2, bookId);
+                    ps.executeUpdate();
                 }
 
-                connection.commit();
+                conn.commit();
 
                 ActivityLogDAO.log(
                         "RESERVATION_CREATED",
                         "Reserved '" + bookTitle
                                 + "' for " + memberName
-                                + " (" + memberCode + ")"
-                );
+                                + " (" + memberCode + ")");
 
                 return true;
-
-            } catch (SQLException e) {
-
-                connection.rollback();
+            }
+            catch (SQLException e)
+            {
+                conn.rollback();
                 throw e;
-
-            } finally {
-
-                connection.setAutoCommit(true);
+            }
+            finally
+            {
+                conn.setAutoCommit(true);
             }
         }
     }
 
-    public boolean cancelReservation(int reservationId)
-            throws SQLException {
-
-        String selectSql =
-                "SELECT r.id, m.name AS member_name, m.member_id AS member_code, "
+    public boolean cancelReservation(int reservationId) throws SQLException
+    {
+        String infoSql = "SELECT r.id, m.name AS member_name, m.member_id AS member_code, "
                 + "b.title AS book_title "
                 + "FROM reservations r "
                 + "INNER JOIN members m ON r.member_id = m.id "
                 + "INNER JOIN books b ON r.book_id = b.id "
                 + "WHERE r.id = ? AND r.status = 'ACTIVE'";
 
-        String sql =
-                "UPDATE reservations "
-                + "SET status = 'CANCELLED' "
+        String updateSql = "UPDATE reservations SET status = 'CANCELLED' "
                 + "WHERE id = ? AND status = 'ACTIVE'";
 
-        try (Connection connection = mysql.openConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
+        try (Connection conn = db.openConnection();
+             PreparedStatement upd = conn.prepareStatement(updateSql))
+        {
             String memberName = "";
             String memberCode = "";
             String bookTitle = "";
 
-            try (PreparedStatement select =
-                    connection.prepareStatement(selectSql)) {
-                select.setInt(1, reservationId);
+            try (PreparedStatement info = conn.prepareStatement(infoSql))
+            {
+                info.setInt(1, reservationId);
 
-                try (ResultSet rs = select.executeQuery()) {
-                    if (rs.next()) {
+                try (ResultSet rs = info.executeQuery())
+                {
+                    if (rs.next())
+                    {
                         memberName = rs.getString("member_name");
                         memberCode = rs.getString("member_code");
                         bookTitle = rs.getString("book_title");
@@ -268,18 +257,17 @@ public class ReservationDAO {
                 }
             }
 
-            statement.setInt(1, reservationId);
+            upd.setInt(1, reservationId);
+            boolean cancelled = upd.executeUpdate() > 0;
 
-            boolean cancelled = statement.executeUpdate() > 0;
-
-            if (cancelled) {
+            if (cancelled)
+            {
                 ActivityLogDAO.log(
                         "RESERVATION_CANCELLED",
                         "Cancelled reservation for '" + bookTitle
                                 + "' by " + memberName
                                 + " (" + memberCode + ")"
-                                + " | Reservation ID: " + reservationId
-                );
+                                + " | Reservation ID: " + reservationId);
             }
 
             return cancelled;

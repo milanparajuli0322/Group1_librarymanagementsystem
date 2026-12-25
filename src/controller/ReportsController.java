@@ -102,14 +102,14 @@ public final class ReportsController
         reportDAO = new ReportDAO();
         bookDAO = new BookDAO();
 
-        configureRecentActivityTableTransparency();
+        styleActivityTableForTranslucency();
         initializeMonthFilter();
-        initializeListeners();
-        initializeRecentActivityTableListener();
+        registerListeners();
+        registerActivityTableListener();
         refreshReports();
     }
 
-    private void configureRecentActivityTableTransparency()
+    private void styleActivityTableForTranslucency()
     {
         JTable table = view.getRecentActivityTable();
 
@@ -225,7 +225,7 @@ public final class ReportsController
         );
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addRefreshListener(e -> refreshReports());
 
@@ -248,7 +248,7 @@ public final class ReportsController
         );
     }
 
-    private void initializeRecentActivityTableListener()
+    private void registerActivityTableListener()
     {
         JTable table = view.getRecentActivityTable();
 

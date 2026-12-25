@@ -21,23 +21,23 @@ public class LoginController
     public LoginController(LoginFrame view)
     {
         this.view = view;
-        userDAO = new UserDAO();
-        activityLogDAO = new ActivityLogDAO();
-        forgotPasswordController = new ForgotPasswordController(view);
+        this.userDAO = new UserDAO();
+        this.activityLogDAO = new ActivityLogDAO();
+        this.forgotPasswordController = new ForgotPasswordController(view);
 
-        initializeListeners();
+        attachListeners();
     }
 
-    private void initializeListeners()
+    private void attachListeners()
     {
-        view.addLoginListener(e -> handleLogin());
-        view.addClearListener(e -> handleClear());
+        view.addLoginListener(e -> attemptSignIn());
+        view.addClearListener(e -> resetForm());
         view.addUsernameEnterListener(e -> view.focusPassword());
-        view.addPasswordEnterListener(e -> handleLogin());
+        view.addPasswordEnterListener(e -> attemptSignIn());
         view.addForgotPasswordListener(e -> forgotPasswordController.startForgotPassword());
     }
 
-    private void handleLogin()
+    private void attemptSignIn()
     {
         String username = view.getUsername();
         String password = view.getPassword();
@@ -97,7 +97,7 @@ public class LoginController
         );
     }
 
-    private void handleClear()
+    private void resetForm()
     {
         view.clearFields();
         view.focusUsername();

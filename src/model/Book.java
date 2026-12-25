@@ -14,19 +14,24 @@ public class Book
     private String section;
     private int borrowedCount;
 
-    public Book(int id, String title, String author, String isbn, String category, String publicationDate, int qty)
+    public Book(int id, String title, String author, String isbn,
+            String category, String publicationDate, int qty)
     {
-        this(id, title, author, isbn, category, publicationDate, qty, "", "", "", 0);
+        this(id, title, author, isbn, category, publicationDate, qty,
+                "", "", "", 0);
     }
 
-    public Book(int id, String title, String author, String isbn, String category, String publicationDate, int qty,
-                String shelf, String rack, String section)
+    public Book(int id, String title, String author, String isbn,
+            String category, String publicationDate, int qty,
+            String shelf, String rack, String section)
     {
-        this(id, title, author, isbn, category, publicationDate, qty, shelf, rack, section, 0);
+        this(id, title, author, isbn, category, publicationDate, qty,
+                shelf, rack, section, 0);
     }
 
-    public Book(int id, String title, String author, String isbn, String category, String publicationDate, int qty,
-                String shelf, String rack, String section, int borrowedCount)
+    public Book(int id, String title, String author, String isbn,
+            String category, String publicationDate, int qty,
+            String shelf, String rack, String section, int borrowedCount)
     {
         this.id = id;
         this.title = title;
@@ -35,55 +40,61 @@ public class Book
         this.category = category;
         this.publicationDate = publicationDate;
         this.qty = qty;
-        this.shelf = normalizeLocationPart(shelf);
-        this.rack = normalizeLocationPart(rack);
-        this.section = normalizeLocationPart(section);
+        this.shelf = trimOrEmpty(shelf);
+        this.rack = trimOrEmpty(rack);
+        this.section = trimOrEmpty(section);
         this.borrowedCount = Math.max(0, borrowedCount);
     }
 
-    private String normalizeLocationPart(String value)
+    private String trimOrEmpty(String value)
     {
         return value == null ? "" : value.trim();
     }
 
-    public int getId()
-    {
-        return id;
+    public int getId() { 
+        return id; 
+    
     }
-
-    public String getTitle()
-    {
-        return title;
+    
+    public String getTitle() { 
+        return title; 
     }
-
-    public String getAuthor()
-    {
-        return author;
+    
+    public String getAuthor() { 
+        return author; 
     }
-
-    public String getIsbn()
-    {
-        return isbn;
+    
+    public String getIsbn() { 
+        return isbn; 
+    
     }
-
-    public String getCategory()
-    {
-        return category;
+    
+    public String getCategory() { 
+        return category; 
+    
     }
-
-    public String getPublicationDate()
-    {
-        return publicationDate;
+    public String getPublicationDate() { 
+        return publicationDate; 
     }
-
-    public int getQuantity()
-    {
-        return qty;
+    
+    public int getQuantity() { 
+        return qty; 
     }
-
-    public int getBorrowedCount()
-    {
-        return borrowedCount;
+    
+    public int getBorrowedCount() { 
+        return borrowedCount; 
+    }
+    
+    public String getShelf() { 
+        return shelf; 
+    }
+    
+    public String getRack() { 
+        return rack; 
+    }
+    
+    public String getSection() { 
+        return section; 
     }
 
     public String getAvailabilityStatus()
@@ -93,27 +104,7 @@ public class Book
             return "Borrowed";
         }
 
-        if (qty > 0)
-        {
-            return "Available";
-        }
-
-        return "Unavailable";
-    }
-
-    public String getShelf()
-    {
-        return shelf;
-    }
-
-    public String getRack()
-    {
-        return rack;
-    }
-
-    public String getSection()
-    {
-        return section;
+        return qty > 0 ? "Available" : "Unavailable";
     }
 
     public String getLocation()
@@ -124,5 +115,11 @@ public class Book
         }
 
         return shelf + "-" + rack + "-" + section;
+    }
+
+    @Override
+    public String toString()
+    {
+        return "Book[" + id + ": " + title + " by " + author + "]";
     }
 }

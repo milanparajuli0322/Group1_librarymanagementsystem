@@ -48,8 +48,8 @@ public class MembersController
         borrowingDAO = new BorrowingDAO();
         fineDAO = new FineDAO();
 
-        initializeListeners();
-        configureTableTransparency();
+        registerListeners();
+        styleTableForTranslucency();
         loadMembers();
     }
 
@@ -58,7 +58,7 @@ public class MembersController
         loadMembers();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getMembersTable();
 
@@ -151,7 +151,7 @@ public class MembersController
         table.repaint();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addMemberListener(e -> addMember());
         view.editMemberListener(e -> editMember());
@@ -373,7 +373,7 @@ public class MembersController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            reportDatabaseFailure(e);
         }
     }
 
@@ -521,7 +521,7 @@ public class MembersController
                 }
             }
 
-            addFineInformation(profilePanel, memberId);
+            appendFineHistory(profilePanel, memberId);
 
             JScrollPane scrollPane = new JScrollPane(profilePanel);
             scrollPane.setPreferredSize(new java.awt.Dimension(430, 500));
@@ -535,11 +535,11 @@ public class MembersController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            reportDatabaseFailure(e);
         }
     }
 
-    private void addFineInformation(JPanel profilePanel, int memberId)
+    private void appendFineHistory(JPanel profilePanel, int memberId)
     {
         profilePanel.add(new JLabel("OUTSTANDING FINES"));
 
@@ -680,7 +680,7 @@ public class MembersController
             }
 
             view.setMembersTableModel(model);
-            configureTableTransparency();
+            styleTableForTranslucency();
 
             if (showNoResults && !keyword.isEmpty() && members.isEmpty())
             {
@@ -694,7 +694,7 @@ public class MembersController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            reportDatabaseFailure(e);
         }
     }
 
@@ -702,7 +702,7 @@ public class MembersController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminOnlyMessage();
+            warnAdminOnly();
             return;
         }
 
@@ -711,7 +711,7 @@ public class MembersController
         JTextField phoneField = new JTextField();
         JTextField addressField = new JTextField();
 
-        JComboBox<Membership> membershipBox = createMembershipComboBox();
+        JComboBox<Membership> membershipBox = buildMembershipComboBox();
 
         if (membershipBox.getItemCount() == 0)
         {
@@ -724,7 +724,7 @@ public class MembersController
             return;
         }
 
-        JPanel panel = createMemberForm(
+        JPanel panel = buildMemberForm(
                 nameField,
                 emailField,
                 phoneField,
@@ -796,7 +796,7 @@ public class MembersController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            reportDatabaseFailure(e);
         }
     }
 
@@ -804,7 +804,7 @@ public class MembersController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminOnlyMessage();
+            warnAdminOnly();
             return;
         }
 
@@ -842,7 +842,7 @@ public class MembersController
                 table.getModel().getValueAt(row, 5).toString()
         );
 
-        JComboBox<Membership> membershipBox = createMembershipComboBox();
+        JComboBox<Membership> membershipBox = buildMembershipComboBox();
 
         if (membershipBox.getItemCount() == 0)
         {
@@ -858,7 +858,7 @@ public class MembersController
                 table.getModel().getValueAt(row, 6).toString()
         );
 
-        JPanel panel = createMemberForm(
+        JPanel panel = buildMemberForm(
                 nameField,
                 emailField,
                 phoneField,
@@ -931,7 +931,7 @@ public class MembersController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            reportDatabaseFailure(e);
         }
     }
 
@@ -1028,11 +1028,11 @@ public class MembersController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError(e);
+            reportDatabaseFailure(e);
         }
     }
 
-    private JComboBox<Membership> createMembershipComboBox()
+    private JComboBox<Membership> buildMembershipComboBox()
     {
         JComboBox<Membership> comboBox = new JComboBox<>();
 
@@ -1079,7 +1079,7 @@ public class MembersController
         }
     }
 
-    private JPanel createMemberForm(
+    private JPanel buildMemberForm(
             JTextField nameField,
             JTextField emailField,
             JTextField phoneField,
@@ -1106,7 +1106,7 @@ public class MembersController
         return panel;
     }
 
-    private void showAdminOnlyMessage()
+    private void warnAdminOnly()
     {
         JOptionPane.showMessageDialog(
                 view,
@@ -1116,7 +1116,7 @@ public class MembersController
         );
     }
 
-    private void showDatabaseError(RuntimeException e)
+    private void reportDatabaseFailure(RuntimeException e)
     {
         JOptionPane.showMessageDialog(
                 view,

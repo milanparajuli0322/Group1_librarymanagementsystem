@@ -24,7 +24,7 @@ public class DashboardController
         dashboardDAO = new DashboardDAO();
 
         initializeCards();
-        initializeListeners();
+        registerListeners();
         refreshDashboard();
     }
 
@@ -122,7 +122,7 @@ public class DashboardController
         card.repaint();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addRefreshListener(e -> refreshDashboard());
     }
