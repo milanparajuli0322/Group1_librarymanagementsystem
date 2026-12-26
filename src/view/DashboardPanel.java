@@ -90,7 +90,6 @@ public class DashboardPanel extends javax.swing.JPanel
         dashboarddescriptionlabel1.setText("Outstanding Fines");
         dashboardbottompanel.add(dashboarddescriptionlabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 164, -1));
 
-        dashboardfinespanel.setBorder(javax.swing.BorderFactory.createEtchedBorder());
         dashboardfinespanel.setForeground(new java.awt.Color(255, 255, 255));
         dashboardfinespanel.setOpaque(false);
 
@@ -102,7 +101,7 @@ public class DashboardPanel extends javax.swing.JPanel
         );
         dashboardfinespanelLayout.setVerticalGroup(
             dashboardfinespanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 36, Short.MAX_VALUE)
+            .addGap(0, 40, Short.MAX_VALUE)
         );
 
         dashboardbottompanel.add(dashboardfinespanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 140, -1, 40));

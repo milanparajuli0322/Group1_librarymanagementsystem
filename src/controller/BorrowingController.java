@@ -91,9 +91,7 @@ public class BorrowingController
     {
         JTable table = view.getBorrowingTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(new Color(248, 250, 252));
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));
@@ -169,8 +167,6 @@ public class BorrowingController
                         new Color(0, 0, 0, 0));
             }
         }
-
-        table.repaint();
     }
 
     private void wireListeners()
@@ -391,11 +387,6 @@ public class BorrowingController
 
         BookOption selectedBook =
                 (BookOption) bookCombo.getSelectedItem();
-
-        if (selectedMember == null || selectedBook == null)
-        {
-            return;
-        }
 
         Member member = selectedMember.member;
         Book book = selectedBook.book;
@@ -633,18 +624,19 @@ public class BorrowingController
 
         switch (result)
         {
-            case SUCCESS:
+            case SUCCESS -> {
                 JOptionPane.showMessageDialog(
                         view,
-                        "Borrowing renewed successfully.\n\n"
-                        + "New due date: " + newDueDate,
+                        """
+                        Borrowing renewed successfully.
+                        New due date: """ + newDueDate,
                         "Renewal Successful",
                         JOptionPane.INFORMATION_MESSAGE);
 
                 loadBorrowings();
-                break;
+            }
 
-            case ALREADY_RENEWED:
+            case ALREADY_RENEWED -> {
                 JOptionPane.showMessageDialog(
                         view,
                         "This book has already been renewed.",
@@ -652,9 +644,9 @@ public class BorrowingController
                         JOptionPane.WARNING_MESSAGE);
 
                 loadBorrowings();
-                break;
+            }
 
-            case NOT_FOUND:
+            case NOT_FOUND -> {
                 JOptionPane.showMessageDialog(
                         view,
                         "The borrowing record could not be found.",
@@ -662,9 +654,9 @@ public class BorrowingController
                         JOptionPane.WARNING_MESSAGE);
 
                 loadBorrowings();
-                break;
+            }
 
-            case NOT_ACTIVE:
+            case NOT_ACTIVE -> {
                 JOptionPane.showMessageDialog(
                         view,
                         "Only active borrowings can be renewed.",
@@ -672,31 +664,25 @@ public class BorrowingController
                         JOptionPane.WARNING_MESSAGE);
 
                 loadBorrowings();
-                break;
+            }
 
-            case MEMBERSHIP_NOT_FOUND:
-                JOptionPane.showMessageDialog(
+            case MEMBERSHIP_NOT_FOUND -> JOptionPane.showMessageDialog(
                         view,
                         "The member's membership type could not be found.",
                         "Membership Not Found",
                         JOptionPane.WARNING_MESSAGE);
-                break;
 
-            case INVALID_LOAN_PERIOD:
-                JOptionPane.showMessageDialog(
+            case INVALID_LOAN_PERIOD -> JOptionPane.showMessageDialog(
                         view,
                         "The membership loan duration is invalid.",
                         "Invalid Loan Duration",
                         JOptionPane.WARNING_MESSAGE);
-                break;
 
-            default:
-                JOptionPane.showMessageDialog(
+            default -> JOptionPane.showMessageDialog(
                         view,
                         "The borrowing could not be renewed.",
                         "Renewal Failed",
                         JOptionPane.ERROR_MESSAGE);
-                break;
         }
     }
 

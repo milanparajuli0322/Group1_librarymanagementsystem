@@ -82,7 +82,6 @@ public class ManageAccountController
         manageAccountsPanel.addDeleteListener(e -> deleteAccount());
         manageAccountsPanel.addRefreshListener(e -> loadAccounts());
 
-        initializeTable();
         styleTableForTranslucency();
         loadAccounts();
 
@@ -150,9 +149,7 @@ public class ManageAccountController
     {
         JTable table = manageAccountsPanel.getAccountsTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(Color.WHITE);
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));
@@ -290,30 +287,8 @@ public class ManageAccountController
         ));
     }
 
-    private void initializeTable()
-    {
-        DefaultTableModel tableModel = new DefaultTableModel(
-                new Object[][]{},
-                new String[]{"ID", "Username", "Email", "Role", "Status"}
-        )
-        {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {
-                return false;
-            }
-        };
-
-        manageAccountsPanel.getAccountsTable().setModel(tableModel);
-    }
-
     private void loadAccounts()
     {
-        if (!requireAdmin())
-        {
-            return;
-        }
-
         if (manageAccountsPanel == null)
         {
             return;

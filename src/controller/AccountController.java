@@ -65,9 +65,7 @@ public class AccountController {
                 ? UserSession.getCurrentUser().getId()
                 : null;
 
-        ActivityLogDAO activityLogDAO = new ActivityLogDAO();
-
-        activityLogDAO.logActivity(
+        ActivityLogDAO.logActivity(
                 userId,
                 username,
                 "LOGOUT",

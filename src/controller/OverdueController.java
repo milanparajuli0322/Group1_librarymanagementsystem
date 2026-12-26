@@ -74,9 +74,7 @@ public class OverdueController
     {
         JTable table = view.getOverdueTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(Color.WHITE);
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));

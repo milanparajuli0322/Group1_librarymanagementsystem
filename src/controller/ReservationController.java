@@ -342,11 +342,6 @@ public class ReservationController
             ReservableBook selectedBook =
                     (ReservableBook) bookCombo.getSelectedItem();
 
-            if (selectedMember == null || selectedBook == null)
-            {
-                return;
-            }
-
             boolean created = reservationDAO.createReservation(
                     selectedMember.getId(),
                     selectedBook.getId()
@@ -364,13 +359,9 @@ public class ReservationController
                 refreshReservations();
             }
         }
-        catch (SQLException e)
-        {
-            showError(e.getMessage());
-        }
         catch (Exception e)
         {
-            showError("Unable to create reservation: " + e.getMessage());
+            showError(e.getMessage());
         }
     }
 

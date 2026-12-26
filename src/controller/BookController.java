@@ -58,9 +58,6 @@ public class BookController
     {
         JTable table = view.getBooksTable();
 
-        table.setOpaque(false);
-        table.setBackground(new java.awt.Color(0, 0, 0, 0));
-
         if (table.getParent() instanceof JViewport)
         {
             JViewport viewport = (JViewport) table.getParent();
@@ -72,12 +69,13 @@ public class BookController
             {
                 JScrollPane scrollPane = (JScrollPane) viewport.getParent();
 
-                scrollPane.setOpaque(false);
                 scrollPane.setBackground(new java.awt.Color(0, 0, 0, 0));
                 scrollPane.getViewport().setOpaque(false);
                 scrollPane.getViewport().setBackground(new java.awt.Color(0, 0, 0, 0));
             }
         }
+
+        table.setDefaultEditor(Object.class, null);
 
         DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
         {

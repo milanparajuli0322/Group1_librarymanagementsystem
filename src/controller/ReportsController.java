@@ -4,7 +4,6 @@ import dao.ReportDAO;
 import dao.BookDAO;
 import model.ReportActivity;
 import model.ReportStatistic;
-import model.Book;
 import view.ReportsPanel;
 
 import java.awt.BasicStroke;
@@ -16,7 +15,6 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
-import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -103,7 +101,6 @@ public final class ReportsController
         bookDAO = new BookDAO();
 
         styleActivityTableForTranslucency();
-        initializeMonthFilter();
         registerListeners();
         registerActivityTableListener();
         refreshReports();
@@ -113,7 +110,6 @@ public final class ReportsController
     {
         JTable table = view.getRecentActivityTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
         table.setForeground(Color.WHITE);
         table.setSelectionBackground(new Color(71, 85, 105));
@@ -209,20 +205,6 @@ public final class ReportsController
                 scrollPane.getViewport().setOpaque(false);
             }
         }
-    }
-
-    private void initializeMonthFilter()
-    {
-        String[] months =
-        {
-            "All Time",
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
-        };
-
-        view.getReportMonthCombo().setModel(
-                new javax.swing.DefaultComboBoxModel<>(months)
-        );
     }
 
     private void registerListeners()
@@ -443,7 +425,7 @@ public final class ReportsController
         String selected =
                 String.valueOf(view.getReportMonthCombo().getSelectedItem());
 
-        if ("All Time".equals(selected))
+        if ("All Time".equals(selected) || "Default".equals(selected))
         {
             return "Reporting Period: All Time";
         }
@@ -530,10 +512,7 @@ public final class ReportsController
         if (bookController != null)
         {
             bookController.showBookDetails(bookId);
-            return;
         }
-
-        showBookDetailsFallback(bookId);
     }
 
     private void openMemberProfile(int memberId)
@@ -541,86 +520,7 @@ public final class ReportsController
         if (membersController != null)
         {
             membersController.showMemberProfileById(memberId);
-            return;
         }
-
-        JOptionPane.showMessageDialog(
-                view,
-                "Member details can be viewed from the Members panel.",
-                "Member Details",
-                JOptionPane.INFORMATION_MESSAGE
-        );
-    }
-
-    private void showBookDetailsFallback(int bookId)
-    {
-        try
-        {
-            Book book = bookDAO.getBookById(bookId);
-
-            if (book == null)
-            {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "Book not found.",
-                        "Book Details",
-                        JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
-
-            JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
-
-            addDetail(panel, "Book ID:", String.valueOf(book.getId()));
-            addDetail(panel, "Title:", book.getTitle());
-            addDetail(panel, "Author:", book.getAuthor());
-            addDetail(panel, "ISBN:", book.getIsbn());
-            addDetail(panel, "Category:", book.getCategory());
-            addDetail(panel, "Publication Date:", book.getPublicationDate());
-            addDetail(panel, "Available Copies:", String.valueOf(book.getQuantity()));
-            addDetail(panel, "Borrowed Copies:", String.valueOf(book.getBorrowedCount()));
-            addDetail(panel, "Shelf:", displayPart(book.getShelf()));
-            addDetail(panel, "Rack:", displayPart(book.getRack()));
-            addDetail(panel, "Section:", displayPart(book.getSection()));
-            addDetail(panel, "Location:", formatLocation(book));
-            addDetail(panel, "Status:", book.getAvailabilityStatus());
-
-            JOptionPane.showMessageDialog(
-                    view,
-                    panel,
-                    "Book Details",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
-        }
-        catch (RuntimeException e)
-        {
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Unable to retrieve book details.",
-                    "Book Details",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    private void addDetail(JPanel panel, String label, String value)
-    {
-        panel.add(new JLabel(label));
-        panel.add(new JLabel(displayPart(value)));
-    }
-
-    private String displayPart(String value)
-    {
-        return value == null || value.trim().isEmpty()
-                ? "Not assigned"
-                : value;
-    }
-
-    private String formatLocation(Book book)
-    {
-        return "Shelf " + displayPart(book.getShelf())
-                + " | Rack " + displayPart(book.getRack())
-                + " | Section " + displayPart(book.getSection());
     }
 
     private void exportChart(JFreeChart chart, String defaultName)
@@ -821,17 +721,9 @@ public final class ReportsController
         currentActivities.clear();
         currentActivities.addAll(activities);
 
-        DefaultTableModel model = new DefaultTableModel(
-                new Object[]{"User", "Action", "When"},
-                0
-        )
-        {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {
-                return false;
-            }
-        };
+        JTable table = view.getRecentActivityTable();
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        model.setRowCount(0);
 
         for (ReportActivity activity : activities)
         {
@@ -850,8 +742,6 @@ public final class ReportsController
             });
         }
 
-        JTable table = view.getRecentActivityTable();
-        table.setModel(model);
         table.setAutoCreateRowSorter(true);
         table.setFillsViewportHeight(true);
     }

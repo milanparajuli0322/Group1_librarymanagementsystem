@@ -23,38 +23,8 @@ public class DashboardController
         this.view = view;
         dashboardDAO = new DashboardDAO();
 
-        initializeCards();
         registerListeners();
         refreshDashboard();
-    }
-
-    private void initializeCards()
-    {
-        configureCard(
-                view.getDashboardBookscard(),
-                "0",
-                "Total Books"
-        );
-
-        configureCard(
-                view.getDashboardMemberscard(),
-                "0",
-                "Total Members"
-        );
-
-        configureCard(
-                view.getDashboardActiveloanscard(),
-                "0",
-                "Active Loans"
-        );
-
-        configureCard(
-                view.getDashboardOverduecard(),
-                "0",
-                "Overdue Books"
-        );
-
-        configureAmount("NPR 0.00");
     }
 
     private void configureCard(
@@ -101,8 +71,6 @@ public class DashboardController
 
         card.removeAll();
         card.setLayout(new GridLayout(1, 1));
-        card.setOpaque(false);
-        card.setBackground(new Color(0, 0, 0, 0));
 
         JLabel amountLabel = new JLabel(
                 amount,

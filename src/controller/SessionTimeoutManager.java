@@ -283,9 +283,7 @@ public class SessionTimeoutManager
                 ? UserSession.getCurrentUser().getId()
                 : null;
 
-        ActivityLogDAO activityLogDAO = new ActivityLogDAO();
-
-        activityLogDAO.logActivity(
+        ActivityLogDAO.logActivity(
                 userId,
                 username,
                 "SESSION_TIMEOUT",

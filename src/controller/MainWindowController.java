@@ -42,10 +42,11 @@ public class MainWindowController
 
         new FineDAO().synchronizeOverdueFines();
 
+        view.setContentLayout();
+
         DashboardPanel dashboardPanel = new DashboardPanel();
-
-        prepareContentPages(dashboardPanel);
-
+        view.getContentPanel().add(dashboardPanel, "DASHBOARD");
+        view.showPage("DASHBOARD");
         dashboardController = new DashboardController(dashboardPanel);
 
         BooksPanel booksPanel = new BooksPanel();
@@ -108,22 +109,9 @@ public class MainWindowController
                 sessionTimeoutManager
         );
 
-        view.setSettingsButtonVisible(true);
-
         bindNavigationActions();
 
         sessionTimeoutManager.start();
-    }
-
-    private void prepareContentPages(DashboardPanel dashboardPanel)
-    {
-        view.setContentLayout();
-
-        JPanel contentPanel = view.getContentPanel();
-
-        contentPanel.add(dashboardPanel, "DASHBOARD");
-
-        view.showPage("DASHBOARD");
     }
 
     private void bindNavigationActions()

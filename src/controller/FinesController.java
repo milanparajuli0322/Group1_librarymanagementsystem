@@ -57,9 +57,7 @@ public class FinesController
     {
         JTable table = view.getFinesTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(Color.WHITE);
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));
@@ -138,26 +136,9 @@ public class FinesController
 
             List<Fine> fines = fineDAO.getAllFines();
 
-            DefaultTableModel model = new DefaultTableModel(
-                    new Object[]{
-                        "ID",
-                        "Member",
-                        "Reason",
-                        "Total",
-                        "Paid",
-                        "Outstanding",
-                        "Status",
-                        "Created"
-                    },
-                    0
-            )
-            {
-                @Override
-                public boolean isCellEditable(int row, int column)
-                {
-                    return false;
-                }
-            };
+            DefaultTableModel model =
+                    (DefaultTableModel) view.getFinesTable().getModel();
+            model.setRowCount(0);
 
             for (Fine fine : fines)
             {
@@ -172,9 +153,6 @@ public class FinesController
                     fine.getCreatedAt().toLocalDate()
                 });
             }
-
-            view.getFinesTable().setModel(model);
-            configureTable();
         }
         catch (RuntimeException e)
         {

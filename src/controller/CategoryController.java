@@ -46,7 +46,6 @@ public class CategoryController
     {
         JTable table = view.getCategoriesTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
         table.setForeground(new Color(248, 250, 252));
         table.setSelectionBackground(new Color(71, 85, 105));
@@ -154,8 +153,6 @@ public class CategoryController
                 );
             }
         }
-
-        table.repaint();
     }
 
     private void registerListeners()
@@ -192,15 +189,9 @@ public class CategoryController
         {
             List<Category> categories = categoryDAO.getAllCategories();
 
-            DefaultTableModel model = new DefaultTableModel(
-                    new Object[]{"Category", "Description"}, 0)
-            {
-                @Override
-                public boolean isCellEditable(int row, int column)
-                {
-                    return false;
-                }
-            };
+            DefaultTableModel model =
+                    (DefaultTableModel) view.getCategoriesTable().getModel();
+            model.setRowCount(0);
 
             for (Category category : categories)
             {
@@ -210,7 +201,6 @@ public class CategoryController
                 });
             }
 
-            view.getCategoriesTable().setModel(model);
             styleTableForTranslucency();
         }
         catch (RuntimeException e)

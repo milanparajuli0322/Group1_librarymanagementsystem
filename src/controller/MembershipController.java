@@ -33,6 +33,7 @@ public class MembershipController
         membershipDAO = new MembershipDAO();
 
         registerListeners();
+        styleTableForTranslucency();
         loadMemberships();
     }
 
@@ -40,9 +41,7 @@ public class MembershipController
     {
         JTable table = view.getMembershipTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(new Color(248, 250, 252));
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));
@@ -125,8 +124,6 @@ public class MembershipController
                 );
             }
         }
-
-        table.repaint();
     }
 
     private void registerListeners()
@@ -221,15 +218,9 @@ public class MembershipController
         {
             List<Membership> memberships = membershipDAO.getAllMemberships();
 
-            DefaultTableModel model = new DefaultTableModel(
-                    new Object[]{"Type", "Borrow Limit", "Loan Days"}, 0)
-            {
-                @Override
-                public boolean isCellEditable(int row, int column)
-                {
-                    return false;
-                }
-            };
+            DefaultTableModel model =
+                    (DefaultTableModel) view.getMembershipTable().getModel();
+            model.setRowCount(0);
 
             for (Membership membership : memberships)
             {
@@ -239,9 +230,6 @@ public class MembershipController
                     membership.getLoanDays()
                 });
             }
-
-            view.setMembershipTableModel(model);
-            styleTableForTranslucency();
         }
         catch (RuntimeException e)
         {
