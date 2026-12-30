@@ -36,6 +36,14 @@ public class SettingsPanel extends javax.swing.JPanel
         sessiontimeoutwarninglabel = new javax.swing.JLabel();
         sessiontimeoutcombobox = new javax.swing.JComboBox<>();
         settingssavesettingbutton = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        settingsbooklostfinelabel = new javax.swing.JLabel();
+        settingsbookdamagedfinelabel = new javax.swing.JLabel();
+        settingsoverduefinelabel = new javax.swing.JLabel();
+        settingoverduefinecombobox = new javax.swing.JComboBox<>();
+        settingsbooklostfinecombobox = new javax.swing.JComboBox<>();
+        settingsbookdamagedfinecombobox = new javax.swing.JComboBox<>();
+        settingsfinescontainsavebutton = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(255, 255, 255));
         setOpaque(false);
@@ -75,24 +83,75 @@ public class SettingsPanel extends javax.swing.JPanel
         sessiontimeoutcombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "30", "25", "20", "15", "10", "5", "2" }));
         sessiontimeoutcombobox.setSelectedIndex(5);
         sessiontimeoutcombobox.setToolTipText("");
-        settingsbottompanel.add(sessiontimeoutcombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 50, 130, -1));
+        settingsbottompanel.add(sessiontimeoutcombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 50, 150, 30));
 
         settingssavesettingbutton.setBackground(new java.awt.Color(71, 85, 105));
         settingssavesettingbutton.setForeground(new java.awt.Color(255, 255, 255));
         settingssavesettingbutton.setText("Save Settings");
         settingssavesettingbutton.setFocusPainted(false);
-        settingsbottompanel.add(settingssavesettingbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 100, 130, 30));
+        settingsbottompanel.add(settingssavesettingbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 100, 150, 30));
 
-        add(settingsbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 320, 450, 230));
+        add(settingsbottompanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 390, 450, 230));
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createEtchedBorder());
+        jPanel1.setOpaque(false);
+        jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        settingsbooklostfinelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        settingsbooklostfinelabel.setForeground(new java.awt.Color(255, 255, 255));
+        settingsbooklostfinelabel.setText("Book Lost Fine :");
+        jPanel1.add(settingsbooklostfinelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 80, -1, -1));
+
+        settingsbookdamagedfinelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        settingsbookdamagedfinelabel.setForeground(new java.awt.Color(255, 255, 255));
+        settingsbookdamagedfinelabel.setText("Book Damaged Fine :");
+        jPanel1.add(settingsbookdamagedfinelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 120, -1, -1));
+
+        settingsoverduefinelabel.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
+        settingsoverduefinelabel.setForeground(new java.awt.Color(255, 255, 255));
+        settingsoverduefinelabel.setText("Overdue Per Day Fine :");
+        jPanel1.add(settingsoverduefinelabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 40, -1, -1));
+
+        settingoverduefinecombobox.setBackground(new java.awt.Color(71, 85, 105));
+        settingoverduefinecombobox.setForeground(new java.awt.Color(255, 255, 255));
+        settingoverduefinecombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "50", "100", "150", "200" }));
+        settingoverduefinecombobox.setSelectedIndex(1);
+        jPanel1.add(settingoverduefinecombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 40, 150, 30));
+
+        settingsbooklostfinecombobox.setBackground(new java.awt.Color(71, 85, 105));
+        settingsbooklostfinecombobox.setForeground(new java.awt.Color(255, 255, 255));
+        settingsbooklostfinecombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "500", "1000", "1500", "2000", "2500" }));
+        settingsbooklostfinecombobox.setSelectedIndex(1);
+        jPanel1.add(settingsbooklostfinecombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 80, 150, 30));
+
+        settingsbookdamagedfinecombobox.setBackground(new java.awt.Color(71, 85, 105));
+        settingsbookdamagedfinecombobox.setForeground(new java.awt.Color(255, 255, 255));
+        settingsbookdamagedfinecombobox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "500", "1000", "1500", "2000", "2500" }));
+        jPanel1.add(settingsbookdamagedfinecombobox, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 120, 150, 30));
+
+        settingsfinescontainsavebutton.setBackground(new java.awt.Color(71, 85, 105));
+        settingsfinescontainsavebutton.setForeground(new java.awt.Color(255, 255, 255));
+        settingsfinescontainsavebutton.setText("Save Settings");
+        jPanel1.add(settingsfinescontainsavebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 170, 150, 30));
+
+        add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 140, 450, 230));
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JComboBox<String> sessiontimeoutcombobox;
     private javax.swing.JLabel sessiontimeoutlabel;
     private javax.swing.JLabel sessiontimeoutwarninglabel;
+    private javax.swing.JComboBox<String> settingoverduefinecombobox;
+    private javax.swing.JComboBox<String> settingsbookdamagedfinecombobox;
+    private javax.swing.JLabel settingsbookdamagedfinelabel;
+    private javax.swing.JComboBox<String> settingsbooklostfinecombobox;
+    private javax.swing.JLabel settingsbooklostfinelabel;
     private javax.swing.JPanel settingsbottompanel;
     private javax.swing.JLabel settingsdescriptionlabel;
+    private javax.swing.JButton settingsfinescontainsavebutton;
     private javax.swing.JLabel settingslabel;
+    private javax.swing.JLabel settingsoverduefinelabel;
     private javax.swing.JButton settingssavesettingbutton;
     private javax.swing.JPanel settingstoppanel;
     // End of variables declaration//GEN-END:variables
