@@ -557,7 +557,7 @@ public class MemberDAO extends BaseDAO<Member>
                         "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
                 && email.trim().length() <= 150
                 && phone != null
-                && phone.trim().matches("[0-9+() -]{7,20}")
+                && phone.matches("^(98|97)\\d{8}$")
                 && address != null
                 && !address.trim().isEmpty()
                 && address.trim().length() <= 255

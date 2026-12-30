@@ -729,6 +729,18 @@ public class MembersController
             return;
         }
 
+        if (!isValidPhoneNumber(phoneField.getText()))
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Phone number must be exactly 10 digits and start with 98 or 97.",
+                    "Invalid Phone Number",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            phoneField.requestFocusInWindow();
+            return;
+        }
+
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
                 "Are you sure you want to register this member?",
@@ -860,6 +872,18 @@ public class MembersController
 
         if (membership == null)
         {
+            return;
+        }
+
+        if (!isValidPhoneNumber(phoneField.getText()))
+        {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Phone number must be exactly 10 digits and start with 98 or 97.",
+                    "Invalid Phone Number",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            phoneField.requestFocusInWindow();
             return;
         }
 
@@ -1080,6 +1104,11 @@ public class MembersController
         panel.add(membershipBox);
 
         return panel;
+    }
+
+    private boolean isValidPhoneNumber(String phone)
+    {
+        return phone != null && phone.matches("^(98|97)\\d{8}$");
     }
 
     private void warnAdminOnly()
