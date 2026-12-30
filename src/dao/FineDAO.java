@@ -19,8 +19,6 @@ import java.util.Map;
 
 public class FineDAO extends BaseDAO<Fine>
 {
-    private static final BigDecimal DAILY_RATE = new BigDecimal("100.00");
-
     @Override
     protected String tableName()
     {
@@ -41,6 +39,10 @@ public class FineDAO extends BaseDAO<Fine>
 
     public int synchronizeOverdueFines()
     {
+        ApplicationSettingsDAO settingsDAO = new ApplicationSettingsDAO();
+        BigDecimal dailyRate = BigDecimal.valueOf(
+                settingsDAO.getOverdueFinePerDay());
+
         String findOverdue =
                 "SELECT b.id AS borrowing_id, b.member_id, "
                 + "DATEDIFF(COALESCE(b.returned_at, CURRENT_DATE), "
@@ -52,15 +54,19 @@ public class FineDAO extends BaseDAO<Fine>
         String upsert =
                 "INSERT INTO fines "
                 + "(member_id, overdue_borrowing_id, reason, "
-                + "total_amount, paid_amount, status) "
-                + "VALUES (?, ?, 'OVERDUE', ?, 0.00, 'UNPAID') "
+                + "total_amount, paid_amount, status, overdue_days_charged) "
+                + "VALUES (?, ?, 'OVERDUE', ?, 0.00, 'UNPAID', ?) "
                 + "ON DUPLICATE KEY UPDATE "
-                + "total_amount = GREATEST(VALUES(total_amount), paid_amount), "
+                + "total_amount = total_amount + "
+                + "GREATEST(VALUES(overdue_days_charged) - "
+                + "overdue_days_charged, 0) * ?, "
                 + "status = CASE "
-                + "WHEN paid_amount >= GREATEST(VALUES(total_amount), paid_amount) "
-                + "THEN 'PAID' "
+                + "WHEN paid_amount >= total_amount THEN 'PAID' "
                 + "WHEN paid_amount > 0 THEN 'PARTIALLY_PAID' "
-                + "ELSE 'UNPAID' END";
+                + "ELSE 'UNPAID' END, "
+                + "overdue_days_charged = "
+                + "GREATEST(overdue_days_charged, "
+                + "VALUES(overdue_days_charged))";
 
         int count = 0;
 
@@ -85,12 +91,15 @@ public class FineDAO extends BaseDAO<Fine>
                             continue;
                         }
 
-                        BigDecimal amount = DAILY_RATE.multiply(
+                        BigDecimal amount = dailyRate.multiply(
                                 BigDecimal.valueOf(daysLate));
 
                         up.setInt(1, memberId);
                         up.setInt(2, borrowingId);
                         up.setBigDecimal(3, amount);
+                        up.setLong(4, daysLate);
+                        up.setBigDecimal(5, dailyRate);
+
                         up.executeUpdate();
                         count++;
                     }
@@ -111,7 +120,8 @@ public class FineDAO extends BaseDAO<Fine>
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to synchronize overdue fines.", e);
+            throw new RuntimeException(
+                    "Failed to synchronize overdue fines.", e);
         }
     }
 
@@ -137,7 +147,8 @@ public class FineDAO extends BaseDAO<Fine>
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve overdue fine amounts.", e);
+            throw new RuntimeException(
+                    "Failed to retrieve overdue fine amounts.", e);
         }
     }
 
@@ -240,7 +251,8 @@ public class FineDAO extends BaseDAO<Fine>
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve payment history.", e);
+            throw new RuntimeException(
+                    "Failed to retrieve payment history.", e);
         }
 
         return out;
@@ -270,7 +282,8 @@ public class FineDAO extends BaseDAO<Fine>
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve member payment history.", e);
+            throw new RuntimeException(
+                    "Failed to retrieve member payment history.", e);
         }
 
         return out;
@@ -298,7 +311,8 @@ public class FineDAO extends BaseDAO<Fine>
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to retrieve outstanding fines.", e);
+            throw new RuntimeException(
+                    "Failed to retrieve outstanding fines.", e);
         }
     }
 
@@ -318,7 +332,8 @@ public class FineDAO extends BaseDAO<Fine>
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to check member fine records.", e);
+            throw new RuntimeException(
+                    "Failed to check member fine records.", e);
         }
     }
 
@@ -328,24 +343,29 @@ public class FineDAO extends BaseDAO<Fine>
     {
         if (quantity <= 0)
         {
-            throw new IllegalArgumentException("Quantity must be greater than zero.");
+            throw new IllegalArgumentException(
+                    "Quantity must be greater than zero.");
         }
 
-        String type = reportType == null ? "" : reportType.trim().toUpperCase();
+        String type = reportType == null
+                ? "" : reportType.trim().toUpperCase();
+
+        ApplicationSettingsDAO settingsDAO = new ApplicationSettingsDAO();
 
         BigDecimal unit;
 
         if ("LOST".equals(type))
         {
-            unit = new BigDecimal("1000.00");
+            unit = BigDecimal.valueOf(settingsDAO.getLostBookFine());
         }
         else if ("DAMAGED".equals(type))
         {
-            unit = new BigDecimal("500.00");
+            unit = BigDecimal.valueOf(settingsDAO.getDamagedBookFine());
         }
         else
         {
-            throw new IllegalArgumentException("Report type must be LOST or DAMAGED.");
+            throw new IllegalArgumentException(
+                    "Report type must be LOST or DAMAGED.");
         }
 
         BigDecimal total = unit.multiply(BigDecimal.valueOf(quantity));
@@ -392,7 +412,8 @@ public class FineDAO extends BaseDAO<Fine>
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to create fine record.", e);
+            throw new RuntimeException(
+                    "Failed to create fine record.", e);
         }
     }
 
@@ -407,7 +428,8 @@ public class FineDAO extends BaseDAO<Fine>
 
         if (paymentMethod == null || paymentMethod.trim().isEmpty())
         {
-            throw new IllegalArgumentException("Payment method is required.");
+            throw new IllegalArgumentException(
+                    "Payment method is required.");
         }
 
         if (amount.scale() > 2)
@@ -531,7 +553,8 @@ public class FineDAO extends BaseDAO<Fine>
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to record fine payment.", e);
+            throw new RuntimeException(
+                    "Failed to record fine payment.", e);
         }
     }
 
