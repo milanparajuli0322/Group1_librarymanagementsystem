@@ -179,6 +179,7 @@ public class DatabaseInitializer
                         + "member_id INT NOT NULL, "
                         + "borrowing_id INT NULL, "
                         + "overdue_borrowing_id INT NULL, "
+                        + "overdue_days_charged INT NOT NULL DEFAULT 0, "
                         + "report_id INT NULL, "
                         + "reason VARCHAR(30) NOT NULL, "
                         + "total_amount DECIMAL(10,2) NOT NULL, "
@@ -243,6 +244,25 @@ public class DatabaseInitializer
                     + "ADD COLUMN overdue_borrowing_id INT NULL"
                 );
 
+                addColumnIfMissing(
+                    connection,
+                    "fines",
+                    "overdue_days_charged",
+                    "ALTER TABLE fines "
+                    + "ADD COLUMN overdue_days_charged INT NOT NULL DEFAULT 0"
+                );
+
+                try (Statement statement = connection.createStatement())
+                {
+                    statement.executeUpdate(
+                        "UPDATE fines SET overdue_days_charged = "
+                        + "FLOOR(total_amount / 100) "
+                        + "WHERE reason = 'OVERDUE' "
+                        + "AND overdue_days_charged = 0 "
+                        + "AND total_amount > 0"
+                    );
+                }
+
                 addForeignKeyIfMissing(
                     connection,
                     "fines",
@@ -269,6 +289,23 @@ public class DatabaseInitializer
                 {
                     insert.setString(1, "session_timeout_minutes");
                     insert.setString(2, "5");
+                    insert.executeUpdate();
+                }
+
+                try (PreparedStatement insert = connection.prepareStatement(
+                    "INSERT IGNORE INTO application_settings "
+                    + "(setting_key, setting_value) VALUES (?, ?)"))
+                {
+                    insert.setString(1, "overdue_fine_per_day");
+                    insert.setString(2, "100");
+                    insert.executeUpdate();
+
+                    insert.setString(1, "lost_book_fine");
+                    insert.setString(2, "1000");
+                    insert.executeUpdate();
+
+                    insert.setString(1, "damaged_book_fine");
+                    insert.setString(2, "500");
                     insert.executeUpdate();
                 }
 
