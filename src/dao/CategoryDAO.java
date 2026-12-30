@@ -130,9 +130,39 @@ public class CategoryDAO extends BaseDAO<Category>
         }
     }
 
-    public boolean deleteCategory(int id)
+    public boolean isCategoryUsedByBooks(int id)
     {
         if (id <= 0)
+        {
+            return false;
+        }
+
+        String sql = "SELECT COUNT(*) "
+                + "FROM books b "
+                + "INNER JOIN categories c "
+                + "ON LOWER(TRIM(b.category)) = LOWER(c.name) "
+                + "WHERE c.id = ?";
+
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
+        {
+            ps.setInt(1, id);
+
+            try (ResultSet rs = ps.executeQuery())
+            {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                    "Could not check whether the category is being used by books.", e);
+        }
+    }
+
+    public boolean deleteCategory(int id)
+    {
+        if (id <= 0 || isCategoryUsedByBooks(id))
         {
             return false;
         }

@@ -473,11 +473,33 @@ public class CategoryController
         {
             int categoryId = resolveCategoryId(name);
 
-            if (categoryId <= 0 || !categoryDAO.deleteCategory(categoryId))
+            if (categoryId <= 0)
             {
                 JOptionPane.showMessageDialog(
                         view,
-                        "Failed to delete category. It may be used by one or more books.",
+                        "Category could not be found.",
+                        "Delete Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            if (categoryDAO.isCategoryUsedByBooks(categoryId))
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This category is being used by one or more books and cannot be deleted.",
+                        "Category In Use",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            if (!categoryDAO.deleteCategory(categoryId))
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Failed to delete category. Please try again.",
                         "Delete Failed",
                         JOptionPane.WARNING_MESSAGE
                 );
