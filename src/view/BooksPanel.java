@@ -193,6 +193,7 @@ public class BooksPanel extends javax.swing.JPanel
             }
         });
         bookstable.setOpaque(false);
+        bookstable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(bookstable);
 
         booksbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));

@@ -129,6 +129,7 @@ public class BorrowingPanel extends javax.swing.JPanel
             }
         });
         borrowingtable.setOpaque(false);
+        borrowingtable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(borrowingtable);
 
         borrowingbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));

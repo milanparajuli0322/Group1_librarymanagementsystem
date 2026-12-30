@@ -126,6 +126,7 @@ public class OverduePanel extends javax.swing.JPanel
             }
         });
         overduetable.setOpaque(false);
+        overduetable.getTableHeader().setReorderingAllowed(false);
         jScrollPane5.setViewportView(overduetable);
 
         overduebottompanel.add(jScrollPane5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));

@@ -166,6 +166,7 @@ public class ReportsPanel extends javax.swing.JPanel
             }
         });
         recentactivitytable.setOpaque(false);
+        recentactivitytable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(recentactivitytable);
 
         reportsbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 50, 340, 460));

@@ -117,6 +117,7 @@ public class FinesPanel extends javax.swing.JPanel
             }
         });
         finestable.setOpaque(false);
+        finestable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(finestable);
 
         finesbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 480));
