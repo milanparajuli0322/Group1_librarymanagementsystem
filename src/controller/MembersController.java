@@ -955,7 +955,9 @@ public class MembersController
         {
             JOptionPane.showMessageDialog(
                     view,
-                    "Please select a member to delete."
+                    "Please select a member to delete.",
+                    "No Member Selected",
+                    JOptionPane.WARNING_MESSAGE
             );
             return;
         }
@@ -967,11 +969,17 @@ public class MembersController
         );
 
         String name = table.getModel().getValueAt(row, 2).toString();
+        String email = table.getModel().getValueAt(row, 3).toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
-                "Are you sure you want to delete member '" + name + "'?",
-                "Confirm Delete",
+                "Permanently delete member '" + name + "'?\n\n"
+                + "Email: " + email + "\n\n"
+                + "This will permanently remove the member's profile "
+                + "and all associated records, including borrowing "
+                + "history, fines, payments, reservations and reports.\n\n"
+                + "This action cannot be undone.",
+                "Confirm Permanent Deletion",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
@@ -983,39 +991,33 @@ public class MembersController
 
         try
         {
-            if (memberDAO.hasActiveLoans(id))
-            {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "This member cannot be deleted because they have "
-                        + "one or more active loans. Please process all "
-                        + "outstanding book returns first.",
-                        "Active Loans Found",
-                        JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
+            boolean deleted = memberDAO.deleteMember(id);
 
-            if (fineDAO.hasFineRecordsForMember(id))
+            if (!deleted)
             {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "This member cannot be deleted because financial "
-                        + "records exist. Preserve the member's payment history.",
-                        "Financial Records Found",
-                        JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
+                if (memberDAO.hasActiveLoans(id))
+                {
+                    JOptionPane.showMessageDialog(
+                            view,
+                            "This member cannot be deleted because they "
+                            + "still have active loans. Process all "
+                            + "outstanding returns first.",
+                            "Active Loans Found",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                }
+                else
+                {
+                    JOptionPane.showMessageDialog(
+                            view,
+                            "The member could not be deleted. "
+                            + "Check whether outstanding fines remain.",
+                            "Delete Failed",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                }
 
-            if (!memberDAO.deleteMember(id))
-            {
-                JOptionPane.showMessageDialog(
-                        view,
-                        "Failed to delete member.",
-                        "Delete Failed",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                loadMembers();
                 return;
             }
 
@@ -1023,7 +1025,10 @@ public class MembersController
 
             JOptionPane.showMessageDialog(
                     view,
-                    "Member deleted successfully."
+                    "Member '" + name + "' and all associated records "
+                    + "have been permanently deleted.",
+                    "Member Deleted",
+                    JOptionPane.INFORMATION_MESSAGE
             );
         }
         catch (RuntimeException e)

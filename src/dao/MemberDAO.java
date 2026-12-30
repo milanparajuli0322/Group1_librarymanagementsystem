@@ -2,6 +2,7 @@ package dao;
 
 import model.Member;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -161,18 +162,22 @@ public class MemberDAO extends BaseDAO<Member>
         {
             return "ORDER BY m.name ASC, m.id ASC";
         }
+
         if ("Name Z-A".equals(sortBy))
         {
             return "ORDER BY m.name DESC, m.id ASC";
         }
+
         if ("Date Newest".equals(sortBy))
         {
             return "ORDER BY m.created_at DESC, m.id ASC";
         }
+
         if ("Date Oldest".equals(sortBy))
         {
             return "ORDER BY m.created_at ASC, m.id ASC";
         }
+
         return "ORDER BY m.id ASC";
     }
 
@@ -198,8 +203,11 @@ public class MemberDAO extends BaseDAO<Member>
             return false;
         }
 
-        String selectSQL = "SELECT status, name, member_id FROM members WHERE id=? FOR UPDATE";
+        String selectSQL = "SELECT status, name, member_id "
+                + "FROM members WHERE id=? FOR UPDATE";
+
         String updateSQL = "UPDATE members SET status=? WHERE id=?";
+
         String historySQL = "INSERT INTO member_status_history "
                 + "(member_id, action, reason) VALUES (?, ?, ?)";
 
@@ -231,7 +239,14 @@ public class MemberDAO extends BaseDAO<Member>
                     }
                 }
 
-                if (previous != null && previous.equalsIgnoreCase(status))
+                if (!"ACTIVE".equalsIgnoreCase(previous)
+                        && !"INACTIVE".equalsIgnoreCase(previous))
+                {
+                    conn.rollback();
+                    return false;
+                }
+
+                if (previous.equalsIgnoreCase(status))
                 {
                     conn.rollback();
                     return false;
@@ -249,7 +264,8 @@ public class MemberDAO extends BaseDAO<Member>
                     }
                 }
 
-                String action = "INACTIVE".equals(status) ? "SUSPENDED" : "REACTIVATED";
+                String action = "INACTIVE".equals(status)
+                        ? "SUSPENDED" : "REACTIVATED";
 
                 try (PreparedStatement ps = conn.prepareStatement(historySQL))
                 {
@@ -266,8 +282,7 @@ public class MemberDAO extends BaseDAO<Member>
                         "Member '" + fullName
                                 + "' (" + code + ", ID: " + id + ")"
                                 + " | Status changed from '"
-                                + (previous == null ? "" : previous)
-                                + "' to '" + status + "'"
+                                + previous + "' to '" + status + "'"
                                 + (r.isEmpty() ? "" : " | Reason: " + r));
 
                 return true;
@@ -276,6 +291,10 @@ public class MemberDAO extends BaseDAO<Member>
             {
                 conn.rollback();
                 throw e;
+            }
+            finally
+            {
+                conn.setAutoCommit(true);
             }
         }
         catch (SQLException e)
@@ -287,15 +306,49 @@ public class MemberDAO extends BaseDAO<Member>
     public boolean addMember(String name, String email,
             String phone, String address, int membershipId)
     {
-        if (!isValid(name, email, phone, address, membershipId)
-                || isEmailExists(email, 0))
+        if (name == null || name.trim().isEmpty()
+                || name.trim().length() > 100)
         {
-            return false;
+            throw new IllegalArgumentException("Invalid member name.");
+        }
+
+        if (email == null
+                || !email.trim().matches(
+                        "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+                || email.trim().length() > 150)
+        {
+            throw new IllegalArgumentException("Invalid email format.");
+        }
+
+        if (phone == null
+                || !phone.trim().matches("^(98|97)\\d{8}$"))
+        {
+            throw new IllegalArgumentException("Invalid phone number.");
+        }
+
+        if (address == null || address.trim().isEmpty()
+                || address.trim().length() > 255)
+        {
+            throw new IllegalArgumentException("Invalid address.");
+        }
+
+        if (membershipId <= 0)
+        {
+            throw new IllegalArgumentException(
+                    "Invalid membership ID: " + membershipId);
+        }
+
+        String cleanEmail = email.trim();
+
+        if (isEmailExists(cleanEmail, 0))
+        {
+            throw new IllegalArgumentException(
+                    "This email address is already registered.");
         }
 
         String insertSQL = "INSERT INTO members "
-                + "(name, email, phone, address, membership_id) "
-                + "VALUES (?, ?, ?, ?, ?)";
+                + "(name, email, phone, address, membership_id, status) "
+                + "VALUES (?, ?, ?, ?, ?, 'ACTIVE')";
 
         String codeSQL = "UPDATE members SET member_id=? WHERE id=?";
 
@@ -307,7 +360,7 @@ public class MemberDAO extends BaseDAO<Member>
                     insertSQL, Statement.RETURN_GENERATED_KEYS))
             {
                 ps.setString(1, name.trim());
-                ps.setString(2, email.trim());
+                ps.setString(2, cleanEmail);
                 ps.setString(3, phone.trim());
                 ps.setString(4, address.trim());
                 ps.setInt(5, membershipId);
@@ -318,7 +371,8 @@ public class MemberDAO extends BaseDAO<Member>
                 {
                     if (!keys.next())
                     {
-                        throw new SQLException("Member ID could not be generated.");
+                        throw new SQLException(
+                                "Member ID could not be generated.");
                     }
 
                     int id = keys.getInt(1);
@@ -337,7 +391,7 @@ public class MemberDAO extends BaseDAO<Member>
                             "MEMBER_ADDED",
                             "Registered member '" + name.trim()
                                     + "' (" + code + ")"
-                                    + " | Email: " + email.trim()
+                                    + " | Email: " + cleanEmail
                                     + " | Phone: " + phone.trim()
                                     + " | Address: " + address.trim()
                                     + " | Membership ID: " + membershipId);
@@ -349,6 +403,10 @@ public class MemberDAO extends BaseDAO<Member>
             {
                 conn.rollback();
                 throw e;
+            }
+            finally
+            {
+                conn.setAutoCommit(true);
             }
         }
         catch (SQLException e)
@@ -374,7 +432,8 @@ public class MemberDAO extends BaseDAO<Member>
         }
 
         String sql = "UPDATE members SET name=?, email=?, "
-                + "phone=?, address=?, membership_id=? WHERE id=?";
+                + "phone=?, address=?, membership_id=? "
+                + "WHERE id=? AND status IN ('ACTIVE', 'INACTIVE')";
 
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql))
@@ -451,7 +510,11 @@ public class MemberDAO extends BaseDAO<Member>
         return null;
     }
 
-    private void appendChange(StringBuilder buf, String field, String oldValue, String newValue)
+    private void appendChange(
+            StringBuilder buf,
+            String field,
+            String oldValue,
+            String newValue)
     {
         String a = oldValue == null ? "" : oldValue.trim();
         String b = newValue == null ? "" : newValue.trim();
@@ -501,33 +564,172 @@ public class MemberDAO extends BaseDAO<Member>
             return false;
         }
 
-        Member old = readById(id);
+        String selectSQL = "SELECT id FROM members WHERE id = ? FOR UPDATE";
 
-        if (old == null)
+        String activeLoanSQL = "SELECT 1 FROM borrowings "
+                + "WHERE member_id = ? AND status = 'BORROWED' LIMIT 1";
+
+        String outstandingFineSQL = "SELECT total_amount, paid_amount "
+                + "FROM fines WHERE member_id = ? FOR UPDATE";
+
+        String deletePaymentsSQL =
+                "DELETE p FROM fine_payments p "
+                + "INNER JOIN fines f ON p.fine_id = f.id "
+                + "WHERE f.member_id = ?";
+
+        String deleteFinesSQL =
+                "DELETE FROM fines WHERE member_id = ?";
+
+        String deleteReservationsSQL =
+                "DELETE FROM reservations WHERE member_id = ?";
+
+        String deleteReportsSQL =
+                "DELETE br FROM book_reports br "
+                + "LEFT JOIN borrowings b ON br.borrowing_id = b.id "
+                + "WHERE br.member_id = ? OR b.member_id = ?";
+
+        String deleteBorrowingsSQL =
+                "DELETE FROM borrowings WHERE member_id = ?";
+
+        String deleteStatusHistorySQL =
+                "DELETE FROM member_status_history WHERE member_id = ?";
+
+        String deleteMemberSQL =
+                "DELETE FROM members WHERE id = ?";
+
+        try (Connection conn = db.openConnection())
         {
-            return false;
+            conn.setAutoCommit(false);
+
+            try
+            {
+                try (PreparedStatement ps = conn.prepareStatement(selectSQL))
+                {
+                    ps.setInt(1, id);
+
+                    try (ResultSet rs = ps.executeQuery())
+                    {
+                        if (!rs.next())
+                        {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(activeLoanSQL))
+                {
+                    ps.setInt(1, id);
+
+                    try (ResultSet rs = ps.executeQuery())
+                    {
+                        if (rs.next())
+                        {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(outstandingFineSQL))
+                {
+                    ps.setInt(1, id);
+
+                    try (ResultSet rs = ps.executeQuery())
+                    {
+                        while (rs.next())
+                        {
+                            BigDecimal total = rs.getBigDecimal("total_amount");
+                            BigDecimal paid = rs.getBigDecimal("paid_amount");
+
+                            if (total == null || paid == null
+                                    || total.compareTo(paid) > 0)
+                            {
+                                conn.rollback();
+                                return false;
+                            }
+                        }
+                    }
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(deletePaymentsSQL))
+                {
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(deleteFinesSQL))
+                {
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(deleteReservationsSQL))
+                {
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(deleteReportsSQL))
+                {
+                    ps.setInt(1, id);
+                    ps.setInt(2, id);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(deleteBorrowingsSQL))
+                {
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(deleteStatusHistorySQL))
+                {
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(deleteMemberSQL))
+                {
+                    ps.setInt(1, id);
+
+                    if (ps.executeUpdate() == 0)
+                    {
+                        conn.rollback();
+                        return false;
+                    }
+                }
+
+                conn.commit();
+            }
+            catch (SQLException e)
+            {
+                conn.rollback();
+                throw e;
+            }
+            finally
+            {
+                conn.setAutoCommit(true);
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException("Could not permanently delete member.", e);
         }
 
-        boolean deleted = deleteById(id);
+        ActivityLogDAO.log(
+                "MEMBER_PERMANENTLY_DELETED",
+                "A member profile and all associated records were permanently deleted. "
+                        + "Member database ID: " + id);
 
-        if (deleted)
-        {
-            ActivityLogDAO.log(
-                    "MEMBER_DELETED",
-                    "Deleted member '" + old.getName()
-                            + "' (" + old.getMemberId() + ")"
-                            + " | Email: " + old.getEmail()
-                            + " | Phone: " + old.getPhone()
-                            + " | Membership: " + old.getMembershipType());
-        }
-
-        return deleted;
+        return true;
     }
 
     private boolean isEmailExists(String email, int skipId)
     {
         String sql = "SELECT id FROM members "
-                + "WHERE LOWER(email)=LOWER(?) AND id<>? LIMIT 1";
+                + "WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) "
+                + "AND id <> ? LIMIT 1";
 
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql))
@@ -546,8 +748,12 @@ public class MemberDAO extends BaseDAO<Member>
         }
     }
 
-    private boolean isValid(String name, String email,
-            String phone, String address, int membershipId)
+    private boolean isValid(
+            String name,
+            String email,
+            String phone,
+            String address,
+            int membershipId)
     {
         return name != null
                 && !name.trim().isEmpty()
@@ -557,7 +763,7 @@ public class MemberDAO extends BaseDAO<Member>
                         "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
                 && email.trim().length() <= 150
                 && phone != null
-                && phone.matches("^(98|97)\\d{8}$")
+                && phone.trim().matches("^(98|97)\\d{8}$")
                 && address != null
                 && !address.trim().isEmpty()
                 && address.trim().length() <= 255
