@@ -107,7 +107,15 @@ public class FinesPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Member", "Reason", "Total", "Paid", "Outstanding", "Status", "Created"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         finestable.setOpaque(false);
         jScrollPane1.setViewportView(finestable);
 

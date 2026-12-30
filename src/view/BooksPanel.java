@@ -171,9 +171,6 @@ public class BooksPanel extends javax.swing.JPanel
         booksbottompanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jScrollPane1.setOpaque(false);
-        jScrollPane1.setBorder(null);
-        jScrollPane1.getViewport().setOpaque(false);
-        jScrollPane1.getViewport().setBackground(new java.awt.Color(0, 0, 0, 0));
 
         bookstable.setForeground(new java.awt.Color(255, 255, 255));
         bookstable.setModel(new javax.swing.table.DefaultTableModel(

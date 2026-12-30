@@ -139,11 +139,11 @@ public class MembersPanel extends javax.swing.JPanel
                 {null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "ID", "Member ID", "Name", "Address", "Email", "Phone", "Type", "Status"
+                "ID", "Member ID", "Name", "Email", "Phone", "Address", "Type", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, true, false, false, false, false
+                false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
