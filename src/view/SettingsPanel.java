@@ -24,6 +24,44 @@ public class SettingsPanel extends javax.swing.JPanel
         settingssavesettingbutton.addActionListener(listener);
     }
 
+    public int getOverdueFine()
+    {
+        return Integer.parseInt(
+                settingoverduefinecombobox.getSelectedItem().toString());
+    }
+
+    public int getLostBookFine()
+    {
+        return Integer.parseInt(
+                settingsbooklostfinecombobox.getSelectedItem().toString());
+    }
+
+    public int getDamagedBookFine()
+    {
+        return Integer.parseInt(
+                settingsbookdamagedfinecombobox.getSelectedItem().toString());
+    }
+
+    public void setOverdueFine(int amount)
+    {
+        settingoverduefinecombobox.setSelectedItem(String.valueOf(amount));
+    }
+
+    public void setLostBookFine(int amount)
+    {
+        settingsbooklostfinecombobox.setSelectedItem(String.valueOf(amount));
+    }
+
+    public void setDamagedBookFine(int amount)
+    {
+        settingsbookdamagedfinecombobox.setSelectedItem(String.valueOf(amount));
+    }
+
+    public void addFineSaveListener(ActionListener listener)
+    {
+        settingsfinescontainsavebutton.addActionListener(listener);
+    }
+    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
