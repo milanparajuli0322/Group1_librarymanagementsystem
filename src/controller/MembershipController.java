@@ -390,6 +390,25 @@ public class MembershipController
                 return;
             }
 
+            int maximumActiveBorrowings =
+                    membershipDAO.getMaximumActiveBorrowings(membershipId);
+
+            if (newBorrowLimit < maximumActiveBorrowings)
+            {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Cannot reduce the borrowing limit to "
+                        + newBorrowLimit
+                        + ". At least one member currently has "
+                        + maximumActiveBorrowings
+                        + " active borrowed books under this membership type.\n\n"
+                        + "The limit can be reduced after the member returns enough books.",
+                        "Borrowing Limit Restriction",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
             if (!membershipDAO.updateMembership(
                     membershipId,
                     newName,

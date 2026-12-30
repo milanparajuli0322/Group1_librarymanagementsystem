@@ -107,7 +107,15 @@ public class MembershipDAO extends BaseDAO<Membership>
             return false;
         }
 
+        int maximumActiveBorrowings = getMaximumActiveBorrowings(id);
+
+        if (borrowLimit < maximumActiveBorrowings)
+        {
+            return false;
+        }
+
         Membership old = existing.get();
+
         String sql = "UPDATE membership_types SET name=?, borrow_limit=?, "
                 + "loan_days=? WHERE id=?";
 
@@ -146,6 +154,45 @@ public class MembershipDAO extends BaseDAO<Membership>
         {
             throw new RuntimeException("Membership type update failed.", e);
         }
+    }
+
+    public int getMaximumActiveBorrowings(int membershipId)
+    {
+        if (membershipId <= 0)
+        {
+            return 0;
+        }
+
+        String sql = "SELECT COALESCE(MAX(active_count), 0) AS maximum_count "
+                + "FROM ("
+                + "SELECT COUNT(b.id) AS active_count "
+                + "FROM members m "
+                + "LEFT JOIN borrowings b "
+                + "ON b.member_id = m.id AND b.status = 'BORROWED' "
+                + "WHERE m.membership_id = ? "
+                + "GROUP BY m.id"
+                + ") AS member_counts";
+
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql))
+        {
+            ps.setInt(1, membershipId);
+
+            try (ResultSet rs = ps.executeQuery())
+            {
+                if (rs.next())
+                {
+                    return rs.getInt("maximum_count");
+                }
+            }
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                    "Could not check active borrowings for this membership type.", e);
+        }
+
+        return 0;
     }
 
     private Optional<Membership> fetchById(int id)
