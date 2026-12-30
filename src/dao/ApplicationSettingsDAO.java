@@ -27,10 +27,27 @@ public class ApplicationSettingsDAO
                     "Session timeout must be between 2 and 1440 minutes.");
         }
 
-        updateSetting(
-                TIMEOUT_KEY,
-                minutes,
-                "Session timeout changed to " + minutes + " minutes");
+        Mysqlconnection db = new Mysqlconnection();
+        int previousMinutes;
+
+        try (Connection conn = db.openConnection())
+        {
+            previousMinutes = getSetting(
+                    conn, TIMEOUT_KEY, DEFAULT_TIMEOUT_MINUTES);
+
+            updateSetting(conn, TIMEOUT_KEY, minutes);
+        }
+        catch (SQLException e)
+        {
+            throw new RuntimeException(
+                    "Failed to update session timeout.", e);
+        }
+
+        ActivityLogDAO.log(
+                "SETTINGS_UPDATED",
+                "Session timeout changed from "
+                + previousMinutes + " minutes to "
+                + minutes + " minutes.");
     }
 
     public int getOverdueFinePerDay()
@@ -59,19 +76,27 @@ public class ApplicationSettingsDAO
 
         Mysqlconnection db = new Mysqlconnection();
 
+        int previousOverdue;
+        int previousLost;
+        int previousDamaged;
+
         try (Connection conn = db.openConnection())
         {
             conn.setAutoCommit(false);
 
             try
             {
+                previousOverdue = getSetting(conn, OVERDUE_KEY, 100);
+                previousLost = getSetting(conn, LOST_KEY, 1000);
+                previousDamaged = getSetting(conn, DAMAGED_KEY, 500);
+
                 updateSetting(conn, OVERDUE_KEY, overdueFine);
                 updateSetting(conn, LOST_KEY, lostFine);
                 updateSetting(conn, DAMAGED_KEY, damagedFine);
 
                 conn.commit();
             }
-            catch (SQLException e)
+            catch (SQLException | RuntimeException e)
             {
                 conn.rollback();
                 throw e;
@@ -83,25 +108,44 @@ public class ApplicationSettingsDAO
         }
         catch (SQLException e)
         {
-            throw new RuntimeException("Failed to update fine settings.", e);
+            throw new RuntimeException(
+                    "Failed to update fine settings.", e);
         }
 
         ActivityLogDAO.log(
                 "FINE_SETTINGS_UPDATED",
-                "Overdue fine: NPR " + overdueFine
-                + ", lost book fine: NPR " + lostFine
-                + ", damaged book fine: NPR " + damagedFine);
+                "Overdue fine changed from NPR "
+                + previousOverdue + " to NPR "
+                + overdueFine + " per day, lost book fine changed from NPR "
+                + previousLost + " to NPR "
+                + lostFine + ", and damaged book fine changed from NPR "
+                + previousDamaged + " to NPR "
+                + damagedFine + ".");
     }
 
     private int getSetting(String key, int defaultValue)
     {
+        Mysqlconnection db = new Mysqlconnection();
+
+        try (Connection conn = db.openConnection())
+        {
+            return getSetting(conn, key, defaultValue);
+        }
+        catch (SQLException | NumberFormatException e)
+        {
+            throw new RuntimeException(
+                    "Failed to retrieve application setting: " + key, e);
+        }
+    }
+
+    private int getSetting(
+            Connection conn, String key, int defaultValue)
+            throws SQLException
+    {
         String sql = "SELECT setting_value FROM application_settings "
                 + "WHERE setting_key = ?";
 
-        Mysqlconnection db = new Mysqlconnection();
-
-        try (Connection conn = db.openConnection();
-             PreparedStatement ps = conn.prepareStatement(sql))
+        try (PreparedStatement ps = conn.prepareStatement(sql))
         {
             ps.setString(1, key);
 
@@ -109,33 +153,13 @@ public class ApplicationSettingsDAO
             {
                 if (rs.next())
                 {
-                    return Integer.parseInt(rs.getString("setting_value"));
+                    return Integer.parseInt(
+                            rs.getString("setting_value"));
                 }
             }
         }
-        catch (SQLException | NumberFormatException e)
-        {
-            throw new RuntimeException(
-                    "Failed to retrieve application setting: " + key, e);
-        }
 
         return defaultValue;
-    }
-
-    private void updateSetting(String key, int value, String activity)
-    {
-        Mysqlconnection db = new Mysqlconnection();
-
-        try (Connection conn = db.openConnection())
-        {
-            updateSetting(conn, key, value);
-        }
-        catch (SQLException e)
-        {
-            throw new RuntimeException("Failed to update application setting.", e);
-        }
-
-        ActivityLogDAO.log("SETTINGS_UPDATED", activity);
     }
 
     private void updateSetting(Connection conn, String key, int value)
@@ -143,7 +167,8 @@ public class ApplicationSettingsDAO
     {
         String sql = "INSERT INTO application_settings "
                 + "(setting_key, setting_value) VALUES (?, ?) "
-                + "ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)";
+                + "ON DUPLICATE KEY UPDATE "
+                + "setting_value = VALUES(setting_value)";
 
         try (PreparedStatement ps = conn.prepareStatement(sql))
         {

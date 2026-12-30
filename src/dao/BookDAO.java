@@ -106,10 +106,10 @@ public class BookDAO extends BaseDAO<Book>
     private String pickColumn(String filterType)
     {
         if ("Category".equals(filterType)) return "category";
-        if ("Author".equals(filterType))   return "author";
-        if ("Shelf".equals(filterType))    return "shelf";
-        if ("Rack".equals(filterType))     return "rack";
-        if ("Section".equals(filterType))  return "section";
+        if ("Author".equals(filterType)) return "author";
+        if ("Shelf".equals(filterType)) return "shelf";
+        if ("Rack".equals(filterType)) return "rack";
+        if ("Section".equals(filterType)) return "section";
         return null;
     }
 
@@ -139,10 +139,10 @@ public class BookDAO extends BaseDAO<Book>
 
     private void appendSort(StringBuilder sql, String sortBy)
     {
-        if ("Title A-Z".equals(sortBy))      sql.append(" ORDER BY b.title ASC");
+        if ("Title A-Z".equals(sortBy)) sql.append(" ORDER BY b.title ASC");
         else if ("Title Z-A".equals(sortBy)) sql.append(" ORDER BY b.title DESC");
-        else if ("Date Newest".equals(sortBy))  sql.append(" ORDER BY b.publication_date DESC");
-        else if ("Date Oldest".equals(sortBy))  sql.append(" ORDER BY b.publication_date ASC");
+        else if ("Date Newest".equals(sortBy)) sql.append(" ORDER BY b.publication_date DESC");
+        else if ("Date Oldest".equals(sortBy)) sql.append(" ORDER BY b.publication_date ASC");
     }
 
     public Book getBookById(int id)
@@ -363,9 +363,11 @@ public class BookDAO extends BaseDAO<Book>
             return false;
         }
 
+        ApplicationSettingsDAO settingsDAO = new ApplicationSettingsDAO();
+
         BigDecimal fineAmount = "LOST".equals(reportType)
-                ? new BigDecimal("1000.00")
-                : new BigDecimal("500.00");
+                ? BigDecimal.valueOf(settingsDAO.getLostBookFine()).setScale(2)
+                : BigDecimal.valueOf(settingsDAO.getDamagedBookFine()).setScale(2);
 
         String checkBorrowing = "SELECT id FROM borrowings "
                 + "WHERE id=? AND book_id=? AND member_id=? "
@@ -434,6 +436,7 @@ public class BookDAO extends BaseDAO<Book>
                             throw new SQLException(
                                     "Unable to retrieve the generated book report ID.");
                         }
+
                         reportId = keys.getInt(1);
                     }
                 }

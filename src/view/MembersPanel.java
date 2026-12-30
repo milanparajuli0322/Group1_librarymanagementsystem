@@ -151,6 +151,7 @@ public class MembersPanel extends javax.swing.JPanel
             }
         });
         memberstable.setOpaque(false);
+        memberstable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(memberstable);
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 217, 720, 440));

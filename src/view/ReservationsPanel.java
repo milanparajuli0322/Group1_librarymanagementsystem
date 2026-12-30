@@ -98,6 +98,7 @@ public class ReservationsPanel extends javax.swing.JPanel
         });
         reservationstable.setOpaque(false);
         reservationstable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        reservationstable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(reservationstable);
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 180, 720, 480));

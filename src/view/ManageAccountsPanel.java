@@ -106,6 +106,7 @@ public class ManageAccountsPanel extends javax.swing.JPanel
             }
         });
         manageaccountstable.setOpaque(false);
+        manageaccountstable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(manageaccountstable);
 
         manageaccountsbottomPanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 480));
