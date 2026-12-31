@@ -147,6 +147,15 @@ public class BookController
             applyFiltersAndLoad();
         });
 
+        view.addSearchFieldClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
         view.getBooksTable().addMouseListener(new MouseAdapter()
         {
             @Override

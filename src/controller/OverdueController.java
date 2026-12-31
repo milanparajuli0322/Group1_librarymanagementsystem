@@ -181,6 +181,33 @@ public class OverdueController
             printOverdueRecords(e);
         });
 
+        view.addMemberFilterClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addFromDateClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addToDateClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
         view.getOverdueTable().addMouseListener(new MouseAdapter()
         {
             @Override

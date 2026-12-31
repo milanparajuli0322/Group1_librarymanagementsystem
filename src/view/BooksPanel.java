@@ -1,6 +1,7 @@
 package view;
 
 import java.awt.event.ActionListener;
+import java.awt.event.MouseListener;
 import javax.swing.JTable;
 
 public class BooksPanel extends javax.swing.JPanel
@@ -41,6 +42,11 @@ public class BooksPanel extends javax.swing.JPanel
     {
         booksfiltercombobox.setSelectedIndex(0);
         bookssortcombobox.setSelectedIndex(0);
+    }
+
+    public void addSearchFieldClickListener(MouseListener listener)
+    {
+        bookssearchfield.addMouseListener(listener);
     }
 
     public void addSearchListener(ActionListener listener)

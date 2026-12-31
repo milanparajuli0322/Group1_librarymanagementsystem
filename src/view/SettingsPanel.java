@@ -61,6 +61,14 @@ public class SettingsPanel extends javax.swing.JPanel
     {
         settingsfinescontainsavebutton.addActionListener(listener);
     }
+
+    public void addComboBoxSelectionListener(ActionListener listener)
+    {
+        sessiontimeoutcombobox.addActionListener(listener);
+        settingoverduefinecombobox.addActionListener(listener);
+        settingsbooklostfinecombobox.addActionListener(listener);
+        settingsbookdamagedfinecombobox.addActionListener(listener);
+    }
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -170,6 +178,7 @@ public class SettingsPanel extends javax.swing.JPanel
         settingsfinescontainsavebutton.setBackground(new java.awt.Color(71, 85, 105));
         settingsfinescontainsavebutton.setForeground(new java.awt.Color(255, 255, 255));
         settingsfinescontainsavebutton.setText("Save Settings");
+        settingsfinescontainsavebutton.setFocusPainted(false);
         jPanel1.add(settingsfinescontainsavebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 170, 150, 30));
 
         add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 140, 450, 230));

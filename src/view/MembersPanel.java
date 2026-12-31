@@ -68,6 +68,11 @@ public class MembersPanel extends javax.swing.JPanel
         memberstable.addMouseListener(listener);
     }
 
+    public void addSearchFieldClickListener(MouseListener listener)
+    {
+        memberssearchtextfield.addMouseListener(listener);
+    }
+
     public String getSelectedFilter()
     {
         Object value = membersfiltercombobox.getSelectedItem();

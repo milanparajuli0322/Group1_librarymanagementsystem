@@ -1,6 +1,7 @@
 package view;
 
 import java.awt.event.ActionListener;
+import java.awt.event.MouseListener;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JComboBox;
@@ -35,6 +36,21 @@ public class BorrowingPanel extends javax.swing.JPanel
     public JComboBox<String> getStatusComboBox()
     {
         return borrowingstatuscombobox;
+    }
+
+    public void addMemberFilterClickListener(MouseListener listener)
+    {
+        borrowingmembertextfield.addMouseListener(listener);
+    }
+
+    public void addFromDateClickListener(MouseListener listener)
+    {
+        borrowingmemberfromfield.addMouseListener(listener);
+    }
+
+    public void addToDateClickListener(MouseListener listener)
+    {
+        borrowingmembertofield.addMouseListener(listener);
     }
 
     public void addIssueListener(ActionListener listener)

@@ -27,6 +27,9 @@ public class SettingsController
         {
             loadSettings();
         }
+
+        view.addComboBoxSelectionListener(
+                e -> SoundManager.playClick());
     }
 
     private void loadSettings()

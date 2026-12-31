@@ -8,6 +8,8 @@ import view.LoginFrame;
 import view.MainWindow;
 
 import javax.swing.JOptionPane;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class LoginController
 {
@@ -40,6 +42,24 @@ public class LoginController
 
         view.addUsernameEnterListener(e -> view.focusPassword());
         view.addPasswordEnterListener(e -> attemptSignIn());
+
+        view.addUsernameClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addPasswordClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
 
         view.addForgotPasswordListener(e ->
         {

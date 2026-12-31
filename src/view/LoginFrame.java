@@ -1,6 +1,7 @@
 package view;
 
 import java.awt.event.ActionListener;
+import java.awt.event.MouseListener;
 
 public class LoginFrame extends javax.swing.JFrame
 {
@@ -56,6 +57,16 @@ public class LoginFrame extends javax.swing.JFrame
     public void addForgotPasswordListener(ActionListener listener)
     {
         forgotpasswordbutton.addActionListener(listener);
+    }
+
+    public void addUsernameClickListener(MouseListener listener)
+    {
+        usernamefieldbox.addMouseListener(listener);
+    }
+
+    public void addPasswordClickListener(MouseListener listener)
+    {
+        passwordfieldbox.addMouseListener(listener);
     }
 
     public void focusPassword()

@@ -199,6 +199,33 @@ public class BorrowingController
             printBorrowings(e);
         });
 
+        view.addMemberFilterClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addFromDateClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addToDateClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
         view.getStatusComboBox().addActionListener(e ->
         {
             if (!clearingFilters)
@@ -387,6 +414,9 @@ public class BorrowingController
         {
             bookCombo.addItem(new BookOption(book));
         }
+
+        memberCombo.addActionListener(e -> SoundManager.playClick());
+        bookCombo.addActionListener(e -> SoundManager.playClick());
 
         JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
 
@@ -1229,8 +1259,8 @@ public class BorrowingController
             }
 
             return member.getMemberId()
-                        + " - " + member.getName()
-                        + " (ACTIVE)";
+                    + " - " + member.getName()
+                    + " (ACTIVE)";
         }
     }
 

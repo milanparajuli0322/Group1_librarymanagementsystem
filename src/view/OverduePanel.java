@@ -1,6 +1,7 @@
 package view;
 
 import java.awt.event.ActionListener;
+import java.awt.event.MouseListener;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 
@@ -29,6 +30,21 @@ public class OverduePanel extends javax.swing.JPanel
     public JTextField getToDateField()
     {
         return overduetofield;
+    }
+
+    public void addMemberFilterClickListener(MouseListener listener)
+    {
+        overduememberfield.addMouseListener(listener);
+    }
+
+    public void addFromDateClickListener(MouseListener listener)
+    {
+        overduefromfield.addMouseListener(listener);
+    }
+
+    public void addToDateClickListener(MouseListener listener)
+    {
+        overduetofield.addMouseListener(listener);
     }
 
     public void addRefreshListener(ActionListener listener)

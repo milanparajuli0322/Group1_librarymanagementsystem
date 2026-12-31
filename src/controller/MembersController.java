@@ -177,6 +177,15 @@ public class MembersController
             searchMembers();
         });
 
+        view.addSearchFieldClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
         view.addClearListener(e ->
         {
             SoundManager.playClick();
@@ -269,6 +278,15 @@ public class MembersController
     private void suspendMember(int memberId, String memberName)
     {
         JTextField reasonField = new JTextField();
+
+        reasonField.addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
 
         JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
         panel.add(new JLabel("Suspend member: " + memberName));
@@ -730,6 +748,8 @@ public class MembersController
         JTextField phoneField = new JTextField();
         JTextField addressField = new JTextField();
 
+        addTextFieldClickSounds(nameField, emailField, phoneField, addressField);
+
         JComboBox<Membership> membershipBox = buildMembershipComboBox();
 
         membershipBox.addActionListener(e -> SoundManager.playClick());
@@ -886,6 +906,8 @@ public class MembersController
         JTextField addressField = new JTextField(
                 table.getModel().getValueAt(row, 5).toString()
         );
+
+        addTextFieldClickSounds(nameField, emailField, phoneField, addressField);
 
         JComboBox<Membership> membershipBox = buildMembershipComboBox();
 
@@ -1114,6 +1136,21 @@ public class MembersController
         catch (RuntimeException e)
         {
             reportDatabaseFailure(e);
+        }
+    }
+
+    private void addTextFieldClickSounds(JTextField... fields)
+    {
+        for (JTextField field : fields)
+        {
+            field.addMouseListener(new MouseAdapter()
+            {
+                @Override
+                public void mouseClicked(MouseEvent e)
+                {
+                    SoundManager.playClick();
+                }
+            });
         }
     }
 
