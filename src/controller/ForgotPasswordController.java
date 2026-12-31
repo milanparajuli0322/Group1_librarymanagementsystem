@@ -35,6 +35,8 @@ public class ForgotPasswordController
         panel.add(new JLabel("Enter your registered email:"));
         panel.add(emailField);
 
+        SoundManager.playClick();
+
         int result = JOptionPane.showConfirmDialog(
                 view,
                 panel,
@@ -52,6 +54,8 @@ public class ForgotPasswordController
 
         if (email.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please enter your email.",
@@ -63,6 +67,8 @@ public class ForgotPasswordController
 
         if (!userController.isValidEmail(email))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please enter a valid email address.",
@@ -76,6 +82,8 @@ public class ForgotPasswordController
 
         if (targetUser == null)
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "No active account was found with that email.",
@@ -84,6 +92,8 @@ public class ForgotPasswordController
             );
             return;
         }
+
+        SoundManager.playClick();
 
         int confirm = JOptionPane.showConfirmDialog(
                 view,
@@ -102,6 +112,8 @@ public class ForgotPasswordController
 
         if (error != null)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to send verification email.\n" + error,
@@ -110,6 +122,8 @@ public class ForgotPasswordController
             );
             return;
         }
+
+        SoundManager.playSuccess();
 
         ActivityLogDAO.logActivity(
                 targetUser.getId(),
@@ -131,6 +145,8 @@ public class ForgotPasswordController
         otpPanel.add(new JLabel("Enter the verification code:"));
         otpPanel.add(otpField);
 
+        SoundManager.playClick();
+
         int otpResult = JOptionPane.showConfirmDialog(
                 view,
                 otpPanel,
@@ -148,6 +164,8 @@ public class ForgotPasswordController
 
         if (verifyError != null)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     verifyError,
@@ -156,6 +174,8 @@ public class ForgotPasswordController
             );
             return;
         }
+
+        SoundManager.playSuccess();
 
         ActivityLogDAO.logActivity(
                 targetUser.getId(),
@@ -172,6 +192,8 @@ public class ForgotPasswordController
         passwordPanel.add(newPasswordField);
         passwordPanel.add(new JLabel("Confirm New Password:"));
         passwordPanel.add(confirmPasswordField);
+
+        SoundManager.playClick();
 
         int passwordResult = JOptionPane.showConfirmDialog(
                 view,
@@ -191,6 +213,8 @@ public class ForgotPasswordController
 
         if (!userController.isValidPassword(newPassword))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Password must be at least 8 characters and contain uppercase, lowercase, and a number.",
@@ -202,6 +226,8 @@ public class ForgotPasswordController
 
         if (!newPassword.equals(confirmPassword))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "New password and confirmation do not match.",
@@ -213,6 +239,8 @@ public class ForgotPasswordController
 
         if (userDAO.changeOwnPasswordAfterVerification(targetUser.getId(), newPassword))
         {
+            SoundManager.playSuccess();
+
             ActivityLogDAO.logActivity(
                     targetUser.getId(),
                     targetUser.getUsername(),
@@ -229,6 +257,8 @@ public class ForgotPasswordController
         }
         else
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Password reset failed. Please try again.",

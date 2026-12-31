@@ -32,6 +32,8 @@ public class ChangePasswordController
     {
         if (!userController.isLoggedIn())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "You must be logged in to change your password.",
@@ -46,6 +48,8 @@ public class ChangePasswordController
         if (currentUser == null || currentUser.getEmail() == null
                 || currentUser.getEmail().trim().isEmpty())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Your account does not have a registered email address.",
@@ -61,6 +65,8 @@ public class ChangePasswordController
 
         if (verifiedUser == null)
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "No active account was found with your registered email.",
@@ -69,6 +75,8 @@ public class ChangePasswordController
             );
             return;
         }
+
+        SoundManager.playClick();
 
         int confirm = JOptionPane.showConfirmDialog(
                 parent,
@@ -88,6 +96,8 @@ public class ChangePasswordController
 
         if (error != null)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Unable to send verification email.\n" + error,
@@ -96,6 +106,8 @@ public class ChangePasswordController
             );
             return;
         }
+
+        SoundManager.playSuccess();
 
         ActivityLogDAO.logActivity(
                 currentUser.getId(),
@@ -117,6 +129,8 @@ public class ChangePasswordController
         otpPanel.add(new JLabel("Enter the verification code:"));
         otpPanel.add(otpField);
 
+        SoundManager.playClick();
+
         int otpResult = JOptionPane.showConfirmDialog(
                 parent,
                 otpPanel,
@@ -134,6 +148,8 @@ public class ChangePasswordController
 
         if (verifyError != null)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     verifyError,
@@ -142,6 +158,8 @@ public class ChangePasswordController
             );
             return;
         }
+
+        SoundManager.playSuccess();
 
         ActivityLogDAO.logActivity(
                 currentUser.getId(),
@@ -158,6 +176,8 @@ public class ChangePasswordController
         passwordPanel.add(newPasswordField);
         passwordPanel.add(new JLabel("Confirm New Password:"));
         passwordPanel.add(confirmPasswordField);
+
+        SoundManager.playClick();
 
         int passwordResult = JOptionPane.showConfirmDialog(
                 parent,
@@ -177,6 +197,8 @@ public class ChangePasswordController
 
         if (!userController.isValidPassword(newPassword))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Password must be at least 8 characters and contain uppercase, lowercase, and a number.",
@@ -188,6 +210,8 @@ public class ChangePasswordController
 
         if (!newPassword.equals(confirmPassword))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "New password and confirmation do not match.",
@@ -200,6 +224,8 @@ public class ChangePasswordController
         if (userDAO.changeOwnPasswordAfterVerification(
                 currentUser.getId(), newPassword))
         {
+            SoundManager.playSuccess();
+
             ActivityLogDAO.logActivity(
                     currentUser.getId(),
                     currentUser.getUsername(),
@@ -216,6 +242,8 @@ public class ChangePasswordController
         }
         else
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Password change failed. Please try again.",

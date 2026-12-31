@@ -35,13 +35,17 @@ public class AccountController
 
     private void bindActions()
     {
-        accountsOptions.addManageAccountsListener(
-                e -> manageAccountsController.openManageAccounts()
-        );
+        accountsOptions.addManageAccountsListener(e ->
+        {
+            SoundManager.playClick();
+            manageAccountsController.openManageAccounts();
+        });
 
-        accountsOptions.addChangePasswordListener(
-                e -> changePasswordController.startChangePassword()
-        );
+        accountsOptions.addChangePasswordListener(e ->
+        {
+            SoundManager.playClick();
+            changePasswordController.startChangePassword();
+        });
 
         accountsOptions.addLogoutListener(e -> logout());
     }

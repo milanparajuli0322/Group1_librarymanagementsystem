@@ -48,6 +48,8 @@ public class ManageAccountController
     {
         if (!userController.isAdministrator())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Access denied. Administrator access required.",
@@ -80,7 +82,11 @@ public class ManageAccountController
         manageAccountsPanel.addAddListener(e -> addAccount());
         manageAccountsPanel.addEditListener(e -> editAccount());
         manageAccountsPanel.addDeleteListener(e -> deleteAccount());
-        manageAccountsPanel.addRefreshListener(e -> loadAccounts());
+        manageAccountsPanel.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            loadAccounts();
+        });
 
         styleTableForTranslucency();
         loadAccounts();
@@ -354,6 +360,8 @@ public class ManageAccountController
                 new String[]{"LIBRARIAN", "ADMIN"}
         );
 
+        roleBox.addActionListener(e -> SoundManager.playClick());
+
         JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
 
         panel.add(new JLabel("Username:"));
@@ -385,6 +393,7 @@ public class ManageAccountController
 
         if (!userController.isValidUsername(username))
         {
+            SoundManager.playError();
             showMessage(
                     "Username must contain 3–20 letters, numbers, or underscores."
             );
@@ -393,12 +402,14 @@ public class ManageAccountController
 
         if (!userController.isValidEmail(email))
         {
+            SoundManager.playError();
             showMessage("Please enter a valid email address.");
             return;
         }
 
         if (!userController.isValidPassword(password))
         {
+            SoundManager.playError();
             showMessage(
                     "Password must be at least 8 characters and contain uppercase, lowercase, and a number."
             );
@@ -415,11 +426,13 @@ public class ManageAccountController
 
         if (userController.addUser(user))
         {
+            SoundManager.playSuccess();
             showMessage("Account added successfully.");
             loadAccounts();
         }
         else
         {
+            SoundManager.playError();
             showMessage(
                     "Could not add account. Username or email may already exist."
             );
@@ -437,6 +450,7 @@ public class ManageAccountController
 
         if (selectedUser == null)
         {
+            SoundManager.playError();
             showMessage("Please select an account first.");
             return;
         }
@@ -452,6 +466,7 @@ public class ManageAccountController
         );
 
         statusBox.setSelectedItem(selectedUser.getStatus());
+        statusBox.addActionListener(e -> SoundManager.playClick());
 
         JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
 
@@ -481,6 +496,7 @@ public class ManageAccountController
 
         if (!userController.isValidUsername(username))
         {
+            SoundManager.playError();
             showMessage(
                     "Username must contain 3–20 letters, numbers, or underscores."
             );
@@ -489,6 +505,7 @@ public class ManageAccountController
 
         if (!userController.isValidEmail(email))
         {
+            SoundManager.playError();
             showMessage("Please enter a valid email address.");
             return;
         }
@@ -499,11 +516,13 @@ public class ManageAccountController
 
         if (userController.updateUser(selectedUser))
         {
+            SoundManager.playSuccess();
             showMessage("Account updated successfully.");
             loadAccounts();
         }
         else
         {
+            SoundManager.playError();
             showMessage(
                     "Could not update account. Username or email may already exist, "
                     + "or this is the only active administrator."
@@ -522,9 +541,12 @@ public class ManageAccountController
 
         if (selectedUser == null)
         {
+            SoundManager.playError();
             showMessage("Please select an account first.");
             return;
         }
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 manageAccountsPanel,
@@ -542,11 +564,13 @@ public class ManageAccountController
 
         if (userController.deleteUser(selectedUser.getId()))
         {
+            SoundManager.playSuccess();
             showMessage("Account deleted successfully.");
             loadAccounts();
         }
         else
         {
+            SoundManager.playError();
             showMessage(
                     "Could not delete account. It may be the current account "
                     + "or the only active administrator."
