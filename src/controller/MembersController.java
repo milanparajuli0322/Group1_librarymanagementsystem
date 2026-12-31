@@ -152,14 +152,34 @@ public class MembersController
         view.addMemberListener(e -> addMember());
         view.editMemberListener(e -> editMember());
         view.deleteMemberListener(e -> deleteMember());
-        view.refreshMemberListener(e -> refreshMembers());
 
-        view.addFilterChangeListener(e -> loadMembers());
-        view.addSortChangeListener(e -> loadMembers());
-        view.addSearchListener(e -> searchMembers());
+        view.refreshMemberListener(e ->
+        {
+            SoundManager.playClick();
+            refreshMembers();
+        });
+
+        view.addFilterChangeListener(e ->
+        {
+            SoundManager.playClick();
+            loadMembers();
+        });
+
+        view.addSortChangeListener(e ->
+        {
+            SoundManager.playClick();
+            loadMembers();
+        });
+
+        view.addSearchListener(e ->
+        {
+            SoundManager.playClick();
+            searchMembers();
+        });
 
         view.addClearListener(e ->
         {
+            SoundManager.playClick();
             view.clearFilters();
             loadMembers();
         });
@@ -189,6 +209,8 @@ public class MembersController
     {
         if (!UserSession.isAdmin())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Access denied. Administrator access required.",
@@ -203,6 +225,8 @@ public class MembersController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a member first.",
@@ -231,6 +255,8 @@ public class MembersController
         }
         else
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "The selected member has an invalid account status.",
@@ -266,6 +292,8 @@ public class MembersController
 
         if (reason.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please enter a reason for suspension.",
@@ -277,6 +305,8 @@ public class MembersController
 
         if (reason.length() > 255)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "The reason cannot exceed 255 characters.",
@@ -285,6 +315,8 @@ public class MembersController
             );
             return;
         }
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -309,6 +341,8 @@ public class MembersController
 
     private void reactivateMember(int memberId, String memberName)
     {
+        SoundManager.playWarning();
+
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
                 "Are you sure you want to reactivate " + memberName + "?",
@@ -346,6 +380,8 @@ public class MembersController
 
             if (!success)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The member's status could not be changed. "
@@ -358,6 +394,7 @@ public class MembersController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMembers();
 
             JOptionPane.showMessageDialog(
@@ -394,6 +431,8 @@ public class MembersController
     {
         if (!UserSession.isLoggedIn())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please log in to access member profiles.",
@@ -418,6 +457,8 @@ public class MembersController
 
             if (member == null)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Member profile could not be retrieved.",
@@ -444,6 +485,8 @@ public class MembersController
 
             if (selectedMembership == null)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Membership information could not be retrieved.",
@@ -689,8 +732,12 @@ public class MembersController
 
         JComboBox<Membership> membershipBox = buildMembershipComboBox();
 
+        membershipBox.addActionListener(e -> SoundManager.playClick());
+
         if (membershipBox.getItemCount() == 0)
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please create a membership type before registering members.",
@@ -726,11 +773,14 @@ public class MembersController
 
         if (membership == null)
         {
+            SoundManager.playError();
             return;
         }
 
         if (!isValidPhoneNumber(phoneField.getText()))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Phone number must be exactly 10 digits and start with 98 or 97.",
@@ -740,6 +790,8 @@ public class MembersController
             phoneField.requestFocusInWindow();
             return;
         }
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -766,6 +818,8 @@ public class MembersController
 
             if (!success)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Invalid information or email address already registered.",
@@ -775,6 +829,7 @@ public class MembersController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMembers();
 
             JOptionPane.showMessageDialog(
@@ -801,6 +856,8 @@ public class MembersController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a member to edit."
@@ -832,8 +889,12 @@ public class MembersController
 
         JComboBox<Membership> membershipBox = buildMembershipComboBox();
 
+        membershipBox.addActionListener(e -> SoundManager.playClick());
+
         if (membershipBox.getItemCount() == 0)
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "No membership types are available."
@@ -872,11 +933,14 @@ public class MembersController
 
         if (membership == null)
         {
+            SoundManager.playError();
             return;
         }
 
         if (!isValidPhoneNumber(phoneField.getText()))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Phone number must be exactly 10 digits and start with 98 or 97.",
@@ -886,6 +950,8 @@ public class MembersController
             phoneField.requestFocusInWindow();
             return;
         }
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -913,6 +979,8 @@ public class MembersController
 
             if (!success)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Invalid information or email address already registered.",
@@ -922,6 +990,7 @@ public class MembersController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMembers();
 
             JOptionPane.showMessageDialog(
@@ -939,6 +1008,8 @@ public class MembersController
     {
         if (!UserSession.isAdmin())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Access denied. Only administrators can delete members.",
@@ -953,6 +1024,8 @@ public class MembersController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a member to delete.",
@@ -970,6 +1043,8 @@ public class MembersController
 
         String name = table.getModel().getValueAt(row, 2).toString();
         String email = table.getModel().getValueAt(row, 3).toString();
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -995,8 +1070,12 @@ public class MembersController
 
             if (!deleted)
             {
+                SoundManager.playError();
+
                 if (memberDAO.hasActiveLoans(id))
                 {
+                    SoundManager.playWarning();
+
                     JOptionPane.showMessageDialog(
                             view,
                             "This member cannot be deleted because they "
@@ -1021,6 +1100,7 @@ public class MembersController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMembers();
 
             JOptionPane.showMessageDialog(
@@ -1118,6 +1198,8 @@ public class MembersController
 
     private void warnAdminOnly()
     {
+        SoundManager.playWarning();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Only administrators can manage members.",
@@ -1128,6 +1210,8 @@ public class MembersController
 
     private void reportDatabaseFailure(RuntimeException e)
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Database operation failed.\n" + e.getMessage(),

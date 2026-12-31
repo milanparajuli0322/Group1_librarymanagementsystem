@@ -131,7 +131,12 @@ public class MembershipController
         view.addMembershipListener(e -> addMembership());
         view.editMembershipListener(e -> editMembership());
         view.deleteMembershipListener(e -> deleteMembership());
-        view.refreshMembershipListener(e -> loadMemberships());
+
+        view.refreshMembershipListener(e ->
+        {
+            SoundManager.playClick();
+            loadMemberships();
+        });
 
         view.getMembershipTable().addMouseListener(new MouseAdapter()
         {
@@ -283,6 +288,8 @@ public class MembershipController
 
             if (!membershipDAO.addMembership(name, borrowLimit, loanDays))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Membership type already exists or the entered values are invalid.",
@@ -292,6 +299,7 @@ public class MembershipController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMemberships();
 
             JOptionPane.showMessageDialog(
@@ -322,6 +330,8 @@ public class MembershipController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a membership type to edit."
@@ -383,6 +393,8 @@ public class MembershipController
 
             if (membershipId <= 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Membership type could not be found."
@@ -395,6 +407,8 @@ public class MembershipController
 
             if (newBorrowLimit < maximumActiveBorrowings)
             {
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Cannot reduce the borrowing limit to "
@@ -415,6 +429,8 @@ public class MembershipController
                     newBorrowLimit,
                     newLoanDays))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Membership type already exists or the entered values are invalid.",
@@ -424,6 +440,7 @@ public class MembershipController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMemberships();
 
             JOptionPane.showMessageDialog(
@@ -454,6 +471,8 @@ public class MembershipController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a membership type to delete."
@@ -463,6 +482,8 @@ public class MembershipController
 
         int modelRow = table.convertRowIndexToModel(selectedRow);
         String name = table.getModel().getValueAt(modelRow, 0).toString();
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -483,6 +504,8 @@ public class MembershipController
 
             if (membershipId <= 0 || !membershipDAO.deleteMembership(membershipId))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Failed to delete membership type.",
@@ -492,6 +515,7 @@ public class MembershipController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMemberships();
 
             JOptionPane.showMessageDialog(
@@ -539,6 +563,8 @@ public class MembershipController
 
     private void warnInvalidInput()
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Enter a valid name, borrow limit, and loan period.",
@@ -549,6 +575,8 @@ public class MembershipController
 
     private void warnNumberFormat()
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Borrow limit and loan days must be valid numbers.",
@@ -559,6 +587,8 @@ public class MembershipController
 
     private void warnAdminRequired()
     {
+        SoundManager.playWarning();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Access denied. Administrator access required.",
@@ -569,6 +599,8 @@ public class MembershipController
 
     private void reportDatabaseFailure(String message, RuntimeException e)
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 message + "\n" + e.getMessage(),
