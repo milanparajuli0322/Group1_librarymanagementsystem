@@ -117,29 +117,35 @@ public class MainWindowController
     {
         view.addDashboardListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("DASHBOARD");
             dashboardController.refreshDashboard();
         });
 
         view.addBooksListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("BOOKS");
             bookController.refreshBooks();
         });
 
         view.addCategoriesListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("CATEGORIES");
         });
 
         view.addMembersListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("MEMBERS");
             membersController.refreshMembers();
         });
 
         view.addMembershipListener(e ->
         {
+            SoundManager.playClick();
+
             if (userController.isAdministrator())
             {
                 view.showPage("MEMBERSHIP");
@@ -152,40 +158,48 @@ public class MainWindowController
 
         view.addBorrowingListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("BORROWING");
             borrowingController.refreshBorrowings();
         });
 
         view.addOverdueListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("OVERDUE");
         });
 
         view.addReservationsListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("RESERVATIONS");
             reservationController.refreshReservations();
         });
 
         view.addFinesListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("FINES");
             finesController.refreshFines();
         });
 
         view.addReportsListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("REPORTS");
             reportsController.refreshReports();
         });
 
         view.addAccountsListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("ACCOUNTS");
         });
 
         view.addSettingsListener(e ->
         {
+            SoundManager.playClick();
+
             if (userController.isAdministrator())
             {
                 view.showPage("SETTINGS");
