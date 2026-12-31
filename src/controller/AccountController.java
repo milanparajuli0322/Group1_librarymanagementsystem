@@ -48,6 +48,8 @@ public class AccountController
 
     private void logout()
     {
+        SoundManager.playWarning();
+
         int result = JOptionPane.showConfirmDialog(
                 parent,
                 "Are you sure you want to logout?",
@@ -60,8 +62,6 @@ public class AccountController
         {
             return;
         }
-
-        SoundManager.playAuthentication();
 
         String username = UserSession.isLoggedIn()
                 ? UserSession.getCurrentUser().getUsername()

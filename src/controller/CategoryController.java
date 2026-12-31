@@ -160,7 +160,12 @@ public class CategoryController
         view.addAddListener(e -> addCategory());
         view.addEditListener(e -> editCategory());
         view.addDeleteListener(e -> deleteCategory());
-        view.addRefreshListener(e -> loadCategories());
+
+        view.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            loadCategories();
+        });
 
         view.getCategoriesTable().addMouseListener(new MouseAdapter()
         {
@@ -277,6 +282,8 @@ public class CategoryController
 
         if (name.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Category name is required.",
@@ -288,6 +295,8 @@ public class CategoryController
 
         if (description.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Description is required.",
@@ -301,6 +310,8 @@ public class CategoryController
         {
             if (!categoryDAO.addCategory(name, description))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Category already exists or the entered values are invalid.",
@@ -310,6 +321,7 @@ public class CategoryController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadCategories();
 
             JOptionPane.showMessageDialog(
@@ -319,6 +331,7 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             reportDatabaseFailure("Failed to add category.", e);
         }
     }
@@ -336,6 +349,8 @@ public class CategoryController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a category to edit."
@@ -374,6 +389,8 @@ public class CategoryController
 
         if (newName.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Category name is required.",
@@ -385,6 +402,8 @@ public class CategoryController
 
         if (newDesc.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Description is required.",
@@ -400,6 +419,8 @@ public class CategoryController
 
             if (categoryId <= 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Category could not be found."
@@ -409,6 +430,8 @@ public class CategoryController
 
             if (!categoryDAO.updateCategory(categoryId, newName, newDesc))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Category already exists or the entered values are invalid.",
@@ -418,6 +441,7 @@ public class CategoryController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadCategories();
 
             JOptionPane.showMessageDialog(
@@ -427,6 +451,7 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             reportDatabaseFailure("Failed to update category.", e);
         }
     }
@@ -444,6 +469,8 @@ public class CategoryController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a category to delete."
@@ -455,6 +482,8 @@ public class CategoryController
 
         Object nameValue = table.getModel().getValueAt(modelRow, 0);
         String name = nameValue == null ? "" : nameValue.toString();
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -475,6 +504,8 @@ public class CategoryController
 
             if (categoryId <= 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Category could not be found.",
@@ -486,6 +517,8 @@ public class CategoryController
 
             if (categoryDAO.isCategoryUsedByBooks(categoryId))
             {
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "This category is being used by one or more books and cannot be deleted.",
@@ -497,6 +530,8 @@ public class CategoryController
 
             if (!categoryDAO.deleteCategory(categoryId))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Failed to delete category. Please try again.",
@@ -506,6 +541,7 @@ public class CategoryController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadCategories();
 
             JOptionPane.showMessageDialog(
@@ -515,6 +551,7 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             reportDatabaseFailure("Failed to delete category.", e);
         }
     }
@@ -548,6 +585,8 @@ public class CategoryController
 
     private void warnAdminRequired()
     {
+        SoundManager.playWarning();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Access denied. Administrator access required.",
@@ -558,6 +597,8 @@ public class CategoryController
 
     private void reportDatabaseFailure(String message, RuntimeException e)
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 message + "\n" + e.getMessage(),
