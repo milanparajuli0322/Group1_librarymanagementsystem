@@ -84,4 +84,9 @@ public final class SoundManager
     {
         play("authentication");
     }
+
+    public static void playStartup()
+    {
+        play("startup");
+    }
 }
