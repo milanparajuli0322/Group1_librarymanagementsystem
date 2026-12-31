@@ -92,7 +92,11 @@ public class DashboardController
 
     private void registerListeners()
     {
-        view.addRefreshListener(e -> refreshDashboard());
+        view.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            refreshDashboard();
+        });
     }
 
     public void refreshDashboard()
@@ -127,9 +131,13 @@ public class DashboardController
             );
 
             updateOutstandingFines();
+
+            SoundManager.playSuccess();
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to load dashboard statistics.\n"
