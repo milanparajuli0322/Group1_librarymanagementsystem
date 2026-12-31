@@ -15,7 +15,6 @@ import view.ReportsPanel;
 import view.DashboardPanel;
 import view.FinesPanel;
 
-import javax.swing.JPanel;
 import javax.swing.JOptionPane;
 
 public class MainWindowController

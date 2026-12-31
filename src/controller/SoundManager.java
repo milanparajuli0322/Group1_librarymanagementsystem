@@ -23,7 +23,7 @@ public final class SoundManager
 
             if (clip == null)
             {
-                URL soundURL = SoundManager.class.getResource("/sounds/" + soundName + ".wav");
+                URL soundURL = SoundManager.class.getResource("/controller/" + soundName + ".wav");
 
                 if (soundURL == null)
                 {

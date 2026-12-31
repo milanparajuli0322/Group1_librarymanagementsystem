@@ -31,10 +31,21 @@ public class LoginController
     private void attachListeners()
     {
         view.addLoginListener(e -> attemptSignIn());
-        view.addClearListener(e -> resetForm());
+
+        view.addClearListener(e ->
+        {
+            SoundManager.playClick();
+            resetForm();
+        });
+
         view.addUsernameEnterListener(e -> view.focusPassword());
         view.addPasswordEnterListener(e -> attemptSignIn());
-        view.addForgotPasswordListener(e -> forgotPasswordController.startForgotPassword());
+
+        view.addForgotPasswordListener(e ->
+        {
+            SoundManager.playClick();
+            forgotPasswordController.startForgotPassword();
+        });
     }
 
     private void attemptSignIn()
@@ -44,6 +55,8 @@ public class LoginController
 
         if (username.isEmpty() || password.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please enter username and password."
@@ -53,12 +66,15 @@ public class LoginController
 
         if (isAccountLocked(username))
         {
+            SoundManager.playWarning();
             showLockedMessage(username);
             return;
         }
 
         if (login(username, password))
         {
+            SoundManager.playAuthentication();
+
             JOptionPane.showMessageDialog(view, "Login successful!");
 
             MainWindow mainWindow = new MainWindow(authenticatedUser);
@@ -71,10 +87,13 @@ public class LoginController
         }
         else if (isAccountLocked(username))
         {
+            SoundManager.playWarning();
             showLockedMessage(username);
         }
         else
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Invalid username or password.",
