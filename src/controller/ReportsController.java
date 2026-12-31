@@ -209,9 +209,17 @@ public final class ReportsController
 
     private void registerListeners()
     {
-        view.addRefreshListener(e -> refreshReports());
+        view.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            refreshReports();
+        });
 
-        view.addMonthFilterListener(e -> refreshReports());
+        view.addMonthFilterListener(e ->
+        {
+            SoundManager.playClick();
+            refreshReports();
+        });
 
         view.addPrintMostBorrowedListener(
                 e -> printChart(mostBorrowedChart)
@@ -323,6 +331,8 @@ public final class ReportsController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     e.getMessage(),
@@ -525,8 +535,12 @@ public final class ReportsController
 
     private void exportChart(JFreeChart chart, String defaultName)
     {
+        SoundManager.playClick();
+
         if (chart == null)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "No chart is available to export.",
@@ -581,6 +595,8 @@ public final class ReportsController
                     900
             );
 
+            SoundManager.playSuccess();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Chart exported successfully.",
@@ -590,6 +606,8 @@ public final class ReportsController
         }
         catch (Exception e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to export chart: " + e.getMessage(),
@@ -601,8 +619,12 @@ public final class ReportsController
 
     private void printChart(JFreeChart chart)
     {
+        SoundManager.playClick();
+
         if (chart == null)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "No chart is available to print.",
@@ -621,6 +643,8 @@ public final class ReportsController
 
             if (services.length == 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "No printers are available.",
@@ -704,9 +728,13 @@ public final class ReportsController
             );
 
             printerJob.print(attributes);
+
+            SoundManager.playSuccess();
         }
         catch (Exception ex)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to print chart: " + ex.getMessage(),
