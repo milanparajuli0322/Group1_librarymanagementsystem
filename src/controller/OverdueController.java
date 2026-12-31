@@ -157,10 +157,29 @@ public class OverdueController
 
     private void registerListeners()
     {
-        view.addRefreshListener(e -> loadOverdueBorrowings());
-        view.addClearListener(e -> clearFilters());
-        view.addExportListener(e -> exportCSV());
-        view.addPrintListener(this::printOverdueRecords);
+        view.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            loadOverdueBorrowings();
+        });
+
+        view.addClearListener(e ->
+        {
+            SoundManager.playClick();
+            clearFilters();
+        });
+
+        view.addExportListener(e ->
+        {
+            SoundManager.playClick();
+            exportCSV();
+        });
+
+        view.addPrintListener(e ->
+        {
+            SoundManager.playClick();
+            printOverdueRecords(e);
+        });
 
         view.getOverdueTable().addMouseListener(new MouseAdapter()
         {
@@ -376,6 +395,7 @@ public class OverdueController
         catch (RuntimeException e)
         {
             clearTable();
+            SoundManager.playError();
 
             JOptionPane.showMessageDialog(
                     view,
@@ -422,6 +442,8 @@ public class OverdueController
                 .append(members.size()).append("\n");
         message.append("Total calculated fines: NPR ")
                 .append(totalFine.toPlainString());
+
+        SoundManager.playReminder();
 
         JOptionPane.showMessageDialog(
                 view,
@@ -533,6 +555,8 @@ public class OverdueController
                 writer.append("\n");
             }
 
+            SoundManager.playSuccess();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Overdue records exported successfully.",
@@ -542,6 +566,8 @@ public class OverdueController
         }
         catch (IOException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Failed to export overdue records: " + e.getMessage(),
@@ -565,6 +591,8 @@ public class OverdueController
 
             if (services.length == 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "No printers are available.",
@@ -616,6 +644,8 @@ public class OverdueController
 
             job.print(attributes);
 
+            SoundManager.playSuccess();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Overdue records printed successfully.",
@@ -625,6 +655,8 @@ public class OverdueController
         }
         catch (Exception e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to print overdue records: " + e.getMessage(),
