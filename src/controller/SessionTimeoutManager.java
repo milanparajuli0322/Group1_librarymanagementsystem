@@ -198,6 +198,8 @@ public class SessionTimeoutManager
             return;
         }
 
+        SoundManager.playReminder();
+
         JOptionPane optionPane = new JOptionPane(
                 "Your session will expire in 1 minute due to inactivity.\n"
                 + "Move your mouse or press a key to continue.",
@@ -272,6 +274,8 @@ public class SessionTimeoutManager
         {
             return;
         }
+
+        SoundManager.playWarning();
 
         stop();
 

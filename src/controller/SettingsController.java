@@ -47,6 +47,8 @@ public class SettingsController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to load application settings: " + e.getMessage(),
@@ -70,6 +72,8 @@ public class SettingsController
             settingsDAO.updateSessionTimeoutMinutes(timeoutMinutes);
             sessionTimeoutManager.updateTimeoutMinutes(timeoutMinutes);
 
+            SoundManager.playSuccess();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Session timeout updated successfully.",
@@ -78,6 +82,8 @@ public class SettingsController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to save application settings: " + e.getMessage(),
@@ -105,6 +111,8 @@ public class SettingsController
                     lostFine,
                     damagedFine);
 
+            SoundManager.playSuccess();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Fine settings updated successfully.",
@@ -113,6 +121,8 @@ public class SettingsController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to save fine settings: " + e.getMessage(),
@@ -123,6 +133,8 @@ public class SettingsController
 
     private void warnAdminRequired()
     {
+        SoundManager.playWarning();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Access denied. Administrator access required.",
