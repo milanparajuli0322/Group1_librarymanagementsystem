@@ -5,11 +5,13 @@ import dao.UserDAO;
 import model.User;
 import view.LoginFrame;
 
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.SwingWorker;
 import java.awt.GridLayout;
 
 public class ForgotPasswordController
@@ -108,37 +110,85 @@ public class ForgotPasswordController
             return;
         }
 
-        String error = otpService.sendOtp(email);
+        sendOtpThenContinue(email, targetUser);
+    }
 
-        if (error != null)
+    private void sendOtpThenContinue(String email, User targetUser)
+    {
+        JOptionPane sendingPane = new JOptionPane(
+                "Sending verification code...",
+                JOptionPane.INFORMATION_MESSAGE,
+                JOptionPane.DEFAULT_OPTION,
+                null,
+                new Object[]{},
+                null
+        );
+
+        JDialog sendingDialog = sendingPane.createDialog(view, "Sending");
+        sendingDialog.setModal(false);
+        sendingDialog.setLocationRelativeTo(view);
+        sendingDialog.setVisible(true);
+
+        new SwingWorker<String, Void>()
         {
-            SoundManager.playError();
+            @Override
+            protected String doInBackground()
+            {
+                return otpService.sendOtp(email);
+            }
 
-            JOptionPane.showMessageDialog(
-                    view,
-                    "Unable to send verification email.\n" + error,
-                    "Email Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
+            @Override
+            protected void done()
+            {
+                sendingDialog.dispose();
 
-        SoundManager.playSuccess();
+                String error;
+                try
+                {
+                    error = get();
+                }
+                catch (Exception ex)
+                {
+                    error = "send-failed";
+                }
 
-        ActivityLogDAO.logActivity(
-                targetUser.getId(),
-                targetUser.getUsername(),
-                "PASSWORD_RESET_OTP_SENT",
-                "Verification code sent to " + email
-        );
+                if (error != null)
+                {
+                    SoundManager.playError();
 
-        JOptionPane.showMessageDialog(
-                view,
-                "A verification code has been sent to:\n" + email,
-                "Code Sent",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+                    JOptionPane.showMessageDialog(
+                            view,
+                            "Could not send the verification email. "
+                                    + "Check your internet connection and try again.",
+                            "Email Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                    return;
+                }
 
+                SoundManager.playSuccess();
+
+                ActivityLogDAO.logActivity(
+                        targetUser.getId(),
+                        targetUser.getUsername(),
+                        "PASSWORD_RESET_OTP_SENT",
+                        "Verification code sent to " + email
+                );
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        "A verification code has been sent to:\n" + email,
+                        "Code Sent",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                askForOtpAndResetPassword(targetUser);
+            }
+        }.execute();
+    }
+
+    private void askForOtpAndResetPassword(User targetUser)
+    {
         JTextField otpField = new JTextField();
 
         JPanel otpPanel = new JPanel(new GridLayout(0, 1, 5, 5));
