@@ -40,8 +40,8 @@ public class ReservationController
         this.reservationDAO = new ReservationDAO();
         this.memberDAO = new MemberDAO();
 
-        configureTableTransparency();
-        initializeListeners();
+        styleTableForTranslucency();
+        registerListeners();
         loadReservations();
     }
 
@@ -50,7 +50,7 @@ public class ReservationController
         loadReservations();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getReservationTable();
 
@@ -152,11 +152,16 @@ public class ReservationController
         }
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.getReserveButton().addActionListener(e -> reserveBook());
         view.getCancelButton().addActionListener(e -> cancelReservation());
-        view.getRefreshButton().addActionListener(e -> refreshReservations());
+
+        view.getRefreshButton().addActionListener(e ->
+        {
+            SoundManager.playClick();
+            refreshReservations();
+        });
 
         view.getReservationTable().addMouseListener(new MouseAdapter()
         {
@@ -258,6 +263,7 @@ public class ReservationController
         }
         catch (SQLException e)
         {
+            SoundManager.playError();
             showError("Unable to load reservations: " + e.getMessage());
         }
     }
@@ -287,6 +293,8 @@ public class ReservationController
 
             if (memberModel.getSize() == 0)
             {
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "There are no active members available.",
@@ -301,6 +309,8 @@ public class ReservationController
 
             if (books.isEmpty())
             {
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "There are currently no unavailable books to reserve.",
@@ -316,12 +326,17 @@ public class ReservationController
             JComboBox<ReservableBook> bookCombo =
                     new JComboBox<>(books.toArray(new ReservableBook[0]));
 
+            memberCombo.addActionListener(e -> SoundManager.playClick());
+            bookCombo.addActionListener(e -> SoundManager.playClick());
+
             JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
 
             panel.add(new JLabel("Select Member:"));
             panel.add(memberCombo);
             panel.add(new JLabel("Select Unavailable Book:"));
             panel.add(bookCombo);
+
+            SoundManager.playWarning();
 
             int result = JOptionPane.showConfirmDialog(
                     view,
@@ -344,6 +359,8 @@ public class ReservationController
 
             if (selectedMember == null || selectedBook == null)
             {
+                SoundManager.playError();
+                showError("Please select a member and a book.");
                 return;
             }
 
@@ -354,6 +371,8 @@ public class ReservationController
 
             if (created)
             {
+                SoundManager.playSuccess();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Reservation created successfully.",
@@ -363,14 +382,18 @@ public class ReservationController
 
                 refreshReservations();
             }
-        }
-        catch (SQLException e)
-        {
-            showError(e.getMessage());
+            else
+            {
+                SoundManager.playError();
+                showError("Unable to create reservation.");
+            }
         }
         catch (Exception e)
         {
-            showError("Unable to create reservation: " + e.getMessage());
+            SoundManager.playError();
+            showError(e.getMessage() == null
+                    ? "Unable to create reservation."
+                    : e.getMessage());
         }
     }
 
@@ -381,6 +404,8 @@ public class ReservationController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a reservation to cancel.",
@@ -407,6 +432,8 @@ public class ReservationController
 
         if (!"ACTIVE".equalsIgnoreCase(status))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Only active reservations can be cancelled.",
@@ -415,6 +442,8 @@ public class ReservationController
             );
             return;
         }
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -436,6 +465,8 @@ public class ReservationController
 
             if (cancelled)
             {
+                SoundManager.playSuccess();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Reservation cancelled successfully.",
@@ -445,6 +476,8 @@ public class ReservationController
             }
             else
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "This reservation is no longer active.",
@@ -457,6 +490,7 @@ public class ReservationController
         }
         catch (SQLException e)
         {
+            SoundManager.playError();
             showError("Unable to cancel reservation: " + e.getMessage());
         }
     }

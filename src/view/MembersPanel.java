@@ -68,6 +68,11 @@ public class MembersPanel extends javax.swing.JPanel
         memberstable.addMouseListener(listener);
     }
 
+    public void addSearchFieldClickListener(MouseListener listener)
+    {
+        memberssearchtextfield.addMouseListener(listener);
+    }
+
     public String getSelectedFilter()
     {
         Object value = membersfiltercombobox.getSelectedItem();
@@ -91,7 +96,7 @@ public class MembersPanel extends javax.swing.JPanel
         membersfiltercombobox.setSelectedIndex(0);
         memberssortcombobox.setSelectedIndex(0);
     }
-    
+
     public void addSuspendReactivateListener(ActionListener listener)
     {
         memberssuspendbutton.addActionListener(listener);
@@ -139,11 +144,11 @@ public class MembersPanel extends javax.swing.JPanel
                 {null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "ID", "Member ID", "Name", "Address", "Email", "Phone", "Type", "Status"
+                "ID", "Member ID", "Name", "Email", "Phone", "Address", "Type", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, true, false, false, false, false
+                false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -151,6 +156,7 @@ public class MembersPanel extends javax.swing.JPanel
             }
         });
         memberstable.setOpaque(false);
+        memberstable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(memberstable);
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 217, 720, 440));

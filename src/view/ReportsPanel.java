@@ -68,6 +68,7 @@ public class ReportsPanel extends javax.swing.JPanel
         reportsrefreshbutton3.addActionListener(listener);
     }
     
+    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -164,6 +165,8 @@ public class ReportsPanel extends javax.swing.JPanel
                 return canEdit [columnIndex];
             }
         });
+        recentactivitytable.setOpaque(false);
+        recentactivitytable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(recentactivitytable);
 
         reportsbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 50, 340, 460));

@@ -7,17 +7,25 @@ import view.CategoryPanel;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JViewport;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumn;
 import javax.swing.table.JTableHeader;
 
 public class CategoryController
@@ -30,15 +38,14 @@ public class CategoryController
         this.view = view;
         categoryDAO = new CategoryDAO();
 
-        initializeListeners();
+        registerListeners();
         loadCategories();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getCategoriesTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
         table.setForeground(new Color(248, 250, 252));
         table.setSelectionBackground(new Color(71, 85, 105));
@@ -46,6 +53,13 @@ public class CategoryController
         table.setGridColor(new Color(148, 163, 184, 100));
         table.setShowGrid(true);
         table.setFillsViewportHeight(true);
+
+        table.setRowHeight(23);
+        table.setFont(new Font("Liberation Sans", Font.PLAIN, 11));
+        table.setIntercellSpacing(new Dimension(0, 0));
+        table.setCellSelectionEnabled(false);
+        table.setRowSelectionAllowed(true);
+        table.setColumnSelectionAllowed(false);
 
         DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
         {
@@ -67,6 +81,8 @@ public class CategoryController
                         column
                 );
 
+                setBorder(BorderFactory.createEmptyBorder(1, 6, 1, 6));
+
                 if (isSelected)
                 {
                     setOpaque(true);
@@ -76,6 +92,7 @@ public class CategoryController
                 else
                 {
                     setOpaque(false);
+                    setBackground(new Color(0, 0, 0, 0));
                     setForeground(new Color(248, 250, 252));
                 }
 
@@ -84,6 +101,13 @@ public class CategoryController
         };
 
         table.setDefaultRenderer(Object.class, renderer);
+        table.setDefaultRenderer(String.class, renderer);
+
+        for (int i = 0; i < table.getColumnCount(); i++)
+        {
+            TableColumn column = table.getColumnModel().getColumn(i);
+            column.setCellRenderer(renderer);
+        }
 
         JTableHeader header = table.getTableHeader();
 
@@ -92,6 +116,10 @@ public class CategoryController
             header.setOpaque(true);
             header.setBackground(new Color(30, 41, 59));
             header.setForeground(Color.WHITE);
+            header.setFont(new Font("Liberation Sans", Font.BOLD, 11));
+            header.setPreferredSize(
+                    new Dimension(header.getPreferredSize().width, 26)
+            );
 
             DefaultTableCellRenderer headerRenderer =
                     new DefaultTableCellRenderer();
@@ -100,6 +128,7 @@ public class CategoryController
             headerRenderer.setOpaque(true);
             headerRenderer.setBackground(new Color(30, 41, 59));
             headerRenderer.setForeground(Color.WHITE);
+            headerRenderer.setFont(new Font("Liberation Sans", Font.BOLD, 11));
 
             header.setDefaultRenderer(headerRenderer);
         }
@@ -107,6 +136,7 @@ public class CategoryController
         if (table.getParent() instanceof JViewport)
         {
             JViewport viewport = (JViewport) table.getParent();
+
             viewport.setOpaque(false);
             viewport.setBackground(new Color(0, 0, 0, 0));
 
@@ -123,16 +153,39 @@ public class CategoryController
                 );
             }
         }
-
-        table.repaint();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addAddListener(e -> addCategory());
         view.addEditListener(e -> editCategory());
         view.addDeleteListener(e -> deleteCategory());
-        view.addRefreshListener(e -> loadCategories());
+
+        view.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            loadCategories();
+        });
+
+        view.getCategoriesTable().addMouseListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                if (e.getClickCount() == 2
+                        && SwingUtilities.isLeftMouseButton(e))
+                {
+                    JTable table = view.getCategoriesTable();
+                    int row = table.rowAtPoint(e.getPoint());
+
+                    if (row != -1)
+                    {
+                        table.setRowSelectionInterval(row, row);
+                        showCategoryDetails(row);
+                    }
+                }
+            }
+        });
     }
 
     private void loadCategories()
@@ -141,15 +194,9 @@ public class CategoryController
         {
             List<Category> categories = categoryDAO.getAllCategories();
 
-            DefaultTableModel model = new DefaultTableModel(
-                    new Object[]{"Category", "Description"}, 0)
-            {
-                @Override
-                public boolean isCellEditable(int row, int column)
-                {
-                    return false;
-                }
-            };
+            DefaultTableModel model =
+                    (DefaultTableModel) view.getCategoriesTable().getModel();
+            model.setRowCount(0);
 
             for (Category category : categories)
             {
@@ -159,27 +206,63 @@ public class CategoryController
                 });
             }
 
-            view.getCategoriesTable().setModel(model);
-            configureTableTransparency();
+            styleTableForTranslucency();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to load categories.", e);
+            reportDatabaseFailure("Failed to load categories.", e);
         }
+    }
+
+    private void showCategoryDetails(int selectedRow)
+    {
+        JTable table = view.getCategoriesTable();
+        int modelRow = table.convertRowIndexToModel(selectedRow);
+
+        Object nameValue = table.getModel().getValueAt(modelRow, 0);
+        Object descriptionValue = table.getModel().getValueAt(modelRow, 1);
+
+        String name = nameValue == null ? "" : nameValue.toString();
+        String description = descriptionValue == null
+                ? ""
+                : descriptionValue.toString();
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 6));
+
+        panel.add(new JLabel("Category:"));
+        panel.add(new JLabel(name));
+
+        panel.add(new JLabel("Description:"));
+
+        JTextArea descriptionArea = new JTextArea(description, 2, 18);
+        descriptionArea.setEditable(false);
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setWrapStyleWord(true);
+        descriptionArea.setOpaque(false);
+        descriptionArea.setBorder(BorderFactory.createEmptyBorder());
+
+        panel.add(descriptionArea);
+
+        JOptionPane.showMessageDialog(
+                view,
+                panel,
+                "Category Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     private void addCategory()
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
         JTextField nameField = new JTextField();
         JTextField descField = new JTextField();
 
-        JPanel panel = createForm(nameField, descField);
+        JPanel panel = buildForm(nameField, descField);
 
         int result = JOptionPane.showConfirmDialog(
                 view,
@@ -199,6 +282,8 @@ public class CategoryController
 
         if (name.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Category name is required.",
@@ -210,6 +295,8 @@ public class CategoryController
 
         if (description.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Description is required.",
@@ -223,6 +310,8 @@ public class CategoryController
         {
             if (!categoryDAO.addCategory(name, description))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Category already exists or the entered values are invalid.",
@@ -232,6 +321,7 @@ public class CategoryController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadCategories();
 
             JOptionPane.showMessageDialog(
@@ -241,7 +331,8 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to add category.", e);
+            SoundManager.playError();
+            reportDatabaseFailure("Failed to add category.", e);
         }
     }
 
@@ -249,7 +340,7 @@ public class CategoryController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -258,6 +349,8 @@ public class CategoryController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a category to edit."
@@ -267,13 +360,16 @@ public class CategoryController
 
         int modelRow = table.convertRowIndexToModel(selectedRow);
 
-        String oldName = table.getModel().getValueAt(modelRow, 0).toString();
-        String oldDesc = table.getModel().getValueAt(modelRow, 1).toString();
+        Object oldNameValue = table.getModel().getValueAt(modelRow, 0);
+        Object oldDescValue = table.getModel().getValueAt(modelRow, 1);
+
+        String oldName = oldNameValue == null ? "" : oldNameValue.toString();
+        String oldDesc = oldDescValue == null ? "" : oldDescValue.toString();
 
         JTextField nameField = new JTextField(oldName);
         JTextField descField = new JTextField(oldDesc);
 
-        JPanel panel = createForm(nameField, descField);
+        JPanel panel = buildForm(nameField, descField);
 
         int result = JOptionPane.showConfirmDialog(
                 view,
@@ -293,6 +389,8 @@ public class CategoryController
 
         if (newName.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Category name is required.",
@@ -304,6 +402,8 @@ public class CategoryController
 
         if (newDesc.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Description is required.",
@@ -315,10 +415,12 @@ public class CategoryController
 
         try
         {
-            int categoryId = findCategoryId(oldName);
+            int categoryId = resolveCategoryId(oldName);
 
             if (categoryId <= 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Category could not be found."
@@ -328,6 +430,8 @@ public class CategoryController
 
             if (!categoryDAO.updateCategory(categoryId, newName, newDesc))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Category already exists or the entered values are invalid.",
@@ -337,6 +441,7 @@ public class CategoryController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadCategories();
 
             JOptionPane.showMessageDialog(
@@ -346,7 +451,8 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to update category.", e);
+            SoundManager.playError();
+            reportDatabaseFailure("Failed to update category.", e);
         }
     }
 
@@ -354,7 +460,7 @@ public class CategoryController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -363,6 +469,8 @@ public class CategoryController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a category to delete."
@@ -371,7 +479,11 @@ public class CategoryController
         }
 
         int modelRow = table.convertRowIndexToModel(selectedRow);
-        String name = table.getModel().getValueAt(modelRow, 0).toString();
+
+        Object nameValue = table.getModel().getValueAt(modelRow, 0);
+        String name = nameValue == null ? "" : nameValue.toString();
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -388,19 +500,48 @@ public class CategoryController
 
         try
         {
-            int categoryId = findCategoryId(name);
+            int categoryId = resolveCategoryId(name);
 
-            if (categoryId <= 0 || !categoryDAO.deleteCategory(categoryId))
+            if (categoryId <= 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
-                        "Failed to delete category. It may be used by one or more books.",
+                        "Category could not be found.",
                         "Delete Failed",
                         JOptionPane.WARNING_MESSAGE
                 );
                 return;
             }
 
+            if (categoryDAO.isCategoryUsedByBooks(categoryId))
+            {
+                SoundManager.playWarning();
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        "This category is being used by one or more books and cannot be deleted.",
+                        "Category In Use",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            if (!categoryDAO.deleteCategory(categoryId))
+            {
+                SoundManager.playError();
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Failed to delete category. Please try again.",
+                        "Delete Failed",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            SoundManager.playSuccess();
             loadCategories();
 
             JOptionPane.showMessageDialog(
@@ -410,11 +551,12 @@ public class CategoryController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to delete category.", e);
+            SoundManager.playError();
+            reportDatabaseFailure("Failed to delete category.", e);
         }
     }
 
-    private JPanel createForm(JTextField nameField, JTextField descField)
+    private JPanel buildForm(JTextField nameField, JTextField descField)
     {
         JPanel panel = new JPanel(new GridLayout(0, 1, 5, 5));
 
@@ -426,7 +568,7 @@ public class CategoryController
         return panel;
     }
 
-    private int findCategoryId(String name)
+    private int resolveCategoryId(String name)
     {
         List<Category> categories = categoryDAO.getAllCategories();
 
@@ -441,8 +583,10 @@ public class CategoryController
         return -1;
     }
 
-    private void showAdminAccessRequired()
+    private void warnAdminRequired()
     {
+        SoundManager.playWarning();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Access denied. Administrator access required.",
@@ -451,8 +595,10 @@ public class CategoryController
         );
     }
 
-    private void showDatabaseError(String message, RuntimeException e)
+    private void reportDatabaseFailure(String message, RuntimeException e)
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 message + "\n" + e.getMessage(),

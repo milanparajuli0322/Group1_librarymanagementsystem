@@ -80,6 +80,7 @@ public class CategoryPanel extends javax.swing.JPanel
             }
         });
         categoriestable.setOpaque(false);
+        categoriestable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(categoriestable);
 
         categoriesbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 480));

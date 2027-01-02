@@ -1,6 +1,7 @@
 package group1_librarymanagementsystem;
 
 import controller.LoginController;
+import controller.SoundManager;
 import database.DatabaseInitializer;
 import view.LoginFrame;
 import javax.swing.SwingUtilities;
@@ -11,13 +12,15 @@ public class Group1_librarymanagementsystem
     {
         DatabaseInitializer.initialize();
 
+        SoundManager.playStartup();
+
         SwingUtilities.invokeLater(() ->
         {
-            LoginFrame loginFrame = new LoginFrame();
-            new LoginController(loginFrame);
+            LoginFrame frame = new LoginFrame();
+            new LoginController(frame);
 
-            loginFrame.setLocationRelativeTo(null);
-            loginFrame.setVisible(true);
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
         });
     }
 }

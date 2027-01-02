@@ -107,8 +107,17 @@ public class FinesPanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Member", "Reason", "Total", "Paid", "Outstanding", "Status", "Created"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         finestable.setOpaque(false);
+        finestable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(finestable);
 
         finesbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 480));

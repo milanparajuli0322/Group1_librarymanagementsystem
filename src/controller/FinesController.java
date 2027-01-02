@@ -37,15 +37,25 @@ public class FinesController
         fineDAO = new FineDAO();
 
         configureTable();
-        initializeListeners();
+        registerListeners();
         loadFines();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
-        view.addRefreshListener(e -> refreshFines());
+        view.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            refreshFines();
+        });
+
         view.addRecordPaymentListener(e -> recordPayment());
-        view.addViewHistoryListener(e -> viewPaymentHistory());
+
+        view.addViewHistoryListener(e ->
+        {
+            SoundManager.playClick();
+            viewPaymentHistory();
+        });
     }
 
     public void refreshFines()
@@ -57,9 +67,7 @@ public class FinesController
     {
         JTable table = view.getFinesTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(Color.WHITE);
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));
@@ -138,26 +146,9 @@ public class FinesController
 
             List<Fine> fines = fineDAO.getAllFines();
 
-            DefaultTableModel model = new DefaultTableModel(
-                    new Object[]{
-                        "ID",
-                        "Member",
-                        "Reason",
-                        "Total",
-                        "Paid",
-                        "Outstanding",
-                        "Status",
-                        "Created"
-                    },
-                    0
-            )
-            {
-                @Override
-                public boolean isCellEditable(int row, int column)
-                {
-                    return false;
-                }
-            };
+            DefaultTableModel model =
+                    (DefaultTableModel) view.getFinesTable().getModel();
+            model.setRowCount(0);
 
             for (Fine fine : fines)
             {
@@ -172,12 +163,11 @@ public class FinesController
                     fine.getCreatedAt().toLocalDate()
                 });
             }
-
-            view.getFinesTable().setModel(model);
-            configureTable();
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to load fine records.\n" + e.getMessage(),
@@ -194,6 +184,8 @@ public class FinesController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a fine record first.",
@@ -226,18 +218,23 @@ public class FinesController
 
             if (fine == null)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Fine record could not be found.",
                         "Fine Not Found",
                         JOptionPane.WARNING_MESSAGE
                 );
+
                 loadFines();
                 return;
             }
 
             if (fine.getOutstandingAmount().compareTo(BigDecimal.ZERO) <= 0)
             {
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "This fine has already been paid in full.",
@@ -248,6 +245,7 @@ public class FinesController
             }
 
             JTextField amountField = new JTextField();
+
             JComboBox<String> methodBox = new JComboBox<>(
                     new String[]{
                         "Cash",
@@ -256,6 +254,8 @@ public class FinesController
                         "Online Payment"
                     }
             );
+
+            methodBox.addActionListener(e -> SoundManager.playClick());
 
             JTextField referenceField = new JTextField();
             JTextField notesField = new JTextField();
@@ -299,6 +299,8 @@ public class FinesController
             }
             catch (NumberFormatException e)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Enter a valid payment amount.",
@@ -311,6 +313,8 @@ public class FinesController
             if (amount.compareTo(BigDecimal.ZERO) <= 0
                     || amount.scale() > 2)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Payment must be positive and have no more "
@@ -323,6 +327,8 @@ public class FinesController
 
             if (amount.compareTo(fine.getOutstandingAmount()) > 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Payment cannot exceed the outstanding amount.",
@@ -331,6 +337,8 @@ public class FinesController
                 );
                 return;
             }
+
+            SoundManager.playWarning();
 
             int confirmation = JOptionPane.showConfirmDialog(
                     view,
@@ -356,6 +364,8 @@ public class FinesController
 
             if (success)
             {
+                SoundManager.playSuccess();
+
                 refreshFines();
 
                 JOptionPane.showMessageDialog(
@@ -365,9 +375,22 @@ public class FinesController
                         JOptionPane.INFORMATION_MESSAGE
                 );
             }
+            else
+            {
+                SoundManager.playError();
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Unable to record the payment.",
+                        "Payment Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to record payment.\n" + e.getMessage(),
@@ -392,6 +415,8 @@ public class FinesController
 
             if (fine == null)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Fine record could not be found.",
@@ -562,6 +587,8 @@ public class FinesController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to retrieve payment history.\n" + e.getMessage(),

@@ -32,17 +32,16 @@ public class MembershipController
         this.view = view;
         membershipDAO = new MembershipDAO();
 
-        initializeListeners();
+        registerListeners();
+        styleTableForTranslucency();
         loadMemberships();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getMembershipTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(new Color(248, 250, 252));
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));
@@ -125,16 +124,19 @@ public class MembershipController
                 );
             }
         }
-
-        table.repaint();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
         view.addMembershipListener(e -> addMembership());
         view.editMembershipListener(e -> editMembership());
         view.deleteMembershipListener(e -> deleteMembership());
-        view.refreshMembershipListener(e -> loadMemberships());
+
+        view.refreshMembershipListener(e ->
+        {
+            SoundManager.playClick();
+            loadMemberships();
+        });
 
         view.getMembershipTable().addMouseListener(new MouseAdapter()
         {
@@ -221,15 +223,9 @@ public class MembershipController
         {
             List<Membership> memberships = membershipDAO.getAllMemberships();
 
-            DefaultTableModel model = new DefaultTableModel(
-                    new Object[]{"Type", "Borrow Limit", "Loan Days"}, 0)
-            {
-                @Override
-                public boolean isCellEditable(int row, int column)
-                {
-                    return false;
-                }
-            };
+            DefaultTableModel model =
+                    (DefaultTableModel) view.getMembershipTable().getModel();
+            model.setRowCount(0);
 
             for (Membership membership : memberships)
             {
@@ -239,13 +235,10 @@ public class MembershipController
                     membership.getLoanDays()
                 });
             }
-
-            view.setMembershipTableModel(model);
-            configureTableTransparency();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to load membership types.", e);
+            reportDatabaseFailure("Failed to load membership types.", e);
         }
     }
 
@@ -253,7 +246,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -261,7 +254,7 @@ public class MembershipController
         JTextField borrowLimitField = new JTextField("3");
         JTextField loanDaysField = new JTextField("7");
 
-        JPanel panel = createMembershipForm(
+        JPanel panel = buildMembershipForm(
                 nameField,
                 borrowLimitField,
                 loanDaysField
@@ -289,12 +282,14 @@ public class MembershipController
 
             if (name.isEmpty() || borrowLimit <= 0 || loanDays <= 0)
             {
-                showInvalidInputMessage();
+                warnInvalidInput();
                 return;
             }
 
             if (!membershipDAO.addMembership(name, borrowLimit, loanDays))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Membership type already exists or the entered values are invalid.",
@@ -304,6 +299,7 @@ public class MembershipController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMemberships();
 
             JOptionPane.showMessageDialog(
@@ -313,11 +309,11 @@ public class MembershipController
         }
         catch (NumberFormatException e)
         {
-            showNumberFormatMessage();
+            warnNumberFormat();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to add membership type.", e);
+            reportDatabaseFailure("Failed to add membership type.", e);
         }
     }
 
@@ -325,7 +321,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -334,6 +330,8 @@ public class MembershipController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a membership type to edit."
@@ -355,7 +353,7 @@ public class MembershipController
         JTextField borrowLimitField = new JTextField(String.valueOf(borrowLimit));
         JTextField loanDaysField = new JTextField(String.valueOf(loanDays));
 
-        JPanel panel = createMembershipForm(
+        JPanel panel = buildMembershipForm(
                 nameField,
                 borrowLimitField,
                 loanDaysField
@@ -387,17 +385,40 @@ public class MembershipController
 
             if (newName.isEmpty() || newBorrowLimit <= 0 || newLoanDays <= 0)
             {
-                showInvalidInputMessage();
+                warnInvalidInput();
                 return;
             }
 
-            int membershipId = findMembershipId(oldName);
+            int membershipId = resolveMembershipId(oldName);
 
             if (membershipId <= 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Membership type could not be found."
+                );
+                return;
+            }
+
+            int maximumActiveBorrowings =
+                    membershipDAO.getMaximumActiveBorrowings(membershipId);
+
+            if (newBorrowLimit < maximumActiveBorrowings)
+            {
+                SoundManager.playWarning();
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Cannot reduce the borrowing limit to "
+                        + newBorrowLimit
+                        + ". At least one member currently has "
+                        + maximumActiveBorrowings
+                        + " active borrowed books under this membership type.\n\n"
+                        + "The limit can be reduced after the member returns enough books.",
+                        "Borrowing Limit Restriction",
+                        JOptionPane.WARNING_MESSAGE
                 );
                 return;
             }
@@ -408,6 +429,8 @@ public class MembershipController
                     newBorrowLimit,
                     newLoanDays))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Membership type already exists or the entered values are invalid.",
@@ -417,6 +440,7 @@ public class MembershipController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMemberships();
 
             JOptionPane.showMessageDialog(
@@ -426,11 +450,11 @@ public class MembershipController
         }
         catch (NumberFormatException e)
         {
-            showNumberFormatMessage();
+            warnNumberFormat();
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to update membership type.", e);
+            reportDatabaseFailure("Failed to update membership type.", e);
         }
     }
 
@@ -438,7 +462,7 @@ public class MembershipController
     {
         if (!UserSession.isAdmin())
         {
-            showAdminAccessRequired();
+            warnAdminRequired();
             return;
         }
 
@@ -447,6 +471,8 @@ public class MembershipController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a membership type to delete."
@@ -456,6 +482,8 @@ public class MembershipController
 
         int modelRow = table.convertRowIndexToModel(selectedRow);
         String name = table.getModel().getValueAt(modelRow, 0).toString();
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -472,10 +500,12 @@ public class MembershipController
 
         try
         {
-            int membershipId = findMembershipId(name);
+            int membershipId = resolveMembershipId(name);
 
             if (membershipId <= 0 || !membershipDAO.deleteMembership(membershipId))
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Failed to delete membership type.",
@@ -485,6 +515,7 @@ public class MembershipController
                 return;
             }
 
+            SoundManager.playSuccess();
             loadMemberships();
 
             JOptionPane.showMessageDialog(
@@ -494,11 +525,11 @@ public class MembershipController
         }
         catch (RuntimeException e)
         {
-            showDatabaseError("Failed to delete membership type.", e);
+            reportDatabaseFailure("Failed to delete membership type.", e);
         }
     }
 
-    private JPanel createMembershipForm(
+    private JPanel buildMembershipForm(
             JTextField nameField,
             JTextField borrowLimitField,
             JTextField loanDaysField)
@@ -515,7 +546,7 @@ public class MembershipController
         return panel;
     }
 
-    private int findMembershipId(String name)
+    private int resolveMembershipId(String name)
     {
         List<Membership> memberships = membershipDAO.getAllMemberships();
 
@@ -530,8 +561,10 @@ public class MembershipController
         return -1;
     }
 
-    private void showInvalidInputMessage()
+    private void warnInvalidInput()
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Enter a valid name, borrow limit, and loan period.",
@@ -540,8 +573,10 @@ public class MembershipController
         );
     }
 
-    private void showNumberFormatMessage()
+    private void warnNumberFormat()
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Borrow limit and loan days must be valid numbers.",
@@ -550,8 +585,10 @@ public class MembershipController
         );
     }
 
-    private void showAdminAccessRequired()
+    private void warnAdminRequired()
     {
+        SoundManager.playWarning();
+
         JOptionPane.showMessageDialog(
                 view,
                 "Access denied. Administrator access required.",
@@ -560,8 +597,10 @@ public class MembershipController
         );
     }
 
-    private void showDatabaseError(String message, RuntimeException e)
+    private void reportDatabaseFailure(String message, RuntimeException e)
     {
+        SoundManager.playError();
+
         JOptionPane.showMessageDialog(
                 view,
                 message + "\n" + e.getMessage(),

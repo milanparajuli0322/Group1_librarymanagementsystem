@@ -15,7 +15,6 @@ import view.ReportsPanel;
 import view.DashboardPanel;
 import view.FinesPanel;
 
-import javax.swing.JPanel;
 import javax.swing.JOptionPane;
 
 public class MainWindowController
@@ -42,10 +41,11 @@ public class MainWindowController
 
         new FineDAO().synchronizeOverdueFines();
 
+        view.setContentLayout();
+
         DashboardPanel dashboardPanel = new DashboardPanel();
-
-        initializePages(dashboardPanel);
-
+        view.getContentPanel().add(dashboardPanel, "DASHBOARD");
+        view.showPage("DASHBOARD");
         dashboardController = new DashboardController(dashboardPanel);
 
         BooksPanel booksPanel = new BooksPanel();
@@ -108,109 +108,110 @@ public class MainWindowController
                 sessionTimeoutManager
         );
 
-        view.setSettingsButtonVisible(true);
-
-        initializeListeners();
+        bindNavigationActions();
 
         sessionTimeoutManager.start();
     }
 
-    private void initializePages(DashboardPanel dashboardPanel)
-    {
-        view.setContentLayout();
-
-        JPanel contentPanel = view.getContentPanel();
-
-        contentPanel.add(dashboardPanel, "DASHBOARD");
-
-        view.showPage("DASHBOARD");
-    }
-
-    private void initializeListeners()
+    private void bindNavigationActions()
     {
         view.addDashboardListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("DASHBOARD");
             dashboardController.refreshDashboard();
         });
 
         view.addBooksListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("BOOKS");
             bookController.refreshBooks();
         });
 
         view.addCategoriesListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("CATEGORIES");
         });
 
         view.addMembersListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("MEMBERS");
             membersController.refreshMembers();
         });
 
         view.addMembershipListener(e ->
         {
+            SoundManager.playClick();
+
             if (userController.isAdministrator())
             {
                 view.showPage("MEMBERSHIP");
             }
             else
             {
-                showAdminAccessRequired();
+                warnAdminRequired();
             }
         });
 
         view.addBorrowingListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("BORROWING");
             borrowingController.refreshBorrowings();
         });
 
         view.addOverdueListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("OVERDUE");
         });
 
         view.addReservationsListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("RESERVATIONS");
             reservationController.refreshReservations();
         });
 
         view.addFinesListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("FINES");
             finesController.refreshFines();
         });
 
         view.addReportsListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("REPORTS");
             reportsController.refreshReports();
         });
 
         view.addAccountsListener(e ->
         {
+            SoundManager.playClick();
             view.showPage("ACCOUNTS");
         });
 
         view.addSettingsListener(e ->
         {
+            SoundManager.playClick();
+
             if (userController.isAdministrator())
             {
                 view.showPage("SETTINGS");
             }
             else
             {
-                showAdminAccessRequired();
+                warnAdminRequired();
             }
         });
     }
 
-    private void showAdminAccessRequired()
+    private void warnAdminRequired()
     {
         JOptionPane.showMessageDialog(
                 view,

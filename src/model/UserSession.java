@@ -8,24 +8,24 @@ public class UserSession
     {
     }
 
-    public static void setCurrentUser(User user)
-    {
-        currentUser = user;
+    public static void setCurrentUser(User user) { 
+        currentUser = user; 
     }
 
-    public static User getCurrentUser()
-    {
-        return currentUser;
+    public static User getCurrentUser() { 
+        return currentUser; 
+    
     }
 
-    public static boolean isLoggedIn()
-    {
-        return currentUser != null;
+    public static boolean isLoggedIn() { 
+        return currentUser != null; 
+    
     }
 
     public static boolean isAdmin()
     {
-        return currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole());
+        return currentUser != null
+                && "ADMIN".equalsIgnoreCase(currentUser.getRole());
     }
 
     public static void logout()

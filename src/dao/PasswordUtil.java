@@ -31,19 +31,19 @@ public class PasswordUtil
         byte[] salt = new byte[SALT_LENGTH];
         RANDOM.nextBytes(salt);
 
-        byte[] hash = generateHash(password, salt, ITERATIONS);
+        byte[] digest = generateHash(password, salt, ITERATIONS);
 
         try
         {
             return "PBKDF2$"
                     + ITERATIONS + "$"
                     + Base64.getEncoder().encodeToString(salt) + "$"
-                    + Base64.getEncoder().encodeToString(hash);
+                    + Base64.getEncoder().encodeToString(digest);
         }
         finally
         {
             Arrays.fill(salt, (byte) 0);
-            Arrays.fill(hash, (byte) 0);
+            Arrays.fill(digest, (byte) 0);
         }
     }
 
@@ -56,8 +56,8 @@ public class PasswordUtil
         }
 
         byte[] salt = null;
-        byte[] expectedHash = null;
-        byte[] actualHash = null;
+        byte[] expected = null;
+        byte[] produced = null;
 
         try
         {
@@ -76,52 +76,42 @@ public class PasswordUtil
             }
 
             salt = Base64.getDecoder().decode(parts[2]);
-            expectedHash = Base64.getDecoder().decode(parts[3]);
+            expected = Base64.getDecoder().decode(parts[3]);
 
-            if (salt.length != SALT_LENGTH
-                    || expectedHash.length != KEY_LENGTH / 8)
+            if (salt.length != SALT_LENGTH || expected.length != KEY_LENGTH / 8)
             {
                 return false;
             }
 
-            actualHash = generateHash(password, salt, iterations);
+            produced = generateHash(password, salt, iterations);
 
-            return MessageDigest.isEqual(expectedHash, actualHash);
+            return MessageDigest.isEqual(expected, produced);
         }
-        catch (Exception e)
+        catch (Exception ignored)
         {
             return false;
         }
         finally
         {
-            if (salt != null)
-            {
-                Arrays.fill(salt, (byte) 0);
-            }
+            wipe(salt);
+            wipe(expected);
+            wipe(produced);
+        }
+    }
 
-            if (expectedHash != null)
-            {
-                Arrays.fill(expectedHash, (byte) 0);
-            }
-
-            if (actualHash != null)
-            {
-                Arrays.fill(actualHash, (byte) 0);
-            }
+    private static void wipe(byte[] buffer)
+    {
+        if (buffer != null)
+        {
+            Arrays.fill(buffer, (byte) 0);
         }
     }
 
     private static byte[] generateHash(
             String password, byte[] salt, int iterations)
     {
-        char[] passwordCharacters = password.toCharArray();
-
-        PBEKeySpec spec = new PBEKeySpec(
-                passwordCharacters,
-                salt,
-                iterations,
-                KEY_LENGTH
-        );
+        char[] chars = password.toCharArray();
+        PBEKeySpec spec = new PBEKeySpec(chars, salt, iterations, KEY_LENGTH);
 
         try
         {
@@ -137,7 +127,7 @@ public class PasswordUtil
         finally
         {
             spec.clearPassword();
-            Arrays.fill(passwordCharacters, '\0');
+            Arrays.fill(chars, '\0');
         }
     }
 
@@ -158,7 +148,6 @@ public class PasswordUtil
             }
 
             int iterations = Integer.parseInt(parts[1]);
-
             byte[] salt = Base64.getDecoder().decode(parts[2]);
             byte[] hash = Base64.getDecoder().decode(parts[3]);
 
@@ -171,8 +160,8 @@ public class PasswordUtil
             }
             finally
             {
-                Arrays.fill(salt, (byte) 0);
-                Arrays.fill(hash, (byte) 0);
+                wipe(salt);
+                wipe(hash);
             }
         }
         catch (Exception e)

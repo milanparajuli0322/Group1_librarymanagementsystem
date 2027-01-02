@@ -15,23 +15,21 @@ public class Membership
         this.loanDays = loanDays;
     }
 
-    public int getId()
-    {
-        return id;
+    public int getId() { 
+        return id; 
     }
-
-    public String getTypeName()
-    {
-        return typeName;
+    
+    public String getTypeName() { 
+        return typeName; 
     }
-
-    public int getBorrowLimit()
-    {
-        return borrowLimit;
+    
+    public int getBorrowLimit() { 
+        return borrowLimit; 
+    
     }
-
-    public int getLoanDays()
-    {
-        return loanDays;
+    
+    public int getLoanDays() { 
+        return loanDays; 
+    
     }
 }

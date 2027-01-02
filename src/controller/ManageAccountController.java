@@ -48,6 +48,8 @@ public class ManageAccountController
     {
         if (!userController.isAdministrator())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Access denied. Administrator access required.",
@@ -80,10 +82,13 @@ public class ManageAccountController
         manageAccountsPanel.addAddListener(e -> addAccount());
         manageAccountsPanel.addEditListener(e -> editAccount());
         manageAccountsPanel.addDeleteListener(e -> deleteAccount());
-        manageAccountsPanel.addRefreshListener(e -> loadAccounts());
+        manageAccountsPanel.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            loadAccounts();
+        });
 
-        initializeTable();
-        configureTableTransparency();
+        styleTableForTranslucency();
         loadAccounts();
 
         manageAccountsPanel.getAccountsTable().addMouseListener(
@@ -146,13 +151,11 @@ public class ManageAccountController
         manageAccountsDialog.setVisible(true);
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = manageAccountsPanel.getAccountsTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(Color.WHITE);
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));
@@ -290,30 +293,8 @@ public class ManageAccountController
         ));
     }
 
-    private void initializeTable()
-    {
-        DefaultTableModel tableModel = new DefaultTableModel(
-                new Object[][]{},
-                new String[]{"ID", "Username", "Email", "Role", "Status"}
-        )
-        {
-            @Override
-            public boolean isCellEditable(int row, int column)
-            {
-                return false;
-            }
-        };
-
-        manageAccountsPanel.getAccountsTable().setModel(tableModel);
-    }
-
     private void loadAccounts()
     {
-        if (!requireAdmin())
-        {
-            return;
-        }
-
         if (manageAccountsPanel == null)
         {
             return;
@@ -379,6 +360,8 @@ public class ManageAccountController
                 new String[]{"LIBRARIAN", "ADMIN"}
         );
 
+        roleBox.addActionListener(e -> SoundManager.playClick());
+
         JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
 
         panel.add(new JLabel("Username:"));
@@ -410,6 +393,7 @@ public class ManageAccountController
 
         if (!userController.isValidUsername(username))
         {
+            SoundManager.playError();
             showMessage(
                     "Username must contain 3–20 letters, numbers, or underscores."
             );
@@ -418,12 +402,14 @@ public class ManageAccountController
 
         if (!userController.isValidEmail(email))
         {
+            SoundManager.playError();
             showMessage("Please enter a valid email address.");
             return;
         }
 
         if (!userController.isValidPassword(password))
         {
+            SoundManager.playError();
             showMessage(
                     "Password must be at least 8 characters and contain uppercase, lowercase, and a number."
             );
@@ -440,11 +426,13 @@ public class ManageAccountController
 
         if (userController.addUser(user))
         {
+            SoundManager.playSuccess();
             showMessage("Account added successfully.");
             loadAccounts();
         }
         else
         {
+            SoundManager.playError();
             showMessage(
                     "Could not add account. Username or email may already exist."
             );
@@ -462,6 +450,7 @@ public class ManageAccountController
 
         if (selectedUser == null)
         {
+            SoundManager.playError();
             showMessage("Please select an account first.");
             return;
         }
@@ -477,6 +466,7 @@ public class ManageAccountController
         );
 
         statusBox.setSelectedItem(selectedUser.getStatus());
+        statusBox.addActionListener(e -> SoundManager.playClick());
 
         JPanel panel = new JPanel(new GridLayout(0, 2, 8, 8));
 
@@ -506,6 +496,7 @@ public class ManageAccountController
 
         if (!userController.isValidUsername(username))
         {
+            SoundManager.playError();
             showMessage(
                     "Username must contain 3–20 letters, numbers, or underscores."
             );
@@ -514,6 +505,7 @@ public class ManageAccountController
 
         if (!userController.isValidEmail(email))
         {
+            SoundManager.playError();
             showMessage("Please enter a valid email address.");
             return;
         }
@@ -524,13 +516,16 @@ public class ManageAccountController
 
         if (userController.updateUser(selectedUser))
         {
+            SoundManager.playSuccess();
             showMessage("Account updated successfully.");
             loadAccounts();
         }
         else
         {
+            SoundManager.playError();
             showMessage(
-                    "Could not update account. You cannot deactivate your own account or the last active administrator."
+                    "Could not update account. Username or email may already exist, "
+                    + "or this is the only active administrator."
             );
         }
     }
@@ -546,44 +541,45 @@ public class ManageAccountController
 
         if (selectedUser == null)
         {
+            SoundManager.playError();
             showMessage("Please select an account first.");
             return;
         }
 
-        int result = JOptionPane.showConfirmDialog(
+        SoundManager.playWarning();
+
+        int confirmation = JOptionPane.showConfirmDialog(
                 manageAccountsPanel,
-                "Are you sure you want to delete account: "
-                        + selectedUser.getUsername() + "?",
+                "Are you sure you want to delete account '"
+                        + selectedUser.getUsername() + "'?",
                 "Confirm Delete",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
 
-        if (result != JOptionPane.YES_OPTION)
+        if (confirmation != JOptionPane.YES_OPTION)
         {
             return;
         }
 
         if (userController.deleteUser(selectedUser.getId()))
         {
+            SoundManager.playSuccess();
             showMessage("Account deleted successfully.");
             loadAccounts();
         }
         else
         {
+            SoundManager.playError();
             showMessage(
-                    "Could not delete account. You cannot delete your own account or the last active administrator."
+                    "Could not delete account. It may be the current account "
+                    + "or the only active administrator."
             );
         }
     }
 
     private void showMessage(String message)
     {
-        JOptionPane.showMessageDialog(
-                manageAccountsDialog,
-                message,
-                "Account Management",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+        JOptionPane.showMessageDialog(manageAccountsPanel, message);
     }
 }

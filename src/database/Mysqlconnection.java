@@ -7,32 +7,59 @@ import java.io.FileInputStream;
 
 public class Mysqlconnection implements Dbconnection
 {
+    private static class Config
+    {
+        final String url;
+        final String user;
+        final String password;
+
+        Config(String url, String user, String password)
+        {
+            this.url = url;
+            this.user = user;
+            this.password = password;
+        }
+    }
+
     public Connection openConnection(String urlKey)
     {
         try
         {
-            Properties props = new Properties();
-
-            try (FileInputStream in = new FileInputStream("db.properties"))
-            {
-                props.load(in);
-            }
-
-            String url = props.getProperty(urlKey);
-            String username = props.getProperty("db.user");
-            String password = props.getProperty("db.password");
-
-            if (url == null || url.trim().isEmpty()|| username == null || username.trim().isEmpty()|| password == null || password.trim().isEmpty())
-            {
-                throw new IllegalStateException("Missing or empty database configuration: " + urlKey);
-            }
-
-            return DriverManager.getConnection(url, username, password);
+            Config cfg = load(urlKey);
+            return DriverManager.getConnection(cfg.url, cfg.user, cfg.password);
         }
         catch (Exception e)
         {
-            throw new RuntimeException("Database connection failed: " + e.getMessage(), e);
+            throw new RuntimeException(
+                    "Database connection failed: " + e.getMessage(), e);
         }
+    }
+
+    private Config load(String urlKey) throws Exception
+    {
+        Properties props = new Properties();
+
+        try (FileInputStream in = new FileInputStream("db.properties"))
+        {
+            props.load(in);
+        }
+
+        String url = props.getProperty(urlKey);
+        String user = props.getProperty("db.user");
+        String password = props.getProperty("db.password");
+
+        if (isBlank(url) || isBlank(user) || isBlank(password))
+        {
+            throw new IllegalStateException(
+                    "Missing or empty database configuration: " + urlKey);
+        }
+
+        return new Config(url, user, password);
+    }
+
+    private boolean isBlank(String s)
+    {
+        return s == null || s.trim().isEmpty();
     }
 
     @Override

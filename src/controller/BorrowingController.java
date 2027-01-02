@@ -76,8 +76,8 @@ public class BorrowingController
         filterTimer = new Timer(350, e -> loadBorrowings());
         filterTimer.setRepeats(false);
 
-        initializeListeners();
-        configureTableTransparency();
+        wireListeners();
+        styleTableForTranslucency();
         loadBorrowings();
     }
 
@@ -87,13 +87,11 @@ public class BorrowingController
         loadBorrowings();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getBorrowingTable();
 
-        table.setOpaque(false);
         table.setBackground(new Color(0, 0, 0, 0));
-        table.setForeground(new Color(248, 250, 252));
         table.setSelectionBackground(new Color(71, 85, 105));
         table.setSelectionForeground(Color.WHITE);
         table.setGridColor(new Color(148, 163, 184, 100));
@@ -169,24 +167,70 @@ public class BorrowingController
                         new Color(0, 0, 0, 0));
             }
         }
-
-        table.repaint();
     }
 
-    private void initializeListeners()
+    private void wireListeners()
     {
         view.addIssueListener(this::issueBook);
         view.addReturnListener(this::returnBook);
         view.addRenewListener(this::renewBorrowing);
-        view.addRefreshListener(e -> refreshBorrowings());
-        view.addClearListener(e -> clearFilters());
-        view.addExportListener(e -> exportCSV());
-        view.addPrintListener(this::printBorrowings);
+
+        view.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            refreshBorrowings();
+        });
+
+        view.addClearListener(e ->
+        {
+            SoundManager.playClick();
+            clearFilters();
+        });
+
+        view.addExportListener(e ->
+        {
+            SoundManager.playClick();
+            exportCSV();
+        });
+
+        view.addPrintListener(e ->
+        {
+            SoundManager.playClick();
+            printBorrowings(e);
+        });
+
+        view.addMemberFilterClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addFromDateClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addToDateClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
 
         view.getStatusComboBox().addActionListener(e ->
         {
             if (!clearingFilters)
             {
+                SoundManager.playClick();
                 loadBorrowings();
             }
         });
@@ -335,6 +379,8 @@ public class BorrowingController
 
         if (availableMembers.isEmpty())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "There are no registered members available.",
@@ -345,6 +391,8 @@ public class BorrowingController
 
         if (availableBooks.isEmpty())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "There are no books currently available.",
@@ -366,6 +414,9 @@ public class BorrowingController
         {
             bookCombo.addItem(new BookOption(book));
         }
+
+        memberCombo.addActionListener(e -> SoundManager.playClick());
+        bookCombo.addActionListener(e -> SoundManager.playClick());
 
         JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
 
@@ -394,11 +445,20 @@ public class BorrowingController
 
         if (selectedMember == null || selectedBook == null)
         {
+            SoundManager.playError();
+
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Please select a valid member and book.",
+                    "Invalid Selection",
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         Member member = selectedMember.member;
         Book book = selectedBook.book;
+
+        SoundManager.playWarning();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
@@ -420,6 +480,8 @@ public class BorrowingController
         switch (issueResult)
         {
             case SUCCESS:
+                SoundManager.playSuccess();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Book issued successfully.",
@@ -431,6 +493,8 @@ public class BorrowingController
                 break;
 
             case SUCCESS_LIMIT_REACHED:
+                SoundManager.playSuccess();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Book issued successfully.\n\n"
@@ -444,6 +508,8 @@ public class BorrowingController
                 break;
 
             case MEMBER_ALREADY_HAS_BOOK:
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "This member has already borrowed this book.\n\n"
@@ -453,6 +519,8 @@ public class BorrowingController
                 break;
 
             case MEMBER_INACTIVE:
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "This member is inactive and cannot borrow books.\n"
@@ -462,6 +530,8 @@ public class BorrowingController
                 break;
 
             case BORROW_LIMIT_REACHED:
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "This member has reached their borrowing limit.\n"
@@ -471,6 +541,8 @@ public class BorrowingController
                 break;
 
             case BOOK_UNAVAILABLE:
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "This book is no longer available.",
@@ -479,6 +551,8 @@ public class BorrowingController
                 break;
 
             case MEMBER_NOT_FOUND:
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The selected member could not be found.",
@@ -487,6 +561,8 @@ public class BorrowingController
                 break;
 
             case MEMBERSHIP_NOT_FOUND:
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The member's membership type could not be found.",
@@ -495,6 +571,8 @@ public class BorrowingController
                 break;
 
             case BOOK_NOT_FOUND:
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The selected book could not be found.",
@@ -503,6 +581,8 @@ public class BorrowingController
                 break;
 
             case INVALID_INPUT:
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Invalid member or book selection.",
@@ -511,6 +591,8 @@ public class BorrowingController
                 break;
 
             default:
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The book could not be issued.",
@@ -527,6 +609,8 @@ public class BorrowingController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a borrowing record to renew.",
@@ -541,6 +625,7 @@ public class BorrowingController
 
         if (idValue == null || !idValue.toString().matches("\\d+"))
         {
+            SoundManager.playError();
             return;
         }
 
@@ -551,6 +636,8 @@ public class BorrowingController
 
         if (info == null)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "The borrowing record could not be found.",
@@ -562,6 +649,8 @@ public class BorrowingController
 
         if (info.getRenewalCount() > 0)
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "This book has already been renewed.",
@@ -572,6 +661,8 @@ public class BorrowingController
 
         if (!"BORROWED".equalsIgnoreCase(info.getStatus()))
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Only active borrowings can be renewed.",
@@ -582,6 +673,8 @@ public class BorrowingController
 
         if (info.getLoanDays() <= 0)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "The member's membership type has an invalid loan duration.",
@@ -616,6 +709,8 @@ public class BorrowingController
                 "New Due Date:",
                 newDueDate.toString());
 
+        SoundManager.playWarning();
+
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
                 panel,
@@ -633,18 +728,23 @@ public class BorrowingController
 
         switch (result)
         {
-            case SUCCESS:
+            case SUCCESS -> {
+                SoundManager.playSuccess();
+
                 JOptionPane.showMessageDialog(
                         view,
-                        "Borrowing renewed successfully.\n\n"
-                        + "New due date: " + newDueDate,
+                        """
+                        Borrowing renewed successfully.
+                        New due date: """ + newDueDate,
                         "Renewal Successful",
                         JOptionPane.INFORMATION_MESSAGE);
 
                 loadBorrowings();
-                break;
+            }
 
-            case ALREADY_RENEWED:
+            case ALREADY_RENEWED -> {
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "This book has already been renewed.",
@@ -652,9 +752,11 @@ public class BorrowingController
                         JOptionPane.WARNING_MESSAGE);
 
                 loadBorrowings();
-                break;
+            }
 
-            case NOT_FOUND:
+            case NOT_FOUND -> {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The borrowing record could not be found.",
@@ -662,9 +764,11 @@ public class BorrowingController
                         JOptionPane.WARNING_MESSAGE);
 
                 loadBorrowings();
-                break;
+            }
 
-            case NOT_ACTIVE:
+            case NOT_ACTIVE -> {
+                SoundManager.playWarning();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "Only active borrowings can be renewed.",
@@ -672,31 +776,37 @@ public class BorrowingController
                         JOptionPane.WARNING_MESSAGE);
 
                 loadBorrowings();
-                break;
+            }
 
-            case MEMBERSHIP_NOT_FOUND:
+            case MEMBERSHIP_NOT_FOUND -> {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The member's membership type could not be found.",
                         "Membership Not Found",
                         JOptionPane.WARNING_MESSAGE);
-                break;
+            }
 
-            case INVALID_LOAN_PERIOD:
+            case INVALID_LOAN_PERIOD -> {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The membership loan duration is invalid.",
                         "Invalid Loan Duration",
                         JOptionPane.WARNING_MESSAGE);
-                break;
+            }
 
-            default:
+            default -> {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "The borrowing could not be renewed.",
                         "Renewal Failed",
                         JOptionPane.ERROR_MESSAGE);
-                break;
+            }
         }
     }
 
@@ -707,6 +817,8 @@ public class BorrowingController
 
         if (selectedRow == -1)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please select a borrowing record to return.",
@@ -722,6 +834,7 @@ public class BorrowingController
 
         if (idValue == null || !idValue.toString().matches("\\d+"))
         {
+            SoundManager.playError();
             return;
         }
 
@@ -732,6 +845,8 @@ public class BorrowingController
         if (!"BORROWED".equalsIgnoreCase(status)
                 && !"RENEWED".equalsIgnoreCase(status))
         {
+            SoundManager.playWarning();
+
             String message;
 
             if ("LOST".equalsIgnoreCase(status))
@@ -765,6 +880,8 @@ public class BorrowingController
         String bookTitle =
                 table.getModel().getValueAt(modelRow, 2).toString();
 
+        SoundManager.playWarning();
+
         int confirmation = JOptionPane.showConfirmDialog(
                 view,
                 "Confirm return of \"" + bookTitle
@@ -781,6 +898,8 @@ public class BorrowingController
 
         if (success)
         {
+            SoundManager.playSuccess();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Book returned successfully.",
@@ -792,6 +911,8 @@ public class BorrowingController
         }
         else
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "The book could not be returned. "
@@ -901,6 +1022,7 @@ public class BorrowingController
         catch (RuntimeException e)
         {
             clearTable();
+            SoundManager.playError();
 
             JOptionPane.showMessageDialog(
                     view,
@@ -1012,6 +1134,8 @@ public class BorrowingController
                 writer.append("\n");
             }
 
+            SoundManager.playSuccess();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Borrowing records exported successfully.",
@@ -1020,6 +1144,8 @@ public class BorrowingController
         }
         catch (IOException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Failed to export borrowing records: " + e.getMessage(),
@@ -1042,6 +1168,8 @@ public class BorrowingController
 
             if (services.length == 0)
             {
+                SoundManager.playError();
+
                 JOptionPane.showMessageDialog(
                         view,
                         "No printers are available.",
@@ -1089,6 +1217,8 @@ public class BorrowingController
 
             job.print(attributes);
 
+            SoundManager.playSuccess();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Borrowing records printed successfully.",
@@ -1097,6 +1227,8 @@ public class BorrowingController
         }
         catch (Exception e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to print borrowing records: " + e.getMessage(),

@@ -23,38 +23,8 @@ public class DashboardController
         this.view = view;
         dashboardDAO = new DashboardDAO();
 
-        initializeCards();
-        initializeListeners();
+        registerListeners();
         refreshDashboard();
-    }
-
-    private void initializeCards()
-    {
-        configureCard(
-                view.getDashboardBookscard(),
-                "0",
-                "Total Books"
-        );
-
-        configureCard(
-                view.getDashboardMemberscard(),
-                "0",
-                "Total Members"
-        );
-
-        configureCard(
-                view.getDashboardActiveloanscard(),
-                "0",
-                "Active Loans"
-        );
-
-        configureCard(
-                view.getDashboardOverduecard(),
-                "0",
-                "Overdue Books"
-        );
-
-        configureAmount("NPR 0.00");
     }
 
     private void configureCard(
@@ -101,8 +71,6 @@ public class DashboardController
 
         card.removeAll();
         card.setLayout(new GridLayout(1, 1));
-        card.setOpaque(false);
-        card.setBackground(new Color(0, 0, 0, 0));
 
         JLabel amountLabel = new JLabel(
                 amount,
@@ -122,9 +90,13 @@ public class DashboardController
         card.repaint();
     }
 
-    private void initializeListeners()
+    private void registerListeners()
     {
-        view.addRefreshListener(e -> refreshDashboard());
+        view.addRefreshListener(e ->
+        {
+            SoundManager.playClick();
+            refreshDashboard();
+        });
     }
 
     public void refreshDashboard()
@@ -159,9 +131,13 @@ public class DashboardController
             );
 
             updateOutstandingFines();
+
+            SoundManager.playSuccess();
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Unable to load dashboard statistics.\n"

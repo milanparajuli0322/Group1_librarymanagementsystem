@@ -1,6 +1,7 @@
 package view;
 
 import java.awt.event.ActionListener;
+import java.awt.event.MouseListener;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 
@@ -29,6 +30,21 @@ public class OverduePanel extends javax.swing.JPanel
     public JTextField getToDateField()
     {
         return overduetofield;
+    }
+
+    public void addMemberFilterClickListener(MouseListener listener)
+    {
+        overduememberfield.addMouseListener(listener);
+    }
+
+    public void addFromDateClickListener(MouseListener listener)
+    {
+        overduefromfield.addMouseListener(listener);
+    }
+
+    public void addToDateClickListener(MouseListener listener)
+    {
+        overduetofield.addMouseListener(listener);
     }
 
     public void addRefreshListener(ActionListener listener)
@@ -116,8 +132,17 @@ public class OverduePanel extends javax.swing.JPanel
             new String [] {
                 "ID", "Member", "Book", "Borrowed", "Due", "Days Late", "Fine"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         overduetable.setOpaque(false);
+        overduetable.getTableHeader().setReorderingAllowed(false);
         jScrollPane5.setViewportView(overduetable);
 
         overduebottompanel.add(jScrollPane5, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));

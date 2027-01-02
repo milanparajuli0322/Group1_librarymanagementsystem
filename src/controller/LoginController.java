@@ -8,6 +8,8 @@ import view.LoginFrame;
 import view.MainWindow;
 
 import javax.swing.JOptionPane;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class LoginController
 {
@@ -21,29 +23,60 @@ public class LoginController
     public LoginController(LoginFrame view)
     {
         this.view = view;
-        userDAO = new UserDAO();
-        activityLogDAO = new ActivityLogDAO();
-        forgotPasswordController = new ForgotPasswordController(view);
+        this.userDAO = new UserDAO();
+        this.activityLogDAO = new ActivityLogDAO();
+        this.forgotPasswordController = new ForgotPasswordController(view);
 
-        initializeListeners();
+        attachListeners();
     }
 
-    private void initializeListeners()
+    private void attachListeners()
     {
-        view.addLoginListener(e -> handleLogin());
-        view.addClearListener(e -> handleClear());
+        view.addLoginListener(e -> attemptSignIn());
+
+        view.addClearListener(e ->
+        {
+            SoundManager.playClick();
+            resetForm();
+        });
+
         view.addUsernameEnterListener(e -> view.focusPassword());
-        view.addPasswordEnterListener(e -> handleLogin());
-        view.addForgotPasswordListener(e -> forgotPasswordController.startForgotPassword());
+        view.addPasswordEnterListener(e -> attemptSignIn());
+
+        view.addUsernameClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addPasswordClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
+
+        view.addForgotPasswordListener(e ->
+        {
+            SoundManager.playClick();
+            forgotPasswordController.startForgotPassword();
+        });
     }
 
-    private void handleLogin()
+    private void attemptSignIn()
     {
         String username = view.getUsername();
         String password = view.getPassword();
 
         if (username.isEmpty() || password.isEmpty())
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Please enter username and password."
@@ -53,12 +86,15 @@ public class LoginController
 
         if (isAccountLocked(username))
         {
+            SoundManager.playWarning();
             showLockedMessage(username);
             return;
         }
 
         if (login(username, password))
         {
+            SoundManager.playAuthentication();
+
             JOptionPane.showMessageDialog(view, "Login successful!");
 
             MainWindow mainWindow = new MainWindow(authenticatedUser);
@@ -71,10 +107,13 @@ public class LoginController
         }
         else if (isAccountLocked(username))
         {
+            SoundManager.playWarning();
             showLockedMessage(username);
         }
         else
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Invalid username or password.",
@@ -97,7 +136,7 @@ public class LoginController
         );
     }
 
-    private void handleClear()
+    private void resetForm()
     {
         view.clearFields();
         view.focusUsername();

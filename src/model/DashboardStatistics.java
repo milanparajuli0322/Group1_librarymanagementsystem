@@ -10,59 +10,42 @@ public class DashboardStatistics
     private final int overdueBooks;
     private final BigDecimal outstandingFines;
 
-    public DashboardStatistics(
-            int totalBooks,
-            int totalMembers,
-            int activeLoans,
-            int overdueBooks)
+    public DashboardStatistics(int totalBooks, int totalMembers,
+            int activeLoans, int overdueBooks)
     {
-        this(
-                totalBooks,
-                totalMembers,
-                activeLoans,
-                overdueBooks,
-                BigDecimal.ZERO
-        );
+        this(totalBooks, totalMembers, activeLoans, overdueBooks,
+                BigDecimal.ZERO);
     }
 
-    public DashboardStatistics(
-            int totalBooks,
-            int totalMembers,
-            int activeLoans,
-            int overdueBooks,
-            BigDecimal outstandingFines)
+    public DashboardStatistics(int totalBooks, int totalMembers,
+            int activeLoans, int overdueBooks, BigDecimal outstandingFines)
     {
         this.totalBooks = totalBooks;
         this.totalMembers = totalMembers;
         this.activeLoans = activeLoans;
         this.overdueBooks = overdueBooks;
         this.outstandingFines = outstandingFines == null
-                ? BigDecimal.ZERO
-                : outstandingFines;
+                ? BigDecimal.ZERO : outstandingFines;
     }
 
-    public int getTotalBooks()
-    {
-        return totalBooks;
+    public int getTotalBooks() { 
+        return totalBooks; 
     }
-
-    public int getTotalMembers()
-    {
-        return totalMembers;
+    
+    public int getTotalMembers() { 
+        return totalMembers; 
     }
-
-    public int getActiveLoans()
-    {
-        return activeLoans;
+    
+    public int getActiveLoans() { 
+        return activeLoans; 
     }
-
-    public int getOverdueBooks()
-    {
-        return overdueBooks;
+    
+    public int getOverdueBooks() { 
+        return overdueBooks; 
     }
-
-    public BigDecimal getOutstandingFines()
-    {
-        return outstandingFines;
+    
+    public BigDecimal getOutstandingFines() { 
+        return outstandingFines; 
+    
     }
 }

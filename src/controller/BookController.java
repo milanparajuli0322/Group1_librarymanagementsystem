@@ -49,17 +49,14 @@ public class BookController
         this.borrowingDAO = new BorrowingDAO();
         this.categoryDAO = new CategoryDAO();
 
-        configureTableTransparency();
-        initializeListeners();
+        styleTableForTranslucency();
+        attachHandlers();
         loadBooks();
     }
 
-    private void configureTableTransparency()
+    private void styleTableForTranslucency()
     {
         JTable table = view.getBooksTable();
-
-        table.setOpaque(false);
-        table.setBackground(new java.awt.Color(0, 0, 0, 0));
 
         if (table.getParent() instanceof JViewport)
         {
@@ -72,12 +69,13 @@ public class BookController
             {
                 JScrollPane scrollPane = (JScrollPane) viewport.getParent();
 
-                scrollPane.setOpaque(false);
                 scrollPane.setBackground(new java.awt.Color(0, 0, 0, 0));
                 scrollPane.getViewport().setOpaque(false);
                 scrollPane.getViewport().setBackground(new java.awt.Color(0, 0, 0, 0));
             }
         }
+
+        table.setDefaultEditor(Object.class, null);
 
         DefaultTableCellRenderer renderer = new DefaultTableCellRenderer()
         {
@@ -111,18 +109,52 @@ public class BookController
         table.getTableHeader().setForeground(java.awt.Color.WHITE);
     }
 
-    private void initializeListeners()
+    private void attachHandlers()
     {
         view.addAddBookListener((ActionEvent e) -> addBook());
         view.addEditBookListener((ActionEvent e) -> editBook());
         view.addDeleteBookListener((ActionEvent e) -> deleteBook());
-        view.addRefreshListener((ActionEvent e) -> loadBooks());
-        view.addSearchListener((ActionEvent e) -> searchBooks());
-        view.addClearListener((ActionEvent e) -> clearSearch());
+
+        view.addRefreshListener((ActionEvent e) ->
+        {
+            SoundManager.playClick();
+            loadBooks();
+        });
+
+        view.addSearchListener((ActionEvent e) ->
+        {
+            SoundManager.playClick();
+            searchBooks();
+        });
+
+        view.addClearListener((ActionEvent e) ->
+        {
+            SoundManager.playClick();
+            clearSearch();
+        });
+
         view.addReportLostListener((ActionEvent e) -> reportLostOrDamagedBook());
 
-        view.addFilterChangeListener((ActionEvent e) -> applyFiltersAndLoad());
-        view.addSortChangeListener((ActionEvent e) -> applyFiltersAndLoad());
+        view.addFilterChangeListener((ActionEvent e) ->
+        {
+            SoundManager.playClick();
+            applyFiltersAndLoad();
+        });
+
+        view.addSortChangeListener((ActionEvent e) ->
+        {
+            SoundManager.playClick();
+            applyFiltersAndLoad();
+        });
+
+        view.addSearchFieldClickListener(new MouseAdapter()
+        {
+            @Override
+            public void mouseClicked(MouseEvent e)
+            {
+                SoundManager.playClick();
+            }
+        });
 
         view.getBooksTable().addMouseListener(new MouseAdapter()
         {
@@ -185,7 +217,7 @@ public class BookController
                 books = bookDAO.searchBooks(keyword, filterType, sortBy);
             }
 
-            displayBooks(books);
+            renderBooks(books);
 
             if (keyword != null && !keyword.trim().isEmpty() && books.isEmpty())
             {
@@ -194,11 +226,12 @@ public class BookController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             showMessage("Unable to load books. Please check your database connection.");
         }
     }
 
-    private void displayBooks(List<Book> books)
+    private void renderBooks(List<Book> books)
     {
         DefaultTableModel tableModel = (DefaultTableModel) view.getBooksTable().getModel();
         tableModel.setRowCount(0);
@@ -284,6 +317,7 @@ public class BookController
 
             if (book == null)
             {
+                SoundManager.playError();
                 showMessage("Book not found.");
                 loadBooks();
                 return;
@@ -309,6 +343,7 @@ public class BookController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             showMessage("Unable to retrieve book details. Please check your database connection.");
         }
     }
@@ -334,6 +369,7 @@ public class BookController
 
             if (bookDAO.isIsbnExists(book.getIsbn(), 0))
             {
+                SoundManager.playError();
                 showMessage("A book with this ISBN already exists.");
                 return;
             }
@@ -353,20 +389,24 @@ public class BookController
 
             if (bookDAO.addBook(book))
             {
+                SoundManager.playSuccess();
                 showMessage("Book added successfully.");
                 loadBooks();
             }
             else
             {
+                SoundManager.playError();
                 showMessage("Unable to add book.");
             }
         }
         catch (IllegalArgumentException e)
         {
+            SoundManager.playError();
             showMessage(e.getMessage());
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             showMessage("Unable to add book. Check the ISBN and database constraints.");
         }
     }
@@ -377,6 +417,7 @@ public class BookController
 
         if (selectedId == null)
         {
+            SoundManager.playError();
             showMessage("Please select a book to edit.");
             return;
         }
@@ -387,6 +428,7 @@ public class BookController
 
             if (selectedBook == null)
             {
+                SoundManager.playError();
                 showMessage("Book not found.");
                 loadBooks();
                 return;
@@ -403,6 +445,7 @@ public class BookController
 
             if (bookDAO.isIsbnExists(updatedBook.getIsbn(), selectedBook.getId()))
             {
+                SoundManager.playError();
                 showMessage("Another book with this ISBN already exists.");
                 return;
             }
@@ -422,20 +465,24 @@ public class BookController
 
             if (bookDAO.updateBook(updatedBook))
             {
+                SoundManager.playSuccess();
                 showMessage("Book updated successfully.");
                 loadBooks();
             }
             else
             {
+                SoundManager.playError();
                 showMessage("Unable to update book.");
             }
         }
         catch (IllegalArgumentException e)
         {
+            SoundManager.playError();
             showMessage(e.getMessage());
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             showMessage("Unable to update book. Check the database constraints.");
         }
     }
@@ -444,6 +491,8 @@ public class BookController
     {
         if (!UserSession.isAdmin())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     view,
                     "Access denied. Only administrators can delete books.",
@@ -457,6 +506,7 @@ public class BookController
 
         if (selectedId == null)
         {
+            SoundManager.playError();
             showMessage("Please select a book to delete.");
             return;
         }
@@ -467,10 +517,13 @@ public class BookController
 
             if (selectedBook == null)
             {
+                SoundManager.playError();
                 showMessage("Book not found.");
                 loadBooks();
                 return;
             }
+
+            SoundManager.playWarning();
 
             int confirmation = JOptionPane.showConfirmDialog(
                     view,
@@ -487,16 +540,19 @@ public class BookController
 
             if (bookDAO.deleteBook(selectedId))
             {
+                SoundManager.playSuccess();
                 showMessage("Book deleted successfully.");
                 loadBooks();
             }
             else
             {
+                SoundManager.playError();
                 showMessage("Unable to delete book.");
             }
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             showMessage("Unable to delete book. It may be referenced by another record.");
         }
     }
@@ -507,6 +563,7 @@ public class BookController
 
         if (selectedId == null)
         {
+            SoundManager.playError();
             showMessage("Please select a book to report.");
             return;
         }
@@ -517,6 +574,7 @@ public class BookController
 
             if (book == null)
             {
+                SoundManager.playError();
                 showMessage("Book not found.");
                 loadBooks();
                 return;
@@ -527,12 +585,15 @@ public class BookController
 
             if (activeBorrowings.isEmpty())
             {
+                SoundManager.playError();
                 showMessage("This book hasn't been borrowed yet.");
                 return;
             }
 
             JComboBox<Borrowing> memberField =
                     new JComboBox<>(activeBorrowings.toArray(new Borrowing[0]));
+
+            memberField.addActionListener(e -> SoundManager.playClick());
 
             memberField.setRenderer(new DefaultListCellRenderer()
             {
@@ -564,6 +625,8 @@ public class BookController
 
             JComboBox<String> reportTypeField =
                     new JComboBox<>(new String[]{"LOST", "DAMAGED"});
+
+            reportTypeField.addActionListener(e -> SoundManager.playClick());
 
             JTextArea descriptionField = new JTextArea(3, 20);
             descriptionField.setLineWrap(true);
@@ -605,6 +668,7 @@ public class BookController
 
             if (selectedBorrowing == null)
             {
+                SoundManager.playError();
                 showMessage("Please select a borrower.");
                 return;
             }
@@ -612,6 +676,8 @@ public class BookController
             String reportType = reportTypeField.getSelectedItem().toString();
             String description = descriptionField.getText().trim();
             LocalDate reportDate = LocalDate.now();
+
+            SoundManager.playWarning();
 
             int confirmation = JOptionPane.showConfirmDialog(
                     view,
@@ -643,11 +709,13 @@ public class BookController
 
             if (recorded)
             {
+                SoundManager.playSuccess();
                 showMessage("Book report recorded successfully.");
                 loadBooks();
             }
             else
             {
+                SoundManager.playError();
                 showMessage(
                         "Unable to record the report. This borrowing may no longer be active."
                 );
@@ -656,6 +724,7 @@ public class BookController
         }
         catch (RuntimeException e)
         {
+            SoundManager.playError();
             showMessage("Unable to record the book report. Please check your database connection.");
         }
     }
@@ -701,6 +770,8 @@ public class BookController
                 }
             }
         }
+
+        categoryCombo.addActionListener(e -> SoundManager.playClick());
 
         JDateChooser dateChooser = new JDateChooser();
         dateChooser.setDateFormatString("yyyy-MM-dd");
@@ -765,6 +836,7 @@ public class BookController
 
         if (selectedCategory == null)
         {
+            SoundManager.playError();
             showMessage("Please select a category.");
             return null;
         }
@@ -773,6 +845,7 @@ public class BookController
 
         if (selectedDate == null)
         {
+            SoundManager.playError();
             showMessage("Please select a publication date from the calendar.");
             return null;
         }
@@ -783,6 +856,7 @@ public class BookController
 
         if (localDate.isAfter(LocalDate.now()))
         {
+            SoundManager.playError();
             showMessage("Publication date cannot be in the future.");
             return null;
         }

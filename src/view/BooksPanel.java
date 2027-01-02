@@ -1,6 +1,7 @@
 package view;
 
 import java.awt.event.ActionListener;
+import java.awt.event.MouseListener;
 import javax.swing.JTable;
 
 public class BooksPanel extends javax.swing.JPanel
@@ -41,6 +42,11 @@ public class BooksPanel extends javax.swing.JPanel
     {
         booksfiltercombobox.setSelectedIndex(0);
         bookssortcombobox.setSelectedIndex(0);
+    }
+
+    public void addSearchFieldClickListener(MouseListener listener)
+    {
+        bookssearchfield.addMouseListener(listener);
     }
 
     public void addSearchListener(ActionListener listener)
@@ -185,7 +191,7 @@ public class BooksPanel extends javax.swing.JPanel
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, true, false, false
+                false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -193,6 +199,7 @@ public class BooksPanel extends javax.swing.JPanel
             }
         });
         bookstable.setOpaque(false);
+        bookstable.getTableHeader().setReorderingAllowed(false);
         jScrollPane1.setViewportView(bookstable);
 
         booksbottompanel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 20, 720, 440));

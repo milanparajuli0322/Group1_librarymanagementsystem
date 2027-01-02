@@ -161,7 +161,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebardashboardbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebardashboardbutton.setFocusPainted(false);
         sidebardashboardbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebardashboardbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 120, 210, 40));
+        sidebarpanel.add(sidebardashboardbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 120, 200, 40));
 
         sidebarbooksbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarbooksbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -170,7 +170,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarbooksbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarbooksbutton.setFocusPainted(false);
         sidebarbooksbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarbooksbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 160, 210, 40));
+        sidebarpanel.add(sidebarbooksbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 160, 200, 40));
 
         sidebarcategoriesbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarcategoriesbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -179,7 +179,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarcategoriesbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarcategoriesbutton.setFocusPainted(false);
         sidebarcategoriesbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarcategoriesbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 200, 210, 40));
+        sidebarpanel.add(sidebarcategoriesbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 200, 200, 40));
 
         sidebarmembershipbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarmembershipbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -188,7 +188,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarmembershipbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarmembershipbutton.setFocusPainted(false);
         sidebarmembershipbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarmembershipbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 280, 210, 40));
+        sidebarpanel.add(sidebarmembershipbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 280, 200, 40));
 
         sidebarborrowingbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarborrowingbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -197,7 +197,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarborrowingbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarborrowingbutton.setFocusPainted(false);
         sidebarborrowingbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarborrowingbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 320, 210, 40));
+        sidebarpanel.add(sidebarborrowingbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 320, 200, 40));
 
         sidebaroverduebutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebaroverduebutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -206,7 +206,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebaroverduebutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebaroverduebutton.setFocusPainted(false);
         sidebaroverduebutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebaroverduebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 360, 210, 40));
+        sidebarpanel.add(sidebaroverduebutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 360, 200, 40));
 
         sidebarreservationsbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarreservationsbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -215,7 +215,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarreservationsbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarreservationsbutton.setFocusPainted(false);
         sidebarreservationsbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarreservationsbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 400, 210, 40));
+        sidebarpanel.add(sidebarreservationsbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 400, 200, 40));
 
         sidebarfinesbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarfinesbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -224,7 +224,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarfinesbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarfinesbutton.setFocusPainted(false);
         sidebarfinesbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarfinesbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 440, 210, 40));
+        sidebarpanel.add(sidebarfinesbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 440, 200, 40));
 
         sidebarreportsbutton7.setBackground(new java.awt.Color(30, 41, 59));
         sidebarreportsbutton7.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -233,7 +233,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarreportsbutton7.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarreportsbutton7.setFocusPainted(false);
         sidebarreportsbutton7.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarreportsbutton7, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 480, 210, 40));
+        sidebarpanel.add(sidebarreportsbutton7, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 480, 200, 40));
 
         sidebarsettingsbutton.setBackground(new java.awt.Color(30, 41, 59));
         sidebarsettingsbutton.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -242,7 +242,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarsettingsbutton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarsettingsbutton.setFocusPainted(false);
         sidebarsettingsbutton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarsettingsbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 610, 210, 40));
+        sidebarpanel.add(sidebarsettingsbutton, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 610, 200, 40));
 
         sidebaraccountsbutton9.setBackground(new java.awt.Color(30, 41, 59));
         sidebaraccountsbutton9.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -251,7 +251,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebaraccountsbutton9.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebaraccountsbutton9.setFocusPainted(false);
         sidebaraccountsbutton9.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebaraccountsbutton9, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 650, 210, 40));
+        sidebarpanel.add(sidebaraccountsbutton9, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 650, 200, 40));
 
         sidebarmembersbutton1.setBackground(new java.awt.Color(30, 41, 59));
         sidebarmembersbutton1.setFont(new java.awt.Font("Liberation Sans", 0, 18)); // NOI18N
@@ -260,7 +260,7 @@ public class MainWindow extends javax.swing.JFrame
         sidebarmembersbutton1.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 15, 1, 1));
         sidebarmembersbutton1.setFocusPainted(false);
         sidebarmembersbutton1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        sidebarpanel.add(sidebarmembersbutton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 240, 210, 40));
+        sidebarpanel.add(sidebarmembersbutton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 240, 200, 40));
 
         getContentPane().add(sidebarpanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 210, 710));
 

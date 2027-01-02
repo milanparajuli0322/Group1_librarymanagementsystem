@@ -18,18 +18,10 @@ public class Fine
     private final String status;
     private final LocalDateTime createdAt;
 
-    public Fine(
-            int id,
-            int memberId,
-            Integer borrowingId,
-            Integer reportId,
-            String memberName,
-            String memberCode,
-            String reason,
-            BigDecimal totalAmount,
-            BigDecimal paidAmount,
-            BigDecimal outstandingAmount,
-            String status,
+    public Fine(int id, int memberId, Integer borrowingId, Integer reportId,
+            String memberName, String memberCode, String reason,
+            BigDecimal totalAmount, BigDecimal paidAmount,
+            BigDecimal outstandingAmount, String status,
             LocalDateTime createdAt)
     {
         this.id = id;
@@ -46,63 +38,53 @@ public class Fine
         this.createdAt = createdAt;
     }
 
-    public int getId()
-    {
-        return id;
+    public int getId() { 
+        return id; 
     }
-
-    public int getMemberId()
-    {
-        return memberId;
+    
+    public int getMemberId() { 
+        return memberId; 
     }
-
-    public Integer getBorrowingId()
-    {
-        return borrowingId;
+    
+    public Integer getBorrowingId() { 
+        return borrowingId; 
     }
-
-    public Integer getReportId()
-    {
-        return reportId;
+    
+    public Integer getReportId() { 
+        return reportId; 
+    
     }
-
-    public String getMemberName()
-    {
-        return memberName;
+    
+    public String getMemberName() { 
+        return memberName; 
     }
-
-    public String getMemberCode()
-    {
-        return memberCode;
+    
+    public String getMemberCode() { 
+        return memberCode; 
     }
-
-    public String getReason()
-    {
-        return reason;
+    
+    public String getReason() { 
+        return reason; 
     }
-
-    public BigDecimal getTotalAmount()
-    {
-        return totalAmount;
+    
+    public BigDecimal getTotalAmount() { 
+        return totalAmount; 
     }
-
-    public BigDecimal getPaidAmount()
-    {
-        return paidAmount;
+    
+    public BigDecimal getPaidAmount() { 
+        return paidAmount; 
+    
     }
-
-    public BigDecimal getOutstandingAmount()
-    {
-        return outstandingAmount;
+    
+    public BigDecimal getOutstandingAmount() { 
+        return outstandingAmount; 
     }
-
-    public String getStatus()
-    {
-        return status;
+    
+    public String getStatus() { 
+        return status; 
     }
-
-    public LocalDateTime getCreatedAt()
-    {
-        return createdAt;
+    
+    public LocalDateTime getCreatedAt() { 
+        return createdAt; 
     }
 }

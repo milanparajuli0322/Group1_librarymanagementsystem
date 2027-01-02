@@ -6,11 +6,13 @@ import model.User;
 import model.UserSession;
 import view.MainWindow;
 
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.SwingWorker;
 import java.awt.GridLayout;
 
 public class ChangePasswordController
@@ -32,6 +34,8 @@ public class ChangePasswordController
     {
         if (!userController.isLoggedIn())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "You must be logged in to change your password.",
@@ -46,6 +50,8 @@ public class ChangePasswordController
         if (currentUser == null || currentUser.getEmail() == null
                 || currentUser.getEmail().trim().isEmpty())
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Your account does not have a registered email address.",
@@ -61,6 +67,8 @@ public class ChangePasswordController
 
         if (verifiedUser == null)
         {
+            SoundManager.playWarning();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "No active account was found with your registered email.",
@@ -69,6 +77,8 @@ public class ChangePasswordController
             );
             return;
         }
+
+        SoundManager.playClick();
 
         int confirm = JOptionPane.showConfirmDialog(
                 parent,
@@ -84,38 +94,92 @@ public class ChangePasswordController
             return;
         }
 
-        String error = otpService.sendOtp(email);
+        sendOtpThenContinue(email, currentUser);
+    }
 
-        if (error != null)
+    private void sendOtpThenContinue(String email, User currentUser)
+    {
+        JOptionPane sendingPane = new JOptionPane(
+                "Sending verification code...",
+                JOptionPane.INFORMATION_MESSAGE,
+                JOptionPane.DEFAULT_OPTION,
+                null,
+                new Object[]{},
+                null
+        );
+
+        JDialog sendingDialog = sendingPane.createDialog(parent, "Sending");
+        sendingDialog.setModal(false);
+        sendingDialog.setLocationRelativeTo(parent);
+        sendingDialog.setVisible(true);
+
+        new SwingWorker<String, Void>()
         {
-            JOptionPane.showMessageDialog(
-                    parent,
-                    "Unable to send verification email.\n" + error,
-                    "Email Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
+            @Override
+            protected String doInBackground()
+            {
+                return otpService.sendOtp(email);
+            }
 
-        ActivityLogDAO.logActivity(
-                currentUser.getId(),
-                currentUser.getUsername(),
-                "CHANGE_PASSWORD_OTP_SENT",
-                "Verification code sent to " + email
-        );
+            @Override
+            protected void done()
+            {
+                sendingDialog.dispose();
 
-        JOptionPane.showMessageDialog(
-                parent,
-                "A verification code has been sent to:\n" + email,
-                "Code Sent",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+                String error;
+                try
+                {
+                    error = get();
+                }
+                catch (Exception ex)
+                {
+                    error = "send-failed";
+                }
 
+                if (error != null)
+                {
+                    SoundManager.playError();
+
+                    JOptionPane.showMessageDialog(
+                            parent,
+                            "Could not send the verification email. "
+                                    + "Check your internet connection and try again.",
+                            "Email Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                    return;
+                }
+
+                SoundManager.playSuccess();
+
+                ActivityLogDAO.logActivity(
+                        currentUser.getId(),
+                        currentUser.getUsername(),
+                        "CHANGE_PASSWORD_OTP_SENT",
+                        "Verification code sent to " + email
+                );
+
+                JOptionPane.showMessageDialog(
+                        parent,
+                        "A verification code has been sent to:\n" + email,
+                        "Code Sent",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                askForOtpAndChangePassword(currentUser);
+            }
+        }.execute();
+    }
+
+    private void askForOtpAndChangePassword(User currentUser)
+    {
         JTextField otpField = new JTextField();
 
         JPanel otpPanel = new JPanel(new GridLayout(0, 1, 5, 5));
         otpPanel.add(new JLabel("Enter the verification code:"));
         otpPanel.add(otpField);
+
+        SoundManager.playClick();
 
         int otpResult = JOptionPane.showConfirmDialog(
                 parent,
@@ -134,6 +198,8 @@ public class ChangePasswordController
 
         if (verifyError != null)
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     verifyError,
@@ -142,6 +208,8 @@ public class ChangePasswordController
             );
             return;
         }
+
+        SoundManager.playSuccess();
 
         ActivityLogDAO.logActivity(
                 currentUser.getId(),
@@ -158,6 +226,8 @@ public class ChangePasswordController
         passwordPanel.add(newPasswordField);
         passwordPanel.add(new JLabel("Confirm New Password:"));
         passwordPanel.add(confirmPasswordField);
+
+        SoundManager.playClick();
 
         int passwordResult = JOptionPane.showConfirmDialog(
                 parent,
@@ -177,6 +247,8 @@ public class ChangePasswordController
 
         if (!userController.isValidPassword(newPassword))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Password must be at least 8 characters and contain uppercase, lowercase, and a number.",
@@ -188,6 +260,8 @@ public class ChangePasswordController
 
         if (!newPassword.equals(confirmPassword))
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "New password and confirmation do not match.",
@@ -200,6 +274,8 @@ public class ChangePasswordController
         if (userDAO.changeOwnPasswordAfterVerification(
                 currentUser.getId(), newPassword))
         {
+            SoundManager.playSuccess();
+
             ActivityLogDAO.logActivity(
                     currentUser.getId(),
                     currentUser.getUsername(),
@@ -216,6 +292,8 @@ public class ChangePasswordController
         }
         else
         {
+            SoundManager.playError();
+
             JOptionPane.showMessageDialog(
                     parent,
                     "Password change failed. Please try again.",
